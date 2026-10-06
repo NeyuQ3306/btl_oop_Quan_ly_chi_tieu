@@ -1,3 +1,5 @@
+> **Nhóm OOP:** đọc [hướng dẫn chạy](README_TEAM.md), [quy tắc Git](CONTRIBUTING.md) và [kế hoạch 3 tuần](docs/ROADMAP.md). Phần dưới là README gốc.
+
 # Finance Tracker
 
 A personal finance manager built with JavaFX to track expenses, manage categories, set savings goals, and view financial reports.

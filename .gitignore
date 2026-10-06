@@ -1,28 +1,25 @@
-# Compiled files
+# Build and IDE
 *.class
-
-# Data files
-*.csv
-*.txt
-!categories.txt
-!README.md
-!LICENSE
-
-# Generated files
-data/
-reports/
-out/
 build/
-
-# IDE files
+out/
+target/
 .idea/
 *.iml
 .vscode/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Logs and temp files
+# Local runtime data
+spendings.csv
+savingsGoal.txt
+src/spendings.csv
+src/savingsGoal.txt
+data/
+reports/
+src/reports/
+receipts-private/
+.env
+.env.*
+!.env.example
 *.log
 *.tmp
+.DS_Store
+Thumbs.db
+# Keep shared fixtures and existing upstream lib/ intact

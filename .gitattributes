@@ -1,0 +1,11 @@
+* text=auto
+*.java text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.docx binary
+*.png binary
+*.jpg binary
+*.jar binary
