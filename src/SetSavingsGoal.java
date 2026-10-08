@@ -35,7 +35,12 @@ public class SetSavingsGoal {
         Label lblGoal = new Label("Enter your monthly savings goal:");
         TextField txtGoal = new TextField();
 		Writing write = new Writing("savingsGoal.txt");
-        double existingGoal = write.loadSavingsGoal();
+        double existingGoal;
+        try { existingGoal = write.loadSavingsGoal(); }
+        catch (RuntimeException ex) {
+            AlertError.showError("Không đọc được mục tiêu", ex.getMessage());
+            return;
+        }
         if (existingGoal > 0) {
             txtGoal.setText(String.valueOf(existingGoal));
         }
@@ -50,20 +55,25 @@ public class SetSavingsGoal {
             
             try {
                 double goal = Double.parseDouble(goalText);
-                if(goal < 0) {
-                    AlertError.showError("Validation Error", "Goal cannot be negative.");
+                if(!Double.isFinite(goal) || goal < 0) {
+                    AlertError.showError("Validation Error", "Goal must be finite and non-negative.");
                     return;
                 }
                 write.saveSavingsGoal(goal);
                 AlertError.showInfo("Success", "Savings goal saved successfully!");
                 
-                double spend = CSVReader.summary("spendings.csv");
-                if(goal > 0 && spend > goal){
-                    new AlertError();
+                btnSave.setDisable(true);
+                try {
+                    double spend = CSVReader.summary("spendings.csv");
+                    if(goal > 0 && spend > goal) new AlertError();
+                } catch (RuntimeException ex) {
+                    AlertError.showError("Mục tiêu đã lưu", "Chưa đọc được chi tiêu: " + ex.getMessage());
                 }
                 savingsStage.close();
             } catch (NumberFormatException ex) {
                 AlertError.showError("Validation Error", "Please enter a valid numeric amount.");
+            } catch (RuntimeException ex) {
+                AlertError.showError("Không lưu được mục tiêu", ex.getMessage());
             }
         });
         

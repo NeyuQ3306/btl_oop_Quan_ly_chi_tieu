@@ -20,9 +20,15 @@ public class MyAlertsWindow {
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         
         // Check current spending status
-        double totalSpending = CSVReader.summary("spendings.csv");
-        Writing savingsGoalFile = new Writing("savingsGoal.txt");
-        double savingsGoal = savingsGoalFile.loadSavingsGoal();
+        double totalSpending;
+        double savingsGoal;
+        try {
+            totalSpending = CSVReader.summary("spendings.csv");
+            savingsGoal = new Writing("savingsGoal.txt").loadSavingsGoal();
+        } catch (RuntimeException ex) {
+            AlertError.showError("Không đọc được cảnh báo", ex.getMessage());
+            return;
+        }
         
         Label statusLabel = new Label();
         Label spendingLabel = new Label("Total Spending: $" + String.format("%.2f", totalSpending));

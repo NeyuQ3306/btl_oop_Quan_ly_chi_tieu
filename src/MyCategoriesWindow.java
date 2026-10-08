@@ -46,7 +46,7 @@ public class MyCategoriesWindow {
     private void loadCategories(TextArea textArea) {
         try {
             if (Files.exists(Paths.get("categories.txt"))) {
-                String categories = new String(Files.readAllBytes(Paths.get("categories.txt")));
+                String categories = Files.readString(Paths.get("categories.txt"), java.nio.charset.StandardCharsets.UTF_8);
                 textArea.setText(categories);
             } else {
                 textArea.setText("No categories yet. Click 'Add' to create one.");
@@ -64,7 +64,7 @@ public class MyCategoriesWindow {
                 Files.write(Paths.get("categories.txt"), categories);
             }
         } catch (IOException e) {
-            // Error handling
+            AlertError.showError("Không xóa được danh mục", e.getMessage());
         }
     }
 }

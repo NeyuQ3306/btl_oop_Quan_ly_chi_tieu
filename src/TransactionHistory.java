@@ -1,93 +1,95 @@
-import javafx.geometry.Insets; 
-import javafx.geometry.Pos; 
-import javafx.scene.Scene; 
-import javafx.scene.control.*; 
-import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox; 
-import javafx.stage.Modality; 
-import javafx.stage.Stage; 
-import java.io.IOException; 
-import java.nio.file.Files; 
-import java.nio.file.Paths; 
-import java.util.ArrayList;
-import java.util.List; 
+import java.io.File;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.function.Function;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.Priority;
+import javafx.stage.FileChooser;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
-public class TransactionHistory { 
+public class TransactionHistory {
+    private final TableView<ExpenseViewSupport.Entry> table = new TableView<>();
+    private final Label summary = new Label();
+    private final ExpenseFilterBar filters;
+    private final Button export = new Button("Xuất kết quả đang hiển thị");
 
-    public TransactionHistory(Stage parentStage) { 
+    public TransactionHistory(Stage owner) {
+        Stage stage = new Stage();
+        stage.initOwner(owner);
+        stage.initModality(Modality.WINDOW_MODAL);
+        stage.setTitle("Lịch sử chi tiêu");
+        filters = new ExpenseFilterBar(this::reload);
+        table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 130));
+        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 160);
+        amount.setCellFactory(c -> new TableCell<>() {
+            @Override protected void updateItem(BigDecimal value, boolean empty) {
+                super.updateItem(value, empty);
+                setText(empty || value == null ? null : ExpenseViewSupport.money(value));
+            }
+        });
+        table.getColumns().add(amount);
+        table.getColumns().add(column("Danh mục", ExpenseViewSupport.Entry::category, 150));
+        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340));
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
+        export.setOnAction(e -> export(stage));
+        Button close = new Button("Đóng");
+        close.setOnAction(e -> stage.close());
+        summary.setWrapText(true);
+        VBox root = new VBox(10, filters, summary, table, export, close);
+        root.setPadding(new Insets(16));
+        VBox.setVgrow(table, Priority.ALWAYS);
+        stage.setScene(new Scene(root, 940, 580));
+        reload();
+        stage.showAndWait();
+    }
 
-        Stage transactionStage = new Stage(); 
-        transactionStage.initModality(Modality.APPLICATION_MODAL); 
-        transactionStage.setTitle("Transaction History"); 
+    private static <T> TableColumn<ExpenseViewSupport.Entry, T> column(String name,
+            Function<ExpenseViewSupport.Entry, T> getter, double width) {
+        TableColumn<ExpenseViewSupport.Entry, T> column = new TableColumn<>(name);
+        column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(getter.apply(c.getValue())));
+        column.setPrefWidth(width);
+        return column;
+    }
 
-        String fileName = "spendings.csv";
-        
-        // Create TableView
-        TableView<String[]> table = new TableView<>();
-        
-        TableColumn<String[], String> dateCol = new TableColumn<>("Date");
-        dateCol.setCellValueFactory(param -> {
-            String[] row = param.getValue();
-            return new javafx.beans.property.SimpleStringProperty(row.length > 0 ? row[0] : "");
-        });
-        dateCol.setPrefWidth(120);
-        
-        TableColumn<String[], String> amountCol = new TableColumn<>("Amount");
-        amountCol.setCellValueFactory(param -> {
-            String[] row = param.getValue();
-            return new javafx.beans.property.SimpleStringProperty(row.length > 1 ? "$" + row[1] : "");
-        });
-        amountCol.setPrefWidth(100);
-        
-        TableColumn<String[], String> categoryCol = new TableColumn<>("Category");
-        categoryCol.setCellValueFactory(param -> {
-            String[] row = param.getValue();
-            return new javafx.beans.property.SimpleStringProperty(row.length > 2 ? row[2] : "");
-        });
-        categoryCol.setPrefWidth(150);
-        
-        TableColumn<String[], String> notesCol = new TableColumn<>("Notes");
-        notesCol.setCellValueFactory(param -> {
-            String[] row = param.getValue();
-            return new javafx.beans.property.SimpleStringProperty(row.length > 3 ? row[3] : "");
-        });
-        notesCol.setPrefWidth(200);
-        
-        table.getColumns().addAll(dateCol, amountCol, categoryCol, notesCol);
-        
-        // Load data
-        ArrayList<String[]> transactions = CSVReader.getAllTransactions(fileName);
-        for(String[] transaction : transactions) {
-            table.getItems().add(transaction);
+    private void reload() {
+        try {
+            List<ExpenseViewSupport.Entry> rows = filters.select(ExpenseViewSupport.load());
+            table.getItems().setAll(rows);
+            table.sort();
+            summary.setText(rows.size() + " giao dịch — Tổng kết quả lọc: "
+                    + ExpenseViewSupport.money(ExpenseViewSupport.total(rows)));
+            export.setDisable(rows.isEmpty());
+        } catch (RuntimeException ex) {
+            table.getItems().clear();
+            export.setDisable(true);
+            summary.setText("Không hiển thị được lịch sử: " + ex.getMessage());
         }
-        
-        if(transactions.isEmpty()) {
-            table.setPlaceholder(new Label("No transactions found."));
-        }
-        
-        // Export button
-        Button exportButton = new Button("Export to Text File");
-        exportButton.setOnAction(e -> {
-            CSVReader.read(fileName);
-            AlertError.showInfo("Export Complete", "Transaction history exported to reports/ExpenseReport.txt");
-        });
-        
-        // Close button
-        Button closeButton = new Button("Close");
-        closeButton.setOnAction(e -> transactionStage.close());
-        
-        VBox buttonBox = new VBox(10, exportButton, closeButton);
-        buttonBox.setAlignment(Pos.CENTER);
-        buttonBox.setPadding(new Insets(10));
-        
-        BorderPane layout = new BorderPane();
-        layout.setCenter(table);
-        layout.setBottom(buttonBox);
-        
-        Scene scene = new Scene(layout, 600, 500); 
-        transactionStage.setScene(scene); 
-        transactionStage.showAndWait(); 
-    } 
+    }
 
+    private void export(Stage stage) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Lưu báo cáo lịch sử đang lọc");
+        chooser.setInitialFileName("Lich_su_chi_tieu.txt");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Văn bản UTF-8", "*.txt"));
+        File file = chooser.showSaveDialog(stage);
+        if (file == null) return;
+        StringBuilder text = new StringBuilder("LỊCH SỬ CHI TIÊU — KẾT QUẢ ĐANG HIỂN THỊ\n");
+        for (ExpenseViewSupport.Entry entry : table.getItems()) {
+            text.append(entry.date()).append(" | ").append(ExpenseViewSupport.money(entry.amount()))
+                    .append(" | ").append(entry.category()).append(" | ").append(entry.notes()).append('\n');
+        }
+        text.append("Tổng: ").append(ExpenseViewSupport.money(ExpenseViewSupport.total(table.getItems()))).append('\n');
+        try {
+            Files.writeString(file.toPath(), text.toString(), StandardCharsets.UTF_8);
+            summary.setText("Đã xuất " + table.getItems().size() + " giao dịch vào " + file.getName());
+        } catch (Exception ex) { summary.setText("Xuất thất bại: " + ex.getMessage()); }
+    }
 }

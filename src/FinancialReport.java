@@ -1,97 +1,65 @@
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos; 
-import javafx.scene.Scene; 
-import javafx.scene.control.*; 
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox; 
-import javafx.stage.Modality; 
-import javafx.stage.Stage; 
-import javafx.scene.chart.PieChart; 
-import java.util.Map; 
+import javafx.scene.Scene;
+import javafx.scene.chart.PieChart;
+import javafx.scene.control.*;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
-public class FinancialReport { 
+public class FinancialReport {
+    private final PieChart chart = new PieChart();
+    private final Label total = new Label();
+    private final TextArea breakdown = new TextArea();
+    private final ExpenseFilterBar filters;
 
-    public FinancialReport(Stage parentStage) { 
+    public FinancialReport(Stage owner) {
+        Stage stage = new Stage();
+        stage.initOwner(owner);
+        stage.initModality(Modality.WINDOW_MODAL);
+        stage.setTitle("Thống kê chi tiêu");
+        filters = new ExpenseFilterBar(this::reload);
+        chart.setTitle("Chi tiêu theo danh mục — kết quả đang lọc");
+        chart.setAnimated(false);
+        chart.setLabelsVisible(true);
+        total.setWrapText(true);
+        total.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
+        breakdown.setEditable(false);
+        breakdown.setPrefRowCount(5);
+        Button close = new Button("Đóng");
+        close.setOnAction(e -> stage.close());
+        VBox root = new VBox(12, filters, total, chart, breakdown, close);
+        root.setPadding(new Insets(16));
+        VBox.setVgrow(chart, Priority.ALWAYS);
+        stage.setScene(new Scene(root, 940, 680));
+        reload();
+        stage.showAndWait();
+    }
 
-        Stage financialStage = new Stage(); 
-        financialStage.initModality(Modality.APPLICATION_MODAL); 
-        financialStage.setTitle("Financial Report"); 
-        
-        Writing write = new Writing("savingsGoal.txt");
-        double sum = CSVReader.summary("spendings.csv");
-        double goal = write.loadSavingsGoal();
-        
-        // Create pie chart
-        PieChart pieChart = new PieChart();
-        pieChart.setTitle("Expenses by Category");
-        Map<String, Double> expenses = CSVReader.getCategoryExpenses("spendings.csv");
-        
-        if(expenses != null && !expenses.isEmpty()) {
-            for (Map.Entry<String, Double> entry : expenses.entrySet()) {
-                if(entry.getValue() > 0) {
-                    pieChart.getData().add(new PieChart.Data(entry.getKey() + " ($" + String.format("%.2f", entry.getValue()) + ")", entry.getValue()));
+    private void reload() {
+        chart.getData().clear();
+        breakdown.clear();
+        try {
+            List<ExpenseViewSupport.Entry> rows = filters.select(ExpenseViewSupport.load());
+            BigDecimal sum = ExpenseViewSupport.total(rows);
+            Map<String, BigDecimal> categories = ExpenseViewSupport.byCategory(rows);
+            total.setText(rows.size() + " giao dịch — Tổng: " + ExpenseViewSupport.money(sum));
+            // Normalized chart slices; exact figures remain BigDecimal in labels.
+            for (Map.Entry<String, BigDecimal> entry : categories.entrySet()) {
+                String label = entry.getKey() + ": " + ExpenseViewSupport.money(entry.getValue());
+                breakdown.appendText(label + "\n");
+                if (entry.getValue().signum() > 0 && sum.signum() > 0) {
+                    double weight = entry.getValue().divide(sum, java.math.MathContext.DECIMAL64).doubleValue();
+                    chart.getData().add(new PieChart.Data(label, weight));
                 }
             }
-        } else {
-            Label noDataLabel = new Label("No expense data available.");
-            pieChart.setTitle("No Data");
+            if (chart.getData().isEmpty()) breakdown.setText("Không có khoản chi dương trong khoảng lọc.");
+        } catch (RuntimeException ex) {
+            chart.getData().clear();
+            total.setText("Không tính được báo cáo: " + ex.getMessage());
         }
-        
-        pieChart.setPrefSize(500, 400);
-        
-        // Financial summary
-        VBox summaryBox = new VBox(15);
-        summaryBox.setAlignment(Pos.CENTER_LEFT);
-        summaryBox.setPadding(new Insets(20));
-        
-        Label titleLabel = new Label("Financial Summary");
-        titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
-        
-        Label goalLabel = new Label("Monthly Savings Goal: ");
-        Label goalValue = new Label("$" + String.format("%.2f", goal > 0 ? goal : 0.0));
-        goalValue.setStyle("-fx-font-weight: bold;");
-        
-        Label spendingLabel = new Label("Total Spending: ");
-        Label spendingValue = new Label("$" + String.format("%.2f", sum));
-        spendingValue.setStyle("-fx-font-weight: bold;");
-        
-        Label remainingLabel = new Label("Remaining: ");
-        double remaining = (goal > 0 ? goal : 0) - sum;
-        Label remainingValue = new Label("$" + String.format("%.2f", remaining));
-        if(remaining < 0) {
-            remainingValue.setStyle("-fx-font-weight: bold; -fx-text-fill: red;");
-        } else {
-            remainingValue.setStyle("-fx-font-weight: bold; -fx-text-fill: green;");
-        }
-        
-        HBox goalBox = new HBox(10, goalLabel, goalValue);
-        HBox spendingBox = new HBox(10, spendingLabel, spendingValue);
-        HBox remainingBox = new HBox(10, remainingLabel, remainingValue);
-        
-        summaryBox.getChildren().addAll(titleLabel, goalBox, spendingBox, remainingBox);
-        
-        // Refresh button
-        Button refreshButton = new Button("Refresh");
-        refreshButton.setOnAction(e -> {
-            financialStage.close();
-            new FinancialReport(parentStage); // Reload with fresh data
-        });
-        
-        Button closeButton = new Button("Close");
-        closeButton.setOnAction(e -> financialStage.close());
-        
-        HBox buttonBox = new HBox(10, refreshButton, closeButton);
-        buttonBox.setAlignment(Pos.CENTER);
-        buttonBox.setPadding(new Insets(10));
-        
-        VBox layout = new VBox(20);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(20));
-        layout.getChildren().addAll(pieChart, summaryBox, buttonBox);
-
-        Scene scene = new Scene(layout, 700, 700); 
-        financialStage.setScene(scene); 
-        financialStage.showAndWait(); 
-    } 
-
+    }
 }

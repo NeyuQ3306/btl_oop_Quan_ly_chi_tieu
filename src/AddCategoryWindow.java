@@ -22,11 +22,13 @@ public class AddCategoryWindow {
         Button saveButton = new Button("Save");
         saveButton.setOnAction(e -> {
             String newCategory = inputField.getText().trim();
-            if (!newCategory.isEmpty()) {
-                Writing one = new Writing("categories.txt");
-				one.addCategory(newCategory);
+            try {
+                if (newCategory.isEmpty()) throw new IllegalArgumentException("Nhập tên danh mục.");
+                new Writing("categories.txt").addCategory(newCategory);
+                addStage.close();
+            } catch (RuntimeException ex) {
+                AlertError.showError("Không lưu được danh mục", ex.getMessage());
             }
-            addStage.close();
         }); 
 
         VBox layout = new VBox(10, new Label("New Category:"), inputField, saveButton);
