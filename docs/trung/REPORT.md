@@ -1,6 +1,6 @@
 # Báo cáo tuần 1 — Phan Trọng Trung
 
-Ngày 08/10/2026. Vai trò: giao diện JavaFX và thống kê. Nguồn nền finance-tracker của Amarjeet06, commit gốc 6805e9e0cffc86e9d915d818d7af9268e48da7b0; LICENSE MIT và README gốc được giữ.
+Cập nhật ngày 13/10/2026. Vai trò: giao diện JavaFX và thống kê. Nguồn nền finance-tracker của Amarjeet06, commit gốc 6805e9e0cffc86e9d915d818d7af9268e48da7b0; LICENSE MIT và README gốc được giữ.
 
 ## Chức năng thực hiện
 
@@ -40,6 +40,12 @@ Trung sửa cửa sổ UI, thêm adapter, snapshot/ports/lifecycle lưu và lớ
 
 ## Kết quả và giới hạn
 
-Build Java21 đạt; 128 assertion qua 4 bộ kiểm thử (31+26+30+41), thêm phép kiểm tra đọc lại sau khi thoát JVM. Ảnh JavaFX thật trong screenshots. Đây là kiểm thử Linux headless, không chứng minh native FileChooser hoặc bố cục Windows đã đạt. Chưa có review người khác hay merge; không ghi thành đã nghiệm thu nhóm. Bản Word/slide 06/10 được lưu riêng trong archive và chưa cập nhật.
+Build Java21 đạt; 128 assertion qua 4 bộ kiểm thử (31+26+30+41), thêm phép kiểm tra đọc lại sau khi thoát JVM. Ảnh JavaFX thật trong screenshots. Đây là kiểm thử Linux headless, không chứng minh native FileChooser hoặc bố cục Windows đã đạt. Chưa có review người khác hay merge; không ghi thành đã nghiệm thu nhóm. Báo cáo Markdown này là bản hiện hành trên nhánh.
 
 Hợp đồng dữ liệu đang là nhánh nháp, cần các thành viên duyệt trước merge. Số 0 hợp lệ theo ReceiptService hiện tại; ô thiếu vẫn không hợp lệ. Lưu chống trùng dựa trên UUID và snapshot trong dịch vụ, không phải khóa nút đơn thuần. Backend hiện khóa trong một JVM; chạy nhiều tiến trình ghi chung file chưa được bảo đảm. OCR thật, phân loại tự động và nâng cấp ngân sách tuần 3 chưa triển khai trong phần này.
+
+## Bổ sung bàn giao ngày 13/10
+Đã có tests/docs và 9 ảnh trên GitHub. Đã chạy lại 128 assertion và kiểm tra JVM mới bằng JDK21.0.2 trên source commit 5b77c225.
+Log mới: [verification-20261013.txt](verification-20261013.txt).
+Đã bổ sung runner Linux, checklist Windows và hướng dẫn nối OCR; xem TRUNG_README.md ở gốc repo.
+PR cần giữ Draft trong khi chờ PR dữ liệu #1, nghiệm thu Windows và review độc lập. OCR thật vẫn chờ Đại; không coi mock/mẫu UI là kết quả OCR.

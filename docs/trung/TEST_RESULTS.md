@@ -1,6 +1,6 @@
-# Kết quả kiểm thử tuần 1 — 08/10/2026
+# Kết quả kiểm thử tuần 1 — cập nhật 13/10/2026
 
-Môi trường đã chạy: Linux, OpenJDK 21, JavaFX 21.0.2; giao diện qua Monocle headless, software rendering. Dữ liệu hoàn toàn giả trong thư mục tạm. Không chạy với dữ liệu ngân hàng thật.
+Lần chạy lại 13/10/2026: Linux, OpenJDK 21.0.2, JavaFX 21.0.2; giao diện qua Monocle headless, software rendering. Dữ liệu hoàn toàn giả trong thư mục tạm. Không chạy với dữ liệu ngân hàng thật.
 
 | Bộ kiểm thử | Kết quả | Phạm vi |
 |---|---:|---|
@@ -29,3 +29,24 @@ Tổng sau thoát: fixture 95.030 + khoản tay 12.500,50 + hóa đơn 200.000 +
 Từ gốc repo, đặt JAVA_HOME/JAVAFX_LIB rồi chạy `tests/run-trung-tests.ps1`, `tests/run-trung-week1-ui.ps1`. Script UI tạo thư mục dữ liệu mới mỗi lần. Không tác động chuột/phím trong lúc kiểm tra tự động. Script chưa được thực thi trên Windows ở môi trường này; ảnh đính kèm là Linux.
 
 Cần Trung ghi kết quả thực tế cho: run-team.cmd trên Windows; đóng/mở app bằng menu; danh mục/mục tiêu tiết kiệm; xuất TXT; màn hình với DPI máy thật. Chưa kiểm thử OCR thật, FileChooser native, ghi đồng thời nhiều app. Một thành viên khác cần review code và hợp đồng trước merge.
+
+## Minh chứng chạy lại ngày 13/10/2026
+
+Source, test và categories.txt được đối chiếu Git blob SHA, trùng từng byte với nhánh GitHub tại commit `5b77c225db3f03ea6f2e7cd11b93fe415dd8a6ba`.
+Biên dịch và cả 128 assertion đạt; JVM thứ hai xác nhận 10 dòng / 307530.50 VND.
+[Log lần chạy](verification-20261013.txt). Script tái hiện: `tests/run-trung-headless.sh`.
+
+```bash
+export JAVA_HOME=/path/to/jdk-21
+export JAVAFX_LIB=/path/to/javafx-21-linux/lib
+export MONOCLE_JAR=/path/to/openjfx-monocle-21.jar
+bash tests/run-trung-headless.sh
+```
+
+Runner lưu log và ảnh vào thư mục build/trung-headless-* riêng, timeout UI 90 giây; cần bash, tee, mktemp và timeout.
+9 ảnh đã commit trong screenshots/ thuộc lần 08/10; lần 13/10 cũng sinh lại 9 ảnh trong thư mục chạy cục bộ.
+Ảnh báo cáo 09 chụp trước ca món tặng: 9 dòng. Sau ca món tặng 0 VND là 10 dòng, cùng tổng tiền.
+Có cảnh báo biên dịch deprecated API, không phải lỗi test. Một số nhãn bộ lọc bị rút gọn ở kích thước ảnh headless; bố cục/DPI Windows cần kiểm tra thực tế.
+Đầu ngày 13/10 lần chạy bị chặn bởi JDK cục bộ lỗi; kết quả trên được tạo sau khi dùng bản JDK21.0.2 sạch.
+
+Windows chưa chạy: dùng [phiếu nghiệm thu](WINDOWS_ACCEPTANCE.md). OCR thật chưa có module: xem [bàn giao OCR](OCR_HANDOFF.md).
