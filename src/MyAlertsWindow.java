@@ -9,6 +9,7 @@ import javafx.stage.Stage;
 public class MyAlertsWindow {
     public MyAlertsWindow(Stage parentStage) {
         Stage alertsStage = new Stage();
+        alertsStage.initOwner(parentStage);
         alertsStage.initModality(Modality.APPLICATION_MODAL);
         alertsStage.setTitle("My Alerts");
         
@@ -20,10 +21,10 @@ public class MyAlertsWindow {
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         
         // Check current spending status
-        double totalSpending;
+        java.math.BigDecimal totalSpending;
         double savingsGoal;
         try {
-            totalSpending = CSVReader.summary("spendings.csv");
+            totalSpending = ExpenseViewSupport.total(ExpenseViewSupport.load());
             savingsGoal = new Writing("savingsGoal.txt").loadSavingsGoal();
         } catch (RuntimeException ex) {
             AlertError.showError("Không đọc được cảnh báo", ex.getMessage());
@@ -31,27 +32,33 @@ public class MyAlertsWindow {
         }
         
         Label statusLabel = new Label();
-        Label spendingLabel = new Label("Total Spending: $" + String.format("%.2f", totalSpending));
-        Label goalLabel = new Label("Monthly Goal: $" + String.format("%.2f", savingsGoal));
+        Label spendingLabel = new Label("Tổng chi tiêu (toàn bộ lịch sử): " + ExpenseViewSupport.money(totalSpending));
+        spendingLabel.setWrapText(true);
+        spendingLabel.setId("alerts-spending");
+        java.math.BigDecimal goal = java.math.BigDecimal.valueOf(savingsGoal);
+        Label goalLabel = new Label("Ngưỡng cảnh báo: " + ExpenseViewSupport.money(goal));
+        goalLabel.setId("alerts-goal");
+        statusLabel.setId("alerts-status");
+        statusLabel.setWrapText(true);
         
         if(savingsGoal <= 0) {
-            statusLabel.setText("No savings goal set.");
+            statusLabel.setText("Chưa đặt ngưỡng cảnh báo (0 = tắt).");
             statusLabel.setStyle("-fx-text-fill: orange;");
-        } else if(totalSpending > savingsGoal) {
-            statusLabel.setText("⚠ WARNING: Spending exceeds goal!");
+        } else if(totalSpending.compareTo(goal) > 0) {
+            statusLabel.setText("Cảnh báo: Tổng chi tiêu đã vượt ngưỡng!");
             statusLabel.setStyle("-fx-text-fill: red; -fx-font-weight: bold; -fx-font-size: 14px;");
         } else {
-            double remaining = savingsGoal - totalSpending;
-            statusLabel.setText("✓ On track! $" + String.format("%.2f", remaining) + " remaining.");
+            java.math.BigDecimal remaining = goal.subtract(totalSpending);
+            statusLabel.setText("Còn " + ExpenseViewSupport.money(remaining) + " trước khi chạm ngưỡng.");
             statusLabel.setStyle("-fx-text-fill: green; -fx-font-weight: bold; -fx-font-size: 14px;");
         }
         
         // Progress bar
         ProgressBar progressBar = new ProgressBar();
         if(savingsGoal > 0) {
-            double progress = Math.min(totalSpending / savingsGoal, 1.0);
+            double progress = Math.min(totalSpending.divide(goal, java.math.MathContext.DECIMAL64).doubleValue(), 1.0);
             progressBar.setProgress(progress);
-            if(progress > 1.0) {
+            if(totalSpending.compareTo(goal) > 0) {
                 progressBar.setStyle("-fx-accent: red;");
             } else if(progress > 0.8) {
                 progressBar.setStyle("-fx-accent: orange;");
@@ -61,6 +68,7 @@ public class MyAlertsWindow {
         } else {
             progressBar.setProgress(0);
         }
+        progressBar.setId("alerts-progress");
         progressBar.setPrefWidth(300);
         
         Button refreshButton = new Button("Refresh");

@@ -1,42 +1,41 @@
-# feat(ui): bàn giao UI/thống kê tuần 1
+# PR #2 — bàn giao tuần 1
 
-## Mục tiêu / Issue
-Hoàn thiện bàn giao UI/thống kê tuần 1 của Phan Trọng Trung: UI mẫu cần nối tầng lưu thật, có test tái hiện và minh chứng để nhóm review.
+## Mục tiêu
+Bàn giao UI/thống kê tuần 1 của Phan Trọng Trung, cập nhật rà soát ngày 18/10/2026.
 
-## File hoặc module thay đổi
-- Màn xác nhận hóa đơn sửa từng món, kiểm tra thiếu/0/lệch tổng, snapshot/UUID khi retry; adapter nối ReceiptService.
-- Nhập tay giữ Unicode/phẩy/nháy/xuống dòng; lịch sử/thống kê dùng chung bộ lọc và tổng.
-- Test logic, tích hợp, JavaFX UI, đọc lại bằng JVM mới; runner PowerShell và Linux headless.
-- TRUNG_README.md, docs/trung: báo cáo, demo, log mới 13/10, 9 ảnh 08/10, checklist Windows và bàn giao OCR.
+## Chức năng và sửa lỗi
+- UI sửa hóa đơn mẫu, nhập tay/lưu thật, cảnh báo thiếu/lệch tổng, giữ UUID khi retry; lịch sử/thống kê.
+- Sửa cảnh báo hiển thị $ và nhãn Monthly sai: dùng VND và ghi rõ tổng toàn bộ lịch sử. Chưa triển khai ngân sách tháng tuần 3.
+- Sửa thanh cảnh báo vượt ngưỡng không hiện đỏ; tổng và so ngưỡng ở UI dùng BigDecimal, tránh sai số 0.1 + 0.2.
+- Quản lý danh mục chọn cả dòng để xóa, ghi bằng AtomicFiles và báo lỗi; giao dịch cũ giữ nguyên.
+- Làm rộng bộ lọc; bổ sung test hồi quy, runner, log và 11 ảnh mới.
 
-## Phụ thuộc / thứ tự merge
-Phụ thuộc PR #1 (feat/quyen-week1-data, 3886a1629f7276fc7ce0cfcef1672df147d174ea), hiện vẫn Draft.
-Do base là main, diff hiện bao gồm cả commit dữ liệu của Quyền; các file đó không phải phần Trung viết lại.
-Review và merge #1 trước; sau đó cập nhật nhánh này theo main, kiểm tra diff và chạy lại test. Không merge PR này trước khi hoàn thành các bước đó.
+## Kiểm chứng ngày 18/10
+Base 68f49ba + các sửa đổi trong PR; manifest SHA256 nằm tại docs/trung/source-sha256-20261018.txt.
+Linux, JDK21.0.2, JavaFX21.0.2 + Monocle:
+- [x] Build src/*.java (không legacy).
+- [x] 31 logic + 26 adapter + 30 dữ liệu + 41 UI + 26 hồi quy = 154 assertion PASS.
+- [x] JVM mới đọc 10 dòng / 307530.50 VND, không cộng trùng.
+- [x] Dữ liệu giả trong thư mục riêng.
+- [ ] Windows trên máy nhóm; native FileChooser và DPI thực tế.
+- [ ] Review độc lập, chốt hợp đồng và merge.
 
-## Cách kiểm tra và kết quả
-Ngày 13/10: đối chiếu source/tests/categories từng byte với GitHub 5b77c225; chạy Linux OpenJDK21.0.2 + JavaFX21.0.2 + Monocle.
-- [x] Biên dịch src/*.java, loại legacy.
-- [x] 31 logic + 26 adapter + 30 dữ liệu + 41 UI = 128 assertion PASS.
-- [x] JVM mới đọc 10 dòng, tổng 307530.50 VND; không cộng trùng.
-- [x] Dữ liệu thử giả và tách riêng; không đưa dữ liệu người dùng vào PR.
-- [ ] Chạy/ nghiệm thu Windows và native FileChooser.
-- [ ] Hợp đồng dữ liệu được các thành viên review.
-Runner: tests/run-trung-headless.sh; Windows: tests/run-trung-tests.ps1 và tests/run-trung-week1-ui.ps1.
-Log: docs/trung/verification-20261013.txt. Phạm vi: docs/trung/TEST_RESULTS.md.
+Log: [verification-20261018.txt](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/verification-20261018.txt).
+[Biên bản nghiệm thu kỹ thuật](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/ACCEPTANCE_WEEK1.md).
+Runner Linux: tests/run-trung-headless.sh. Windows: tests/run-trung-tests.ps1 và tests/run-trung-week1-ui.ps1 (script đã cập nhật, chưa chạy Windows).
 
 ## Ảnh giao diện
-9 ảnh trong docs/trung/screenshots/ (lần 08/10); lần chạy 13/10 sinh lại 9 ảnh cục bộ.
-Ảnh 09 có 9 dòng trước khi thêm món tặng 0 VND; kiểm tra cuối là 10 dòng, cùng tổng.
-![Lịch sử sau lưu thật](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/screenshots/08-history-real.png?raw=true)
-![Thống kê sau lưu thật](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/screenshots/09-report-real.png?raw=true)
+11 ảnh mới tại docs/trung/screenshots/20261018/.
+![Cảnh báo VND](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/screenshots/20261018/11-alert-vnd-over-limit.png?raw=true)
+![Thống kê](https://github.com/NeyuQ3306/expense-tracker-oop/blob/feat/trung-week1-ui/docs/trung/screenshots/20261018/09-report-real.png?raw=true)
+Ảnh 09 chụp trước món tặng 0 VND: 9 dòng; test cuối 10 dòng, cùng tổng.
 
-## Hạn chế / việc còn lại
-- Chưa có nhánh/module OCR của Đại trên repo tại lúc kiểm tra 13/10. Extractor chưa nối; UI nhập tay/lưu hoạt động. Điểm nối và checklist: docs/trung/OCR_HANDOFF.md.
-- Chưa chạy Windows; phiếu ghi log và nghiệm thu: docs/trung/WINDOWS_ACCEPTANCE.md.
-- Một số nhãn bộ lọc rút gọn trên ảnh headless; cần nghiệm thu bố cục/DPI máy thật.
-- Chưa kiểm thử nhiều tiến trình cùng ghi CSV. Có cảnh báo deprecated API khi biên dịch.
-- Chưa review độc lập hoặc merge. Đây là PR Draft bàn giao tuần 1, không phải tuyên bố OCR hoàn tất.
+## Phụ thuộc và giới hạn
+Phụ thuộc PR dữ liệu #1, commit 3886a162. Diff vào main hiện chứa commit dữ liệu của Quyền; không nhận phần đó là code Trung.
+Review/merge #1 trước; sau đó cập nhật nhánh UI theo main, kiểm tra diff và chạy lại test. Không tự merge PR này.
+Đại đã có feat/dai-ocr ở 8b3fc4c nhưng mới mock, chưa engine thật. Model mutable/String/int/không UUID khác hợp đồng Quyền; không chép đè model. Xem docs/trung/OCR_HANDOFF.md.
+Theo ROADMAP, UI mẫu là tuần 1, nối OCR thật là tuần 2. Nghiệm thu v0.1 toàn nhóm còn cần 3 máy chạy, review và OCR demo độc lập.
+Native FileChooser, DPI Windows và nhiều tiến trình cùng ghi CSV chưa kiểm chứng. Compiler còn cảnh báo deprecated API.
 
-## Người review
-Cần một thành viên khác review theo CONTRIBUTING; Quyền điều phối tầng dữ liệu/tích hợp, Đại đối chiếu điểm nối OCR. Chưa có xác nhận review.
+## Review
+Chưa có review độc lập tại lúc kiểm tra 18/10. Quyền điều phối dữ liệu/tích hợp; cần thành viên khác review theo CONTRIBUTING. Giữ Draft cho tới khi hoàn thành điều kiện nghiệm thu.

@@ -1,4 +1,4 @@
-# Kết quả kiểm thử tuần 1 — cập nhật 13/10/2026
+# Kết quả kiểm thử tuần 1 — cập nhật 18/10/2026
 
 Lần chạy lại 13/10/2026: Linux, OpenJDK 21.0.2, JavaFX 21.0.2; giao diện qua Monocle headless, software rendering. Dữ liệu hoàn toàn giả trong thư mục tạm. Không chạy với dữ liệu ngân hàng thật.
 
@@ -50,3 +50,9 @@ Có cảnh báo biên dịch deprecated API, không phải lỗi test. Một s�
 Đầu ngày 13/10 lần chạy bị chặn bởi JDK cục bộ lỗi; kết quả trên được tạo sau khi dùng bản JDK21.0.2 sạch.
 
 Windows chưa chạy: dùng [phiếu nghiệm thu](WINDOWS_ACCEPTANCE.md). OCR thật chưa có module: xem [bàn giao OCR](OCR_HANDOFF.md).
+
+## Kiểm tra sau sửa ngày 18/10/2026
+PASS 154 assertion = 128 bộ cũ + 26 hồi quy danh mục/cảnh báo; JVM mới PASS 10 dòng / 307530.50 VND.
+Bộ cũ cũng được chạy trước khi sửa và đạt 128; điều đó không bao phủ các lỗi cảnh báo/danh mục mới tìm thấy.
+Log: [verification-20261018.txt](verification-20261018.txt); chi tiết và phạm vi nghiệm thu: [ACCEPTANCE_WEEK1.md](ACCEPTANCE_WEEK1.md).
+Ảnh 18/10 trong screenshots/20261018/. Windows/native FileChooser vẫn chưa chạy; OCR nhánh Đại mới mock và lệch model, xem OCR_HANDOFF.md.

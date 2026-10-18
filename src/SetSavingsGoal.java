@@ -28,11 +28,12 @@ public class SetSavingsGoal {
         
 	Stage savingsStage = new Stage();
 		
-	savingsStage.initModality(Modality.APPLICATION_MODAL); 
+	savingsStage.initOwner(parentStage);
+        savingsStage.initModality(Modality.APPLICATION_MODAL); 
 
         savingsStage.setTitle("Set Savings Goal");
 
-        Label lblGoal = new Label("Enter your monthly savings goal:");
+        Label lblGoal = new Label("Ngưỡng cảnh báo tổng chi tiêu (VND, 0 = tắt):");
         TextField txtGoal = new TextField();
 		Writing write = new Writing("savingsGoal.txt");
         double existingGoal;
@@ -64,8 +65,8 @@ public class SetSavingsGoal {
                 
                 btnSave.setDisable(true);
                 try {
-                    double spend = CSVReader.summary("spendings.csv");
-                    if(goal > 0 && spend > goal) new AlertError();
+                    java.math.BigDecimal spend = ExpenseViewSupport.total(ExpenseViewSupport.load());
+                    if(goal > 0 && spend.compareTo(java.math.BigDecimal.valueOf(goal)) > 0) new AlertError();
                 } catch (RuntimeException ex) {
                     AlertError.showError("Mục tiêu đã lưu", "Chưa đọc được chi tiêu: " + ex.getMessage());
                 }
@@ -87,7 +88,7 @@ public class SetSavingsGoal {
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(20));
 
-        Scene scene = new Scene(layout, 350, 200);
+        Scene scene = new Scene(layout, 460, 220);
         savingsStage.setScene(scene);
         savingsStage.showAndWait();
     }

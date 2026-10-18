@@ -1,5 +1,5 @@
 # Bàn giao điểm nối OCR — Trung / Đại / Quyền
-Ngày 13/10/2026. Trạng thái: CHỜ MODULE OCR; không phải minh chứng OCR đã chạy.
+Cập nhật 18/10/2026. Trạng thái: CÓ MOCK, CHỜ ENGINE THẬT VÀ THỐNG NHẤT MODEL; không phải minh chứng OCR đã chạy.
 
 ## Đầu vào cần Đại bàn giao
 - Nhánh/commit và chữ ký API thực tế nhận Path, trả ReceiptDraft.
@@ -35,3 +35,13 @@ Không tự điền ngày/tổng thiếu, không bỏ warnings; giữ ID của R
 - [ ] Ghi commit engine, môi trường, ảnh đầu vào, log, ảnh màn hình và người chạy thực tế.
 
 Không tick checklist này bằng kết quả mock hay kết quả UI mẫu.
+
+## Đối chiếu nhánh Đại ngày 18/10/2026
+Commit `8b3fc4c96378d2fb19b3048d0ab6ef8f77ba4df9`:
+- ReceiptExtractor nhận String imagePath, không phải Path.
+- MockReceiptExtractor trả dữ liệu cố định, không đọc ảnh bằng Tesseract; chưa có minh chứng OCR thật.
+- ReceiptDraft mutable, constructor rỗng, purchaseDate String, totalVnd primitive long mặc định 0, không receiptId.
+- Nhánh Quyền/Trung dùng UUID, LocalDate, Long nullable, immutable model, quantity BigDecimal. Nhánh Đại dùng quantity int.
+
+Đại cần điều chỉnh mock/extractor theo model chung sau khi nhóm chốt; Quyền duyệt hợp đồng/build. Trung sẽ chuyển Path sang String nếu chữ ký API đó được giữ, và dùng toEditor khi ReceiptDraft đã tương thích.
+Không merge/chép đè hai model chỉ vì trùng tên lớp. Đoạn ví dụ phía trên mô tả điểm nối, chưa phải tích hợp với API hiện tại của Đại.

@@ -1,7 +1,9 @@
 # Phan Trọng Trung — bàn giao tuần 1
-Cập nhật ngày 13/10/2026, nhánh `feat/trung-week1-ui`.
+Cập nhật ngày 18/10/2026, nhánh `feat/trung-week1-ui`.
 
 PR bàn giao: [#2 — UI, kiểm thử và tài liệu tuần 1](https://github.com/NeyuQ3306/expense-tracker-oop/pull/2) (Draft, chờ nghiệm thu và review).
+
+Xem [biên bản kiểm tra tuần 1 ngày 18/10](docs/trung/ACCEPTANCE_WEEK1.md): lỗi đã sửa, test và tiêu chí còn chờ nhóm nghiệm thu.
 
 ## Nội dung đã có trên GitHub
 - UI xem/sửa hóa đơn mẫu, nhập hóa đơn và lưu thật qua dịch vụ của Quyền.

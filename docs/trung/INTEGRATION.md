@@ -1,4 +1,4 @@
-# Tích hợp hiện tại — 13/10/2026
+# Tích hợp hiện tại — cập nhật 18/10/2026
 
 Source, tests, tài liệu và 9 ảnh của Trung đã có trên nhánh `feat/trung-week1-ui`; lần upload tests/docs là commit `5b77c225db3f03ea6f2e7cd11b93fe415dd8a6ba`.
 
@@ -18,7 +18,7 @@ ReceiptSaveAttempt giữ snapshot khi chưa chắc kết quả lưu, retry dùng
 Thành tiền đã gồm số lượng; 0 khác null. Tổng/line không âm, tổng khớp và không vượt giới hạn dịch vụ 9007199254740991 VND.
 
 ## OCR
-Chưa tìm thấy nhánh/module OCR của Đại trong repository ngày 13/10. Extractor hiện null; chọn ảnh chỉ thông báo chưa ghép, vẫn nhập tay được.
+Đã có nhánh feat/dai-ocr tại 8b3fc4c96378d2fb19b3048d0ab6ef8f77ba4df9 (kiểm tra 18/10), mới có MockReceiptExtractor, chưa có engine OCR thật. Model của nhánh này chưa tương thích hợp đồng Quyền; không chép đè ReceiptDraft/ReceiptItemDraft. Extractor hiện null; chọn ảnh chỉ thông báo chưa ghép, vẫn nhập tay được.
 UI đã có Task nền, cảnh báo, lỗi và hủy. Chưa xác minh với engine thật.
 Xem [OCR_HANDOFF.md](OCR_HANDOFF.md) để ghép khi Đại bàn giao API và Quyền thống nhất build.
 Các file dữ liệu của Quyền được giữ nguyên; hợp đồng cần review chéo trước merge.

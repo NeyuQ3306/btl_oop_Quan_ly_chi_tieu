@@ -80,9 +80,9 @@ public class AddEntryWindow {
                     AlertError.showInfo("Đã lưu", "Khoản chi đã được lưu thành công.");
                     // A later alert/goal read error must never be reported as a failed save.
                     try {
-                        double total = CSVReader.summary("spendings.csv");
+                        BigDecimal total = ExpenseViewSupport.total(ExpenseViewSupport.load());
                         double goal = new Writing("savingsGoal.txt").loadSavingsGoal();
-                        if (goal > 0 && total > goal) new AlertError();
+                        if (goal > 0 && total.compareTo(BigDecimal.valueOf(goal)) > 0) new AlertError();
                     } catch (RuntimeException ex) {
                         AlertError.showError("Khoản chi đã lưu", "Chưa đọc được cảnh báo/mục tiêu: " + ex.getMessage());
                     }

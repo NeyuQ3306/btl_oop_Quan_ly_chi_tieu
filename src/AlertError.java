@@ -7,7 +7,7 @@ public class AlertError{
         Alert alert = new Alert(AlertType.WARNING);
         alert.setTitle("Spending Alert");
         alert.setHeaderText("ALERT!");
-        alert.setContentText("Spending has exceeded monthly limit!");
+        alert.setContentText("Tổng chi tiêu trong toàn bộ lịch sử đã vượt ngưỡng cảnh báo (VND).");
         alert.showAndWait();
     }
     

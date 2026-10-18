@@ -49,3 +49,8 @@ Hợp đồng dữ liệu đang là nhánh nháp, cần các thành viên duyệ
 Log mới: [verification-20261013.txt](verification-20261013.txt).
 Đã bổ sung runner Linux, checklist Windows và hướng dẫn nối OCR; xem TRUNG_README.md ở gốc repo.
 PR cần giữ Draft trong khi chờ PR dữ liệu #1, nghiệm thu Windows và review độc lập. OCR thật vẫn chờ Đại; không coi mock/mẫu UI là kết quả OCR.
+
+## Rà soát ngày 18/10/2026
+Đã sửa cảnh báo VND/toàn bộ lịch sử, màu vượt ngưỡng, cộng tiền BigDecimal; xóa danh mục bằng chọn dòng và ghi an toàn; làm rộng bộ lọc.
+154 assertion PASS trên Linux và kiểm tra JVM mới đạt. Xem ACCEPTANCE_WEEK1.md cho phạm vi nghiệm thu.
+Đại đã có nhánh feat/dai-ocr nhưng mới mock, model chưa tương thích Quyền. Các mô tả "chưa có nhánh OCR" phía trên là trạng thái lịch sử 13/10.
