@@ -15,10 +15,10 @@ mkdir "%TRUNG_OUT%" 2>nul
 mkdir "%TRUNG_DATA%" || goto failed
 echo Evidence folder: %TRUNG_DATA%
 > "%TRUNG_OUT%\sources.txt" (
-    for %%F in (src\*.java) do echo "%%~fF"
-    echo "%CD%\tests\TrungWeek1UiTest.java"
-    echo "%CD%\tests\TrungWeek1ReopenCheck.java"
-    echo "%CD%\tests\TrungWeek1RegressionTest.java"
+    for %%F in (src\*.java) do echo "src/%%~nxF"
+    echo "tests/TrungWeek1UiTest.java"
+    echo "tests/TrungWeek1ReopenCheck.java"
+    echo "tests/TrungWeek1RegressionTest.java"
 )
 "%JAVA_HOME%\bin\javac.exe" -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.swing -d "%TRUNG_OUT%" @"%TRUNG_OUT%\sources.txt"
 if errorlevel 1 goto failed
