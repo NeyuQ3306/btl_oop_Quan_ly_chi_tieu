@@ -45,3 +45,20 @@ Thread dump ngày 19/10 18:09:46 cho thấy JavaFX Application Thread nằm tron
 Bản sửa: thông báo lưu có owner, dùng show() thay cho showAndWait() trong callback; gộp cảnh báo mục tiêu vào thông báo đã lưu, không đổi thành lỗi lưu khi đọc mục tiêu thất bại. Test dùng timer độc lập với animation pulse, chờ hộp thoại có giới hạn và watchdog 60 giây. Giữ nguyên các assertion cũ, thêm 2 assertion owner/đóng form.
 Sau sửa: Linux OpenJDK21.0.2 + JavaFX21.0.2/Monocle: 31 + 26 + 30 + 43 + 26 = **156 assertion PASS**; JVM mới đọc 10 dòng, tổng 307530.50 VND. Log: verification-20261019.txt.
 Cần chạy lại bản sửa trên Windows; không chuyển kết quả Linux thành PASS Windows. tests/run-trung-windows-ui.cmd biên dịch/chạy trong dữ liệu riêng và lưu ui-log.txt; CMD runner mới đã rà soát nhưng chưa thực thi trong môi trường Windows của trợ lý.
+
+## Windows máy Trung — đã chạy thành công ngày 19/10/2026
+
+Bổ sung lúc 18:25 giờ Việt Nam, thay thế trạng thái “cần chạy lại bản sửa” ở phần lịch sử phía trên.
+Commit thực tế được pull và kiểm thử: `19daf1fd7e2670d9b82e4a8198b582789ac220a0`.
+Windows, Eclipse Adoptium JDK 21.0.12 và JavaFX SDK 21.0.12 Windows x64.
+Trung chạy `tests/run-trung-windows-ui.cmd` trực tiếp trên máy của mình; ảnh PowerShell xác nhận:
+- Biên dịch thành công (còn cảnh báo deprecated API).
+- PASS 43 week-1 JavaFX UI checks.
+- PASS restart: 10 rows, 307530.50 VND, read in a new JVM.
+- PASS 26 week-1 regression checks.
+- Runner kết thúc và trả về dấu nhắc PowerShell.
+
+87 assertion logic/adapter/dữ liệu đã PASS trong lần chạy trước trên commit 086fce2. Tổng bằng chứng trên máy Trung là 156 assertion qua hai lần chạy và kiểm tra mở lại JVM; không khẳng định cả 156 được chạy cùng một lần hoặc cùng commit.
+Ảnh gốc và bản chép các dòng kết quả: [minh chứng Windows](evidence/windows-20261019/README.md).
+Các file log gốc trong build trên máy Trung chưa được tải lên; bản chép từ ảnh được ghi rõ nguồn, không giả làm log thô.
+Chưa thay thế review độc lập, chạy cùng phiên bản trên 3 máy, kiểm tra native FileChooser/DPI hoặc OCR thật.
