@@ -56,3 +56,10 @@ PASS 154 assertion = 128 bộ cũ + 26 hồi quy danh mục/cảnh báo; JVM m�
 Bộ cũ cũng được chạy trước khi sửa và đạt 128; điều đó không bao phủ các lỗi cảnh báo/danh mục mới tìm thấy.
 Log: [verification-20261018.txt](verification-20261018.txt); chi tiết và phạm vi nghiệm thu: [ACCEPTANCE_WEEK1.md](ACCEPTANCE_WEEK1.md).
 Ảnh 18/10 trong screenshots/20261018/. Windows/native FileChooser vẫn chưa chạy; OCR nhánh Đại mới mock và lệch model, xem OCR_HANDOFF.md.
+
+## Sự cố Windows và bản sửa ngày 19/10/2026
+Trung chạy commit 086fce2 trên Windows, JDK21.0.12 + JavaFX SDK21.0.12 x64. Đã xác nhận 87 assertion logic/adapter/dữ liệu PASS bằng ảnh PowerShell. Test UI dừng ở hộp thoại "Đã lưu", chưa có PASS cuối; không ghi nhận toàn bộ kiểm thử Windows đạt.
+Thread dump ngày 19/10 18:09:46 cho thấy JavaFX Application Thread nằm trong AlertError.showInfo -> Dialog.showAndWait từ callback thành công của AddEntryWindow. Không thấy worker ghi CSV còn hoạt động trong snapshot này. Dump xác định vị trí chờ, không tự chứng minh deadlock JVM hay nguyên nhân duy nhất của cửa sổ trắng.
+Bản sửa: thông báo lưu có owner, dùng show() thay cho showAndWait() trong callback; gộp cảnh báo mục tiêu vào thông báo đã lưu, không đổi thành lỗi lưu khi đọc mục tiêu thất bại. Test dùng timer độc lập với animation pulse, chờ hộp thoại có giới hạn và watchdog 60 giây. Giữ nguyên các assertion cũ, thêm 2 assertion owner/đóng form.
+Sau sửa: Linux OpenJDK21.0.2 + JavaFX21.0.2/Monocle: 31 + 26 + 30 + 43 + 26 = **156 assertion PASS**; JVM mới đọc 10 dòng, tổng 307530.50 VND. Log: verification-20261019.txt.
+Cần chạy lại bản sửa trên Windows; không chuyển kết quả Linux thành PASS Windows. tests/run-trung-windows-ui.cmd biên dịch/chạy trong dữ liệu riêng và lưu ui-log.txt; CMD runner mới đã rà soát nhưng chưa thực thi trong môi trường Windows của trợ lý.

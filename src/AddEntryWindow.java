@@ -76,16 +76,30 @@ public class AddEntryWindow {
                     status.setText("Chưa lưu được: " + task.getException().getMessage());
                 });
                 task.setOnSucceeded(event -> {
-                    stage.close();
-                    AlertError.showInfo("Đã lưu", "Khoản chi đã được lưu thành công.");
-                    // A later alert/goal read error must never be reported as a failed save.
+                    // Do not enter another modal event loop from Task's completion callback.
+                    // In particular, closing a showAndWait stage then calling showAndWait
+                    // for an alert can leave the Windows UI test stuck at an unpainted dialog.
+                    String message = "Khoản chi đã được lưu thành công.";
+                    Alert.AlertType type = Alert.AlertType.INFORMATION;
                     try {
                         BigDecimal total = ExpenseViewSupport.total(ExpenseViewSupport.load());
                         double goal = new Writing("savingsGoal.txt").loadSavingsGoal();
-                        if (goal > 0 && total.compareTo(BigDecimal.valueOf(goal)) > 0) new AlertError();
+                        if (goal > 0 && total.compareTo(BigDecimal.valueOf(goal)) > 0) {
+                            message += "\nTổng chi tiêu trong toàn bộ lịch sử đã vượt ngưỡng cảnh báo (VND).";
+                            type = Alert.AlertType.WARNING;
+                        }
                     } catch (RuntimeException ex) {
-                        AlertError.showError("Khoản chi đã lưu", "Chưa đọc được cảnh báo/mục tiêu: " + ex.getMessage());
+                        // A later goal/read error does not change the successful write.
+                        message += "\nChưa đọc được cảnh báo/mục tiêu: " + ex.getMessage();
                     }
+                    Alert notice = new Alert(type);
+                    notice.initOwner(parentStage);
+                    notice.initModality(Modality.WINDOW_MODAL);
+                    notice.setTitle("Đã lưu");
+                    notice.setHeaderText(null);
+                    notice.setContentText(message);
+                    notice.show();
+                    stage.hide();
                 });
                 Thread worker = new Thread(task, "manual-entry-save");
                 worker.setDaemon(true);

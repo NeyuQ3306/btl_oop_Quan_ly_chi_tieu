@@ -47,3 +47,12 @@ Linux có script tái hiện `tests/run-trung-headless.sh`; cần JDK21, JavaFX2
 
 Quyền sở hữu tầng dữ liệu, Đại sở hữu OCR; phần Trung là UI/thống kê, adapter, test và tài liệu riêng.
 Đọc CONTRIBUTING.md; PR dữ liệu #1 phải được review/merge trước PR UI. Chưa xác nhận nghiệm thu Windows hoặc OCR thật; không tự merge.
+
+## Chạy lại UI Windows sau bản sửa 19/10
+Đặt JAVA_HOME và JAVAFX_LIB như trên, chạy từ gốc repo:
+```powershell
+.\tests\run-trung-windows-ui.cmd
+```
+Không tương tác vào cửa sổ test. Runner lưu log trong build/trung-windows-* và in vị trí thư mục.
+Mong đợi 43 kiểm tra UI, JVM restart 10 dòng / 307530.50 VND, 26 kiểm tra hồi quy. Logic/adapter/dữ liệu chạy riêng được 87 assertion.
+Nếu test UI quá 60 giây, watchdog kết thúc với mã lỗi; giữ log để điều tra. Bản sửa mới vẫn cần kiểm chứng Windows trên máy Trung.
