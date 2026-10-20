@@ -83,3 +83,6 @@ Chưa thay thế review độc lập, chạy cùng phiên bản trên 3 máy, ki
 
 ## Cập nhật công cụ nghiệm thu 20/10/2026
 Runner tests/run-trung-windows-ui.cmd đã gộp đủ 156 assertion và JVM restart, ghi commit/working tree/môi trường và log biên dịch; classes riêng mỗi lần. Chỉ rà soát tĩnh runner mới, chưa có kết quả Windows mới. Minh chứng 19/10 được giữ nguyên. Trạng thái hiện tại và các mục cần xác nhận: [WINDOWS_ACCEPTANCE.md](WINDOWS_ACCEPTANCE.md), [WEEK1_REMAINING.md](WEEK1_REMAINING.md). Không đổi source Java trong lần này.
+
+## Xác nhận chạy đủ bộ trên máy Trung ngày 20/10
+Commit 6238412cb7a6ff4eda788d4b97b7f5ea84ab2f09: PASS 31 logic + 26 adapter + 30 dữ liệu + 43 UI + 26 hồi quy = 156 assertion trong một lần; JVM mới đọc 10 dòng / 307530.50 VND. Runner trả lại PowerShell. [Ảnh gốc và phạm vi](evidence/windows-20261020/README.md). Cập nhật này thay thế trạng thái chờ chạy runner mới phía trên. Hai máy khác/review độc lập và OCR thật vẫn chờ.

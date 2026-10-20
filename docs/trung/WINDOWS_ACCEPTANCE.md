@@ -29,7 +29,7 @@ environment.txt ghi commit, working tree, phiên bản Java/javac/JavaFX và Win
 
 | Người | SHA đầy đủ của bản chung | 156 assertion + restart | Log | Review |
 |---|---|---|---|---|
-| Trung | Chờ chạy bản chung | Chờ | Có ảnh lần 19/10; log bản chung chưa có | Cần Quyền/Đại review PR #2 |
+| Trung | 6238412cb7a6ff4eda788d4b97b7f5ea84ab2f09 | PASS 156 + restart, 20/10 | Ảnh gốc trong evidence/windows-20261020; log thô chưa nhận | Cần Quyền/Đại review PR #2 |
 | Quyền | Chờ chạy bản chung | Chờ | Có xác nhận thủ công 086fce2 | Điều phối merge |
 | Đại | Chờ chạy bản chung | Chờ | Chưa có | Review hợp đồng trước ghép OCR |
 
@@ -42,3 +42,6 @@ environment.txt ghi commit, working tree, phiên bản Java/javac/JavaFX và Win
 | Hóa đơn mẫu/lệch tổng/lưu/mở lại | Không mất dữ liệu, không cộng bill hai lần | Quyền đã xác nhận 086fce2; cần bản chung |
 
 Review mã nguồn do thành viên khác thực hiện. OCR thật của Đại chưa đạt; UI mẫu tuần 1 và nghiệm thu toàn nhóm là hai phạm vi khác nhau.
+
+## Xác nhận chạy đủ bộ trên máy Trung ngày 20/10
+Commit 6238412cb7a6ff4eda788d4b97b7f5ea84ab2f09: PASS 31 logic + 26 adapter + 30 dữ liệu + 43 UI + 26 hồi quy = 156 assertion trong một lần; JVM mới đọc 10 dòng / 307530.50 VND. Runner trả lại PowerShell. [Ảnh gốc và phạm vi](evidence/windows-20261020/README.md). Cập nhật này thay thế trạng thái chờ chạy runner mới phía trên. Hai máy khác/review độc lập và OCR thật vẫn chờ.
