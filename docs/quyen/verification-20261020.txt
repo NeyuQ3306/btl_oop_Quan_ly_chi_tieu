@@ -1,0 +1,23 @@
+Combined source: UI ed574c509d8bfcf5ccbc3195b01040eb21b797d3 + OCR 982e619c6f705fb00be348a326a3686b340b01da + QuyenWeek1ContractTest.
+Linux only; not Windows or real receipt image acceptance.
+UTC: 2026-10-20T10:25:17Z
+openjdk version "21.0.6" 2025-01-21 LTS
+OpenJDK Runtime Environment Zulu21.40+17-CA (build 21.0.6+7-LTS)
+OpenJDK 64-Bit Server VM Zulu21.40+17-CA (build 21.0.6+7-LTS, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Source compilation: PASS (legacy excluded)
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+PASS 43 week-1 JavaFX UI checks
+PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+PASS 26 week-1 regression checks
+Artifacts: /workspace/scratch/a9b4317fd4ff/oop-week1-close/build/trung-headless-Gk9UFn
+
+Additional tests on the same combined source:
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: 42 OCR assertions
+PASS: Quyen OCR model contract
+PASS 16 Quyen OCR UI CSV contract checks
