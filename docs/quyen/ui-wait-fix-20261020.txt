@@ -1,0 +1,56 @@
+Regression characterization: old test with only fake saver delay changed 150 -> 800 ms; EXPECTED FAILURE.
+UTC: 2026-10-20T13:52:43Z
+openjdk version "21.0.6" 2025-01-21 LTS
+OpenJDK Runtime Environment Zulu21.40+17-CA (build 21.0.6+7-LTS)
+OpenJDK 64-Bit Server VM Zulu21.40+17-CA (build 21.0.6+7-LTS, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Source compilation: PASS (legacy excluded)
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+java.lang.AssertionError: failure visible
+	at TrungWeek1UiTest.check(TrungWeek1UiTest.java:31)
+	at TrungWeek1UiTest.lambda$saveFirst$17(TrungWeek1UiTest.java:135)
+	at TrungWeek1UiTest.lambda$later$1(TrungWeek1UiTest.java:37)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.monocle.RunnableProcessor.runLoop(RunnableProcessor.java:92)
+	at com.sun.glass.ui.monocle.RunnableProcessor.enterNestedEventLoop(RunnableProcessor.java:107)
+	at com.sun.glass.ui.monocle.MonocleApplication._enterNestedEventLoop(MonocleApplication.java:145)
+	at javafx.graphics@21.0.2/com.sun.glass.ui.Application.enterNestedEventLoop(Application.java:515)
+	at javafx.graphics@21.0.2/com.sun.glass.ui.EventLoop.enter(EventLoop.java:107)
+	at javafx.graphics@21.0.2/com.sun.javafx.tk.quantum.QuantumToolkit.enterNestedEventLoop(QuantumToolkit.java:650)
+	at javafx.graphics@21.0.2/javafx.stage.Stage.showAndWait(Stage.java:469)
+	at ReceiptConfirmationWindow.<init>(ReceiptConfirmationWindow.java:164)
+	at ReceiptConfirmationWindow.<init>(ReceiptConfirmationWindow.java:67)
+	at TrungWeek1UiTest.openSaveTest(TrungWeek1UiTest.java:124)
+	at TrungWeek1UiTest.lambda$later$1(TrungWeek1UiTest.java:37)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.monocle.RunnableProcessor.runLoop(RunnableProcessor.java:92)
+	at com.sun.glass.ui.monocle.RunnableProcessor.run(RunnableProcessor.java:51)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Fixed test, same 800ms fake saver:
+UTC: 2026-10-20T13:53:48Z
+openjdk version "21.0.6" 2025-01-21 LTS
+OpenJDK Runtime Environment Zulu21.40+17-CA (build 21.0.6+7-LTS)
+OpenJDK 64-Bit Server VM Zulu21.40+17-CA (build 21.0.6+7-LTS, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Source compilation: PASS (legacy excluded)
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+PASS 43 week-1 JavaFX UI checks
+PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+PASS 26 week-1 regression checks
+Artifacts: /workspace/scratch/a9b4317fd4ff/oop-ui-wait-fix/build/trung-headless-F8OoUf
+
+Negative controls / slow saver:
+PASS control slow-2500ms: expected exit 0; PASS 43 week-1 JavaFX UI checks
+PASS control incorrect-status: expected exit 1; AssertionError: failure visible
+PASS control stalled-task: expected exit 1; Timed out waiting for failed save completion

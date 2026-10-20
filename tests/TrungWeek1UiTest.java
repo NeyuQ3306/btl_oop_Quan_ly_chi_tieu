@@ -57,6 +57,12 @@ public class TrungWeek1UiTest extends Application {
                 .filter(n -> n instanceof Button && ((Button)n).getText().equals(text)).findFirst().orElseThrow();
     }
     private String status(Stage stage) { return ((Label)stage.getScene().lookup("#receipt-status")).getText(); }
+    private void awaitReceiptIdle(Stage stage, Runnable action, String description) {
+        // Task callbacks update the progress indicator and status on the FX thread.
+        // Poll actual completion, not an assumed duration of disk I/O or thread startup.
+        await(() -> stage.getScene().getRoot().lookupAll(".progress-indicator").stream()
+                .anyMatch(n -> n instanceof ProgressIndicator && !n.isVisible()), action, description);
+    }
     private void acceptDialog() {
         await(() -> Window.getWindows().stream().anyMatch(w -> w.isShowing() && w.getScene() != null
                         && w.getScene().getRoot() instanceof DialogPane), () -> {
@@ -119,7 +125,8 @@ public class TrungWeek1UiTest extends Application {
         later(this::saveFirst);
         new ReceiptConfirmationWindow(owner, new ReceiptUiPorts.Bindings(null, receipt -> {
             submitted.add(receipt);
-            Thread.sleep(150);
+            // Deliberately exceed the old 220 ms assertion delay to catch that race.
+            Thread.sleep(Long.getLong("ui.test.saveDelayMillis", 800L));
             if (saves.incrementAndGet() == 1) throw new Exception("Simulated failure");
         }, List.of("Food", "Education", "Other"), () -> callbacks.incrementAndGet()));
     }
@@ -131,20 +138,20 @@ public class TrungWeek1UiTest extends Application {
         save.fire();
         check(save.isDisabled(), "save disabled while working");
         save.fire();
-        later(() -> {
+        awaitReceiptIdle(stage, () -> {
             check(status(stage).contains("Lưu chưa được xác nhận"), "failure visible");
             check(stage.getScene().lookup("#receipt-editor").isDisabled(), "uncertain save freezes snapshot");
             check(saves.get() == 1, "double click did not call saver twice");
             save.fire();
-            later(() -> {
+            awaitReceiptIdle(stage, () -> {
                 check(status(stage).startsWith("Đã lưu hóa đơn thành công"), "retry succeeds");
                 check(saves.get() == 2 && submitted.get(0) == submitted.get(1), "retry sends identical snapshot");
                 check(callbacks.get() == 1 && save.isDisabled(), "one refresh callback and no repeat after success");
                 capture(stage, "02-save-simulated.png");
                 stage.hide();
                 later(this::history);
-            });
-        });
+            }, "retry save completion");
+        }, "failed save completion");
     }
     private void history() {
         try {
@@ -204,14 +211,16 @@ public class TrungWeek1UiTest extends Application {
             check(save.isDisabled(), "manual double-click disabled during write");
             save.fire();
             acceptDialog();
-            later(() -> {
+            await(() -> !stage.isShowing() && Window.getWindows().stream().noneMatch(w ->
+                    w.isShowing() && w.getScene() != null
+                            && w.getScene().getRoot() instanceof DialogPane), () -> {
                 var rows = CSVReader.getAllTransactions("spendings.csv");
                 check(rows.size()==6, "one real manual row saved");
                 check(rows.get(5)[3].equals(note), "manual UI preserves quotes commas newline and spaces");
                 check(rows.get(5)[2].equals("Đồ ăn, thức uống"), "manual UI preserves category comma");
                 check(rows.get(5)[1].equals("12500.50"), "manual UI preserves exact decimal");
                 later(this::realReceipt);
-            });
+            }, "manual save completion and saved notice dismissal");
         });
         new AddEntryWindow(owner);
     }
@@ -235,7 +244,7 @@ public class TrungWeek1UiTest extends Application {
             acceptDialog();
             Button save=(Button)stage.getScene().lookup("#receipt-save");
             save.fire();
-            later(() -> {
+            awaitReceiptIdle(stage, () -> {
                 check(status(stage).startsWith("Đã lưu hóa đơn thành công"), "real saver confirmed by UI");
                 var rows=CSVReader.getAllTransactions("spendings.csv");
                 check(rows.size()==9,"one row per real receipt item");
@@ -253,7 +262,7 @@ public class TrungWeek1UiTest extends Application {
                 capture(stage,"07-receipt-real-saved.png");
                 stage.hide();
                 later(this::realHistory);
-            });
+            }, "real receipt save completion");
         });
         ReceiptDraft draft=ReceiptSamples.threeItems();
         sharedId=draft.getReceiptId();
@@ -301,13 +310,13 @@ public class TrungWeek1UiTest extends Application {
                     .findFirst().orElseThrow();
             blank.setText("0");
             acceptDialog(); save.fire();
-            later(() -> {
+            awaitReceiptIdle(stage, () -> {
                 check(status(stage).startsWith("Đã lưu hóa đơn thành công"),"explicit zero-price gift saved");
                 check(CSVReader.getAllTransactions("spendings.csv").size()==10,"gift has one row");
                 System.out.println("PASS " + checks + " week-1 JavaFX UI checks");
                 stage.hide();
                 later(() -> { owner.hide(); Platform.exit(); });
-            });
+            }, "free receipt save completion");
         });
         new ReceiptConfirmationWindow(owner,ReceiptStorageAdapter.forStorage(java.nio.file.Path.of("spendings.csv"),
                 List.of("Other"),null),ReceiptStorageAdapter.toEditor(free));
