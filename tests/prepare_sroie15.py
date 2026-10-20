@@ -88,7 +88,13 @@ def main():
         label=json.loads(get(key_url))
         assert (label["date"],label["total"])==(date,total),"Source label mismatch: "+id
         img,n,kept=sanitize(get(url),get(f"{SOURCE}/box/{id}.csv"),date,total)
-        target=OUT/"sanitized"/(id+"_masked.png")
+        # Source 011 embeds RECEIPT # and date in an overlapping image line;
+        # source bounding-box annotations do not isolate the number safely.
+        # Remove the entire header region rather than retain a leaky date field.
+        if id == "011":
+            from PIL import ImageDraw
+            ImageDraw.Draw(img).rectangle((0, 0, img.width, int(img.height * 0.40)), fill=(255,255,255))
+        target=OUT/"sanitized"/(id+"_masked.png"
         img.save(target,optimize=True)
         d,m=raw_ocr(target,date,total)
         rows.append(dict(id=id,source_image=url,source_labels=key_url,
