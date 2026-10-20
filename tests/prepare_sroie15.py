@@ -94,7 +94,7 @@ def main():
         if id == "011":
             from PIL import ImageDraw
             ImageDraw.Draw(img).rectangle((0, 0, img.width, int(img.height * 0.40)), fill=(255,255,255))
-        target=OUT/"sanitized"/(id+"_masked.png"
+        target=OUT/"sanitized"/(id+"_masked.png")
         img.save(target,optimize=True)
         d,m=raw_ocr(target,date,total)
         rows.append(dict(id=id,source_image=url,source_labels=key_url,
