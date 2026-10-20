@@ -38,6 +38,32 @@ public final class ReceiptOcrWeek1Test {
         check(!new TesseractReceiptExtractor().extract("not-present.jpg").getWarnings().isEmpty(),"missing image");
         check(new MockReceiptExtractor().extract((Path)null).getReceiptId()!=null,"mock compatible");
         check("Transportation".equals(new KeywordClassifier().classify("Grab xe")),"classification");
+        ReceiptDraft negativeTotal = p.parse("Siêu thị\nNgày 16/10/2026\nTổng tiền -10.000");
+        check(negativeTotal.getTotalVnd() == null, "negative total must not become positive");
+        check(warns(negativeTotal, "dấu âm"), "negative total warning");
+        ReceiptDraft unicodeMinus = p.parse("Cửa hàng\nTổng tiền − 10.000đ");
+        check(unicodeMinus.getTotalVnd() == null, "Unicode negative total");
+        ReceiptDraft bracketMinus = p.parse("Cửa hàng\nTổng tiền (10.000)");
+        check(bracketMinus.getTotalVnd() == null, "accounting negative total");
+        ReceiptDraft negativeItem = p.parse("Cửa hàng\nBánh mì -10.000\nTổng tiền 0đ");
+        check(negativeItem.getItems().isEmpty(), "negative item should not be positive");
+        check(warns(negativeItem, "tiền món âm"), "negative item warning");
+        ReceiptDraft foreignRm = p.parse("Shop Malaysia\nTotal RM 1,000");
+        check(foreignRm.getTotalVnd() == null, "RM 1,000 must not be VND");
+        check(warns(foreignRm, "không phải VND"), "RM warning");
+        ReceiptDraft foreignRmNoSpace = p.parse("Shop Malaysia\nTotal RM1,000");
+        check(foreignRmNoSpace.getTotalVnd() == null, "RM1,000 must not be VND");
+        ReceiptDraft foreignUsd = p.parse("Shop\nTotal $10,000");
+        check(foreignUsd.getTotalVnd() == null, "USD amount must not be VND");
+        ReceiptDraft foreignItem = p.parse("Shop\nTea RM 1,000\nTotal RM 1,000");
+        check(foreignItem.getItems().isEmpty(), "foreign item must not become VND");
+        check(warns(foreignItem, "dòng món"), "foreign item warning");
+        ReceiptDraft positive = p.parse("Cửa hàng\nTổng tiền 10.000 VND");
+        check(Long.valueOf(10000L).equals(positive.getTotalVnd()), "positive VND regression");
+        ReceiptDraft ambiguous = p.parse("Cửa hàng\nTổng tiền 10.000 + 5.000");
+        check(ambiguous.getTotalVnd() == null, "multiple amounts unsafe");
+        ReceiptDraft freeExplicit = p.parse("Cửa hàng\nTổng tiền 0đ");
+        check(Long.valueOf(0L).equals(freeExplicit.getTotalVnd()), "explicit zero still valid");
         if (!System.getProperty("os.name").toLowerCase().contains("win")) {
             Path dir=Files.createTempDirectory("ocr-safe-");
             try {

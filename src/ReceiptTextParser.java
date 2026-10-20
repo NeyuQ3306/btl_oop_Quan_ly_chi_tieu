@@ -44,9 +44,30 @@ public final class ReceiptTextParser {
                 if (candidate != null) date = candidate;
             }
             if (TOTAL_LABEL.matcher(normalized).find()) {
-                Long found = lastVndAmount(line);
-                if (found != null) total = found;
-                else warnings.add("Dòng tổng tiền chưa có số VND nguyên hợp lệ: " + line);
+                // Một hóa đơn ghi RM/USD không được quy đổi ngầm thành VND.
+                if (hasForeignCurrency(line)) {
+                    warnings.add("Tiền tệ không phải VND ở dòng tổng; cần nhập/xác minh thủ công: " + line);
+                    continue;
+                }
+                Matcher amounts = MONEY.matcher(line);
+                Long candidate = null;
+                int count = 0;
+                boolean unsafe = false;
+                while (amounts.find()) {
+                    count++;
+                    if (isNegativeAmount(line, amounts.start(), amounts.end())) {
+                        warnings.add("Tổng tiền có dấu âm; không được tự đổi thành số dương: " + line);
+                        unsafe = true;
+                        break;
+                    }
+                    candidate = toVnd(amounts.group());
+                    if (candidate == null) unsafe = true;
+                }
+                if (!unsafe && count == 1 && candidate != null) {
+                    total = candidate;
+                } else if (!unsafe) {
+                    warnings.add("Dòng tổng tiền thiếu hoặc có nhiều số tiền không rõ: " + line);
+                }
                 continue;
             }
             if (isMetadata(normalized)) continue;
@@ -60,6 +81,14 @@ public final class ReceiptTextParser {
                 }
             }
             if (amountStart <= 0 || amount == null) continue;
+            if (hasForeignCurrency(line)) {
+                warnings.add("Bỏ qua dòng món có tiền tệ không phải VND: " + line);
+                continue;
+            }
+            if (isNegativeAmount(line, amountStart, line.length())) {
+                warnings.add("Bỏ qua số tiền món âm, không được đổi thành dương: " + line);
+                continue;
+            }
             String rawName = line.substring(0, amountStart).strip();
             Matcher quantity = QUANTITY.matcher(rawName);
             BigDecimal count = BigDecimal.ONE;
@@ -118,11 +147,20 @@ public final class ReceiptTextParser {
         catch (DateTimeException ex) { warnings.add("Ngày OCR không hợp lệ: " + value); return null; }
     }
 
-    private static Long lastVndAmount(String line) {
-        Matcher match = MONEY.matcher(line);
-        Long result = null;
-        while (match.find()) result = toVnd(match.group());
-        return result;
+    private static final Pattern FOREIGN_CURRENCY = Pattern.compile(
+            "(?iu)(?<!\\p{L})(?:rm|myr|usd|us\\$|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)(?!\\p{L})|[$€£¥₹]");
+
+    private static boolean hasForeignCurrency(String line) {
+        return FOREIGN_CURRENCY.matcher(line).find();
+    }
+
+    /** Dấu âm đứng sát hoặc cách số bằng khoảng trắng vẫn thuộc chính số đó. */
+    private static boolean isNegativeAmount(String line, int from, int until) {
+        String before = line.substring(0, from).stripTrailing();
+        String after = line.substring(until).stripLeading();
+        return before.endsWith("-") || before.endsWith("−")
+                || before.endsWith("–") || before.endsWith("—")
+                || (before.endsWith("(") && after.startsWith(")"));
     }
 
     private static Long toVnd(String s) {

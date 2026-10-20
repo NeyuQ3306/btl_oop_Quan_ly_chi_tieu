@@ -30,3 +30,10 @@ java -cp build OcrContractCompileTest
 - Còn thiếu 5 hóa đơn Việt Nam thật che dữ liệu cá nhân, nhãn chuẩn và báo cáo độ chính xác; chưa thể kết luận đã nghiệm thu tiêu chí này.
 - Chưa nối trực tiếp luồng JavaFX chọn ảnh → bản nháp → sửa → xác nhận → CSV; Trung/Quyền review và tích hợp ở PR kế tiếp.
 - Chi nhánh OCR phụ thuộc model PR #1; sau khi PR #1 được merge mới xem xét merge OCR. Không merge thẳng vào main khi model chung chưa ở main.
+
+## Review bổ sung — số âm và ngoại tệ (20/10/2026)
+- `Tổng tiền -10.000`, dấu âm Unicode `−`, hoặc `(10.000)`: không đổi thành +10.000; tổng giữ `null` và có cảnh báo.
+- Món âm bị bỏ qua kèm cảnh báo, không cộng thành khoản chi dương.
+- Dòng tiền có ký hiệu/viết tắt ngoại tệ như `Total RM 1,000`, `RM1,000`, `USD`, `$`: không được coi là VND; tổng giữ `null`, món ngoại tệ không tự thêm.
+- Dòng có nhiều số tiền chưa rõ cách tính giữ `null`; hóa đơn VND dương và tổng 0 VND rõ ràng vẫn hỗ trợ.
+- Đã bổ sung test hồi quy cụ thể trong `ReceiptOcrWeek1Test`. Parser không thực hiện quy đổi ngoại tệ; người dùng phải kiểm tra và nhập thủ công.
