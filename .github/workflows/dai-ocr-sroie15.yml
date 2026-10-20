@@ -1,0 +1,31 @@
+name: Dai SROIE 15 masked samples
+on:
+  push:
+    branches: [feat/dai-ocr-week1]
+    paths:
+      - 'tests/prepare_sroie15.py'
+      - '.github/workflows/dai-ocr-sroie15.yml'
+  workflow_dispatch:
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Tesseract and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+          python -m pip install pillow
+      - name: Build and evaluate 15 masked images
+        run: |
+          python tests/prepare_sroie15.py
+      - name: Upload sanitized images, source manifest and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dai-sroie15-masked-PENDING-manual-privacy-review
+          path: build/dai-sroie15/
+          if-no-files-found: warn
