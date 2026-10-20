@@ -66,7 +66,9 @@ public final class ReceiptTextParser {
                 if (!unsafe && count == 1 && candidate != null) {
                     total = candidate;
                 } else if (!unsafe) {
-                    warnings.add("Dòng tổng tiền thiếu hoặc có nhiều số tiền không rõ: " + line);
+                    warnings.add(count == 0
+                            ? "Dòng tổng tiền chưa có số VND nguyên hợp lệ: " + line
+                            : "Dòng tổng tiền có nhiều số tiền không rõ: " + line);
                 }
                 continue;
             }
