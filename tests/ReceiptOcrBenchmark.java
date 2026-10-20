@@ -1,12 +1,12 @@
-/** Prints machine-readable basic extraction results, used by the image benchmark. */
-public class ReceiptOcrBenchmark {
+/** Output máy đọc được cho bài kiểm thử ảnh OCR độc lập. */
+public final class ReceiptOcrBenchmark {
     public static void main(String[] args) {
-        ReceiptDraft draft = new TesseractReceiptExtractor().extract(args[0]);
-        System.out.println("RESULT\t" + clean(draft.getMerchant()) + "\t"
-                + clean(draft.getPurchaseDate()) + "\t" + draft.getTotalVnd()
-                + "\t" + draft.getItems().size() + "\t" + draft.getWarnings().size());
+        if(args.length!=1) throw new IllegalArgumentException("Expected image path");
+        ReceiptDraft d=new TesseractReceiptExtractor().extract(args[0]);
+        System.out.println("RESULT\t"+clean(d.getMerchant())+"\t"+clean(d.getPurchaseDate())+"\t"+
+                clean(d.getTotalVnd())+"\t"+d.getItems().size()+"\t"+d.getWarnings().size());
     }
-    private static String clean(String value) {
-        return value == null ? "" : value.replace("\t", " ").replace("\n", " ");
+    private static String clean(Object o) {
+        return o==null ? "null" : o.toString().replace("\t"," ").replace("\n"," ");
     }
 }

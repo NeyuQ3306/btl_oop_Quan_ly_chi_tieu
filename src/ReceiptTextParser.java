@@ -1,95 +1,134 @@
+import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Conservative Vietnamese receipt text parser: unknown values stay missing. */
-public class ReceiptTextParser {
-    private static final Pattern DATE = Pattern.compile(
-            "(?<!\\d)(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})(?!\\d)");
+/** Parser bảo thủ cho hóa đơn tiền VND nguyên: không bịa dữ liệu bị thiếu. */
+public final class ReceiptTextParser {
+    private static final Pattern DATE_DMY = Pattern.compile(
+            "(?<!\\d)(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4}|\\d{2})(?!\\d)");
+    private static final Pattern DATE_ISO = Pattern.compile(
+            "(?<!\\d)(\\d{4})-(\\d{1,2})-(\\d{1,2})(?!\\d)");
     private static final Pattern MONEY = Pattern.compile(
-            "(?<!\\d)(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,12})(?:\\s*(?:đ|vnd))?(?!\\d)",
+            "(?<![\\d.,])(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?:\\s*(?:đ|₫|vnd))?(?![\\d.,])",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-    private static final Pattern TOTAL = Pattern.compile(
-            "(?i)(?:tổng\\s*(?:cộng|tiền|thanh toán)?|thành\\s*tiền|total|thanh\\s*toán)");
+    private static final Pattern QUANTITY = Pattern.compile(
+            "(?:[x×]\\s*)(\\d+(?:[.,]\\d+)?)\\s*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TOTAL_LABEL = Pattern.compile(
+            "\\b(?:tong(?:\\s+(?:cong|tien|thanh\\s*toan))?|thanh\\s+(?:tien|toan)|total|amount\\s+due)\\b");
     private final KeywordClassifier classifier = new KeywordClassifier();
 
     public ReceiptDraft parse(String text) {
-        ReceiptDraft draft = new ReceiptDraft();
+        List<String> warnings = new ArrayList<>();
+        List<ReceiptItemDraft> items = new ArrayList<>();
+        String merchant = null;
+        LocalDate date = null;
+        Long total = null;
         if (text == null || text.isBlank()) {
-            draft.addWarning("OCR không nhận dạng được chữ. Hãy nhập thủ công.");
-            return draft;
+            return new ReceiptDraft(UUID.randomUUID(), null, null, null, items,
+                    List.of("OCR không đọc được chữ; hãy nhập hóa đơn thủ công."));
         }
-        String[] lines = text.split("\\R");
-        for (String line : lines) {
-            String clean = line.strip();
-            if (clean.isEmpty()) continue;
-            if (draft.getMerchant().isEmpty() && !looksLikeMetadata(clean)) {
-                draft.setMerchant(clean);
+        for (String raw : text.split("\\R")) {
+            String line = raw.strip();
+            if (line.isEmpty()) continue;
+            String normalized = normalize(line);
+            if (merchant == null && !isMetadata(normalized) && !isOnlyMoney(line)) merchant = line;
+            if (date == null) {
+                LocalDate candidate = dateFrom(line, warnings);
+                if (candidate != null) date = candidate;
             }
-            Matcher date = DATE.matcher(clean);
-            if (draft.getPurchaseDate().isEmpty() && date.find()) {
-                int day = Integer.parseInt(date.group(1));
-                int month = Integer.parseInt(date.group(2));
-                int year = Integer.parseInt(date.group(3));
-                try {
-                    java.time.LocalDate parsed = java.time.LocalDate.of(year, month, day);
-                    draft.setPurchaseDate(parsed.toString());
-                } catch (java.time.DateTimeException ignored) {
-                    draft.addWarning("Ngày không hợp lệ: " + date.group());
-                }
-            }
-            if (TOTAL.matcher(clean).find() || normalizedLine(clean).matches(".*(?:tong\\s*(?:cong|tien|thanh toan)?|thanh\\s*tien|thanh\\s*toan).*")) {
-                Long amount = lastAmount(clean);
-                if (amount != null) draft.setTotalVnd(amount);
+            if (TOTAL_LABEL.matcher(normalized).find()) {
+                Long found = lastVndAmount(line);
+                if (found != null) total = found;
+                else warnings.add("Dòng tổng tiền chưa có số VND nguyên hợp lệ: " + line);
                 continue;
             }
-            // Recognize only explicit item lines ending in an amount; avoid address/phone.
-            Matcher item = MONEY.matcher(clean);
-            if (item.find() && item.end() >= clean.length() - 5 && !looksLikeMetadata(clean)) {
-                String name = clean.substring(0, item.start()).replaceAll("(?i)\\s+[x×]\\s*\\d+\\s*$", "").strip();
-                if (name.length() >= 3 && !name.matches(".*\\d{4,}.*")) {
-                    int quantity = 1;
-                    Matcher qty = Pattern.compile("(?i)[x×]\\s*(\\d{1,3})\\s*$")
-                            .matcher(clean.substring(0, item.start()));
-                    if (qty.find()) quantity = Integer.parseInt(qty.group(1));
-                    Long amount = parseAmount(item.group(1));
-                    if (amount != null && amount > 0) {
-                        draft.addItem(new ReceiptItemDraft(name, quantity, amount, classifier.classify(name)));
-                    }
+            if (isMetadata(normalized)) continue;
+            Matcher amountMatcher = MONEY.matcher(line);
+            int amountStart = -1;
+            Long amount = null;
+            while (amountMatcher.find()) {
+                if (amountMatcher.end() == line.length()) {
+                    amountStart = amountMatcher.start();
+                    amount = toVnd(line.substring(amountMatcher.start(), amountMatcher.end()));
                 }
             }
+            if (amountStart <= 0 || amount == null) continue;
+            String rawName = line.substring(0, amountStart).strip();
+            Matcher quantity = QUANTITY.matcher(rawName);
+            BigDecimal count = BigDecimal.ONE;
+            if (quantity.find()) {
+                try { count = new BigDecimal(quantity.group(1).replace(',', '.')); }
+                catch (NumberFormatException ex) { continue; }
+                rawName = rawName.substring(0, quantity.start()).strip();
+            }
+            if (count.signum() <= 0 || rawName.length() < 2 || rawName.matches(".*\\d{7,}.*")) continue;
+            items.add(new ReceiptItemDraft(rawName, count, amount, classifier.classify(rawName)));
         }
-        if (draft.getMerchant().isEmpty()) draft.addWarning("Không xác định được cửa hàng.");
-        if (draft.getPurchaseDate().isEmpty()) draft.addWarning("Không xác định được ngày mua.");
-        if (draft.getTotalVnd() == 0) draft.addWarning("Không xác định được tổng tiền.");
-        if (draft.getItems().isEmpty()) draft.addWarning("Chưa tách được từng món; hãy nhập/sửa thủ công.");
-        else if (draft.getTotalVnd() > 0) {
-            long sum = 0;
-            for (ReceiptItemDraft item : draft.getItems()) sum += item.getLineAmountVnd();
-            if (sum != draft.getTotalVnd()) draft.addWarning("Tổng các món lệch tổng hóa đơn; cần kiểm tra.");
+        if (merchant == null) warnings.add("Không xác định được cửa hàng.");
+        if (date == null) warnings.add("Không xác định được ngày mua.");
+        if (total == null) warnings.add("Không xác định được tổng tiền; ô phải để trống, không thay bằng 0.");
+        if (items.isEmpty()) warnings.add("Không tách được từng món; cần nhập/sửa thủ công.");
+        if (total != null && !items.isEmpty()) {
+            try {
+                long sum = 0L;
+                for (ReceiptItemDraft item : items) sum = Math.addExact(sum, item.getLineAmountVnd());
+                if (sum != total) warnings.add("Tổng món khác tổng hóa đơn; cần kiểm tra trước khi lưu.");
+            } catch (ArithmeticException ex) {
+                warnings.add("Cộng tổng các món vượt giới hạn số nguyên.");
+            }
         }
-        return draft;
+        return new ReceiptDraft(UUID.randomUUID(), merchant, date, total, items, warnings);
     }
 
-    private static String normalizedLine(String line) {
-        return Normalizer.normalize(line.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFD)
+    private static String normalize(String value) {
+        return Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replace('đ', 'd');
     }
 
-    private static boolean looksLikeMetadata(String line) {
-        String normalized = normalizedLine(line);
-        return normalized.matches(".*(dia chi|dien thoai|sdt|ma so thue|mst|hoa don|ngay|gio|total|tong|thanh toan|cam on).*");
+    private static boolean isMetadata(String normalized) {
+        return normalized.matches(".*(?:dia chi|dien thoai|sdt|ma so thue|mst|hoa don|ngay|gio|invoice|receipt|total|tong|thanh toan|thanh tien|cam on|tax|vat).*");
     }
 
-    private static Long lastAmount(String line) {
-        Matcher matcher = MONEY.matcher(line);
-        Long amount = null;
-        while (matcher.find()) amount = parseAmount(matcher.group(1));
-        return amount;
+    private static boolean isOnlyMoney(String text) {
+        Matcher m = MONEY.matcher(text);
+        return m.matches();
     }
 
-    private static Long parseAmount(String value) {
-        try { return Long.parseLong(value.replace(".", "").replace(",", "")); }
-        catch (NumberFormatException e) { return null; }
+    private static LocalDate dateFrom(String line, List<String> warnings) {
+        Matcher iso = DATE_ISO.matcher(line);
+        if (iso.find()) return checkedDate(Integer.parseInt(iso.group(1)), Integer.parseInt(iso.group(2)),
+                Integer.parseInt(iso.group(3)), iso.group(), warnings);
+        Matcher dmy = DATE_DMY.matcher(line);
+        if (!dmy.find()) return null;
+        int year = Integer.parseInt(dmy.group(3));
+        if (dmy.group(3).length() == 2) year += 2000;
+        return checkedDate(year, Integer.parseInt(dmy.group(2)), Integer.parseInt(dmy.group(1)),
+                dmy.group(), warnings);
+    }
+
+    private static LocalDate checkedDate(int year, int month, int day, String value, List<String> warnings) {
+        try { return LocalDate.of(year, month, day); }
+        catch (DateTimeException ex) { warnings.add("Ngày OCR không hợp lệ: " + value); return null; }
+    }
+
+    private static Long lastVndAmount(String line) {
+        Matcher match = MONEY.matcher(line);
+        Long result = null;
+        while (match.find()) result = toVnd(match.group());
+        return result;
+    }
+
+    private static Long toVnd(String s) {
+        String digits = s.replaceAll("(?i)\\s*(?:đ|₫|vnd)\\s*$", "").strip();
+        if (!digits.matches("(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)")) return null;
+        try { return Long.parseLong(digits.replace(".", "").replace(",", "")); }
+        catch (NumberFormatException ex) { return null; }
     }
 }

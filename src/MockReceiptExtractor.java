@@ -1,28 +1,21 @@
-public class MockReceiptExtractor implements ReceiptExtractor {
-    private KeywordClassifier classifier = new KeywordClassifier();
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+/** Mock phục vụ UI tuần 1; không được coi là kết quả OCR thật. */
+public final class MockReceiptExtractor implements ReceiptExtractor {
+    private final KeywordClassifier classifier = new KeywordClassifier();
 
     @Override
-    public ReceiptDraft extract(String imagePath) {
-        ReceiptDraft draft = new ReceiptDraft();
-        
-        if (imagePath == null || imagePath.isEmpty()) {
-            draft.addWarning("Đường dẫn ảnh trống.");
-            return draft;
-        }
-
-        // Dữ liệu giả lập
-        draft.setMerchant("VinMart Cầu Giấy");
-        draft.setPurchaseDate("2026-10-16");
-        draft.setTotalVnd(65000L); 
-
-        String item1 = "Cafe Highlands";
-        String item2 = "Bút bi Thiên Long";
-        
-        draft.addItem(new ReceiptItemDraft(item1, 1, 50000L, classifier.classify(item1)));
-        draft.addItem(new ReceiptItemDraft(item2, 3, 15000L, classifier.classify(item2)));
-
-        draft.addWarning("Mock: Không tìm thấy mã số thuế trên hóa đơn.");
-        
-        return draft;
+    public ReceiptDraft extract(Path imagePath) {
+        String a = "Cafe Highlands";
+        String b = "Bút bi Thiên Long";
+        return new ReceiptDraft(UUID.randomUUID(), "VinMart Cầu Giấy",
+                LocalDate.of(2026, 10, 16), 65000L,
+                List.of(new ReceiptItemDraft(a, BigDecimal.ONE, 50000L, classifier.classify(a)),
+                        new ReceiptItemDraft(b, new BigDecimal("3"), 15000L, classifier.classify(b))),
+                List.of("MOCK: Dữ liệu thử, không đọc ảnh hoặc hóa đơn thực tế."));
     }
 }

@@ -33,3 +33,6 @@ Bảo vệ main chưa được bật: nhóm áp dụng quy tắc PR + 1 review t
 
 ## Phần nhóm dự kiến phát triển
 ReceiptDraft và lưu hóa đơn/từng món; màn hình xác nhận; OCR và phân loại từ khóa. Những chức năng này là kế hoạch, chưa hoàn thành.
+
+## Bàn giao tuần 1 của Minh Quyền (PR nháp)
+Xem [hợp đồng dữ liệu và hướng dẫn tích hợp](docs/WEEK1_DATA_CONTRACT.md). Chạy `test-data.cmd` để kiểm thử dữ liệu độc lập. Model/schema mới cần Trung và Đại review trước khi merge.

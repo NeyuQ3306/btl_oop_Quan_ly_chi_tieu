@@ -1,33 +1,29 @@
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
-public class ReceiptDraft {
-    private String merchant;
-    private String purchaseDate;
-    private long totalVnd;
-    private List<ReceiptItemDraft> items;
-    private List<String> warnings; 
+/** UI tạo bản mới khi sửa nhưng phải giữ nguyên receiptId cho cùng lần nhập. */
+public final class ReceiptDraft {
+    private final UUID receiptId;
+    private final String merchant;
+    private final LocalDate purchaseDate;
+    private final Long totalVnd;
+    private final List<ReceiptItemDraft> items;
+    private final List<String> warnings;
 
-    public ReceiptDraft() {
-        this.items = new ArrayList<>();
-        this.warnings = new ArrayList<>();
-        this.merchant = "";
-        this.purchaseDate = "";
-        this.totalVnd = 0L;
+    public ReceiptDraft(UUID receiptId, String merchant, LocalDate purchaseDate,
+            Long totalVnd, List<ReceiptItemDraft> items, List<String> warnings) {
+        this.receiptId = receiptId;
+        this.merchant = merchant;
+        this.purchaseDate = purchaseDate;
+        this.totalVnd = totalVnd;
+        this.items = List.copyOf(items);
+        this.warnings = List.copyOf(warnings);
     }
-
+    public UUID getReceiptId() { return receiptId; }
     public String getMerchant() { return merchant; }
-    public void setMerchant(String merchant) { this.merchant = merchant; }
-    
-    public String getPurchaseDate() { return purchaseDate; }
-    public void setPurchaseDate(String purchaseDate) { this.purchaseDate = purchaseDate; }
-    
-    public long getTotalVnd() { return totalVnd; }
-    public void setTotalVnd(long totalVnd) { this.totalVnd = totalVnd; }
-    
+    public LocalDate getPurchaseDate() { return purchaseDate; }
+    public Long getTotalVnd() { return totalVnd; }
     public List<ReceiptItemDraft> getItems() { return items; }
     public List<String> getWarnings() { return warnings; }
-    
-    public void addWarning(String warning) { this.warnings.add(warning); }
-    public void addItem(ReceiptItemDraft item) { this.items.add(item); }
 }
