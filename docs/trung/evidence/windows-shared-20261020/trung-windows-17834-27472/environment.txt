@@ -1,0 +1,17 @@
+Test start: 20/10/2026 20:38:39,30
+Windows:
+
+Microsoft Windows [Version 10.0.26200.9711]
+Git commit:
+722903e87c7de8dee5cf4e1923cc80cf5e36034c
+Working tree status - must be clean for shared acceptance:
+Java:
+openjdk version "21.0.12" 2026-07-21 LTS
+OpenJDK Runtime Environment Temurin-21.0.12+8 (build 21.0.12+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.12+8 (build 21.0.12+8-LTS, mixed mode, sharing)
+Compiler:
+javac 21.0.12
+JavaFX:
+javafx.version=21.0.12
+javafx.runtime.version=21.0.12+2
+javafx.runtime.build=2
