@@ -1,5 +1,5 @@
 # Phan Trọng Trung — bàn giao tuần 1
-Cập nhật ngày 18/10/2026, nhánh `feat/trung-week1-ui`.
+Cập nhật ngày 20/10/2026, nhánh `feat/trung-week1-ui`.
 
 PR bàn giao: [#2 — UI, kiểm thử và tài liệu tuần 1](https://github.com/NeyuQ3306/expense-tracker-oop/pull/2) (Draft, chờ nghiệm thu và review).
 
@@ -46,13 +46,12 @@ Linux có script tái hiện `tests/run-trung-headless.sh`; cần JDK21, JavaFX2
 - [Ảnh minh chứng](docs/trung/screenshots/)
 
 Quyền sở hữu tầng dữ liệu, Đại sở hữu OCR; phần Trung là UI/thống kê, adapter, test và tài liệu riêng.
-Đọc CONTRIBUTING.md; PR dữ liệu #1 phải được review/merge trước PR UI. Chưa xác nhận nghiệm thu Windows hoặc OCR thật; không tự merge.
+Đọc CONTRIBUTING.md; PR dữ liệu #1 phải được review/merge trước PR UI. Đã có minh chứng Windows 19/10; còn chạy cùng bản trên ba máy, review độc lập và OCR thật.
 
-## Chạy lại UI Windows sau bản sửa 19/10
-Đặt JAVA_HOME và JAVAFX_LIB như trên, chạy từ gốc repo:
+## Chạy đủ kiểm thử Windows trong một lần
 ```powershell
 .\tests\run-trung-windows-ui.cmd
 ```
-Không tương tác vào cửa sổ test. Runner lưu log trong build/trung-windows-* và in vị trí thư mục.
-Mong đợi 43 kiểm tra UI, JVM restart 10 dòng / 307530.50 VND, 26 kiểm tra hồi quy. Logic/adapter/dữ liệu chạy riêng được 87 assertion.
-Nếu test UI quá 60 giây, watchdog kết thúc với mã lỗi; giữ log để điều tra. Bản sửa mới vẫn cần kiểm chứng Windows trên máy Trung.
+Đặt JAVA_HOME/JAVAFX_LIB như trên. Runner mới chạy 31 logic + 26 adapter + 30 dữ liệu + 43 UI + 26 hồi quy và JVM restart. Ghi commit/môi trường, log biên dịch và kết quả vào build/trung-windows-*; classes và dữ liệu riêng mỗi lần.
+[Minh chứng đã có](docs/trung/evidence/windows-20261019/README.md) — lần 19/10 chạy 87 và 69 assertion ở hai commit; chưa coi bản runner đủ bộ mới đã PASS Windows.
+[Việc còn lại và thứ tự review](docs/trung/WEEK1_REMAINING.md). [Cách nghiệm thu cùng phiên bản](docs/trung/WINDOWS_ACCEPTANCE.md).

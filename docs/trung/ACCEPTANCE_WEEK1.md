@@ -62,3 +62,6 @@ Trung chạy `tests/run-trung-windows-ui.cmd` trực tiếp trên máy của mì
 Ảnh gốc và bản chép các dòng kết quả: [minh chứng Windows](evidence/windows-20261019/README.md).
 Các file log gốc trong build trên máy Trung chưa được tải lên; bản chép từ ảnh được ghi rõ nguồn, không giả làm log thô.
 Chưa thay thế review độc lập, chạy cùng phiên bản trên 3 máy, kiểm tra native FileChooser/DPI hoặc OCR thật.
+
+## Cập nhật công cụ nghiệm thu 20/10/2026
+Runner tests/run-trung-windows-ui.cmd đã gộp đủ 156 assertion và JVM restart, ghi commit/working tree/môi trường và log biên dịch; classes riêng mỗi lần. Chỉ rà soát tĩnh runner mới, chưa có kết quả Windows mới. Minh chứng 19/10 được giữ nguyên. Trạng thái hiện tại và các mục cần xác nhận: [WINDOWS_ACCEPTANCE.md](WINDOWS_ACCEPTANCE.md), [WEEK1_REMAINING.md](WEEK1_REMAINING.md). Không đổi source Java trong lần này.

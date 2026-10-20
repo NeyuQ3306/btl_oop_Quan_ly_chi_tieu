@@ -1,42 +1,44 @@
-# Nghiệm thu Windows — CHƯA CHẠY
-Phiếu này để ghi kết quả thực tế; không phải chứng nhận đã đạt.
+# Nghiệm thu Windows — cập nhật 20/10/2026
 
-## Chuẩn bị và lưu log
-Dùng clone riêng trên nhánh feat/trung-week1-ui; JDK21 và JavaFX21 Windows cùng kiến trúc.
-Mở PowerShell ở gốc repo, thay đường dẫn:
+## Minh chứng đã có
+- Trung: commit 086fce2, 31 logic + 26 adapter + 30 dữ liệu PASS trên Windows.
+- Trung: commit 19daf1f, 43 UI + 26 hồi quy PASS; JVM mới đọc 10 dòng / 307530.50 VND. JDK21.0.12, JavaFX SDK21.0.12 Windows x64. [Ảnh gốc](evidence/windows-20261019/README.md).
+- Quyền: bốn ca thủ công trên 086fce2, JDK21.0.11/JavaFX21.0.12: sửa mẫu, chặn lệch tổng, lưu/lịch sử/thống kê và đóng/mở lại. Ghi trong PR #2.
+Đây là kết quả trên những commit khác nhau; chưa đủ chứng minh ba máy chạy cùng bản.
+
+## Chạy đủ bộ trong một lần
+Runner CMD đã bổ sung cả ba test logic/adapter/dữ liệu, cùng UI, restart và hồi quy. Không phụ thuộc quyền chạy PowerShell script.
+Dùng clone thử, working tree sạch, JDK21 và JavaFX SDK21 Windows cùng kiến trúc. Cả ba người thống nhất một commit đầy đủ sau khi nhận thay đổi 20/10; ghi SHA thực tế vào bảng dưới, không dùng “latest” để thay SHA.
+
+Tại PowerShell gốc repo, đặt JAVA_HOME/JAVAFX_LIB theo máy rồi chạy:
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
-$env:JAVAFX_LIB = 'C:\javafx-sdk-21\lib'
-New-Item -ItemType Directory -Force build | Out-Null
-Start-Transcript -Path build\trung-windows-verification.txt
+git pull --ff-only
 git rev-parse HEAD
-& "$env:JAVA_HOME\bin\java.exe" -version
-try {
-    .\tests\run-trung-tests.ps1
-    .\tests\run-trung-week1-ui.ps1
-} finally {
-    Stop-Transcript
-}
+git status --porcelain
+.\tests\run-trung-windows-ui.cmd
 ```
-Kỳ vọng: 31 logic + 26 adapter + 30 dữ liệu + 41 UI; JVM mới đọc 10 dòng, 307530.50 VND.
-Không thao tác chuột/phím khi UI test tự động chạy. Ảnh nằm trong build/trung-week1-run-.../screenshots.
-Nếu chính sách máy chặn script, làm theo chính sách máy/trường; không cần sửa source để bỏ chặn.
+Dừng nếu git pull thất bại hoặc working tree có thay đổi ngoài ý muốn. Không tương tác cửa sổ test.
+Runner biên dịch vào classes riêng mỗi lần, dừng ngay khi một bộ thất bại, chỉ in hoàn tất sau cả sáu tiến trình thành công.
+Kỳ vọng: 31 + 26 + 30 + 43 + 26 = 156 assertion; thêm JVM mới đọc 10 dòng / 307530.50 VND.
+Runner mới chưa được thực thi Windows bởi trợ lý; giữ nguyên bằng chứng 19/10, chờ lần chạy đủ bộ thực tế.
 
-## Nghiệm thu thủ công
-Chạy `run-team.cmd` trong clone thử, dùng dữ liệu giả. Ghi kết quả vào bảng sau:
+## Bằng chứng cần đưa lên nhánh
+Runner in thư mục build/trung-windows-*. Lấy environment.txt, compile-log.txt, ui-log.txt và ảnh màn hình cuối; chép vào docs/trung/evidence/ với tên người/ngày riêng rồi commit.
+Không commit thư mục classes, CSV, backup hoặc toàn bộ build.
+environment.txt ghi commit, working tree, phiên bản Java/javac/JavaFX và Windows; kiểm tra thông tin trước khi chia sẻ.
 
-| Thao tác | Kỳ vọng | Kết quả thực tế |
+| Người | SHA đầy đủ của bản chung | 156 assertion + restart | Log | Review |
+|---|---|---|---|---|
+| Trung | Chờ chạy bản chung | Chờ | Có ảnh lần 19/10; log bản chung chưa có | Cần Quyền/Đại review PR #2 |
+| Quyền | Chờ chạy bản chung | Chờ | Có xác nhận thủ công 086fce2 | Điều phối merge |
+| Đại | Chờ chạy bản chung | Chờ | Chưa có | Review hợp đồng trước ghép OCR |
+
+## Ca thủ công bổ sung
+| Thao tác | Kỳ vọng | Trạng thái |
 |---|---|---|
-| Menu và các cửa sổ, DPI 100%/125% | Đọc được nhãn, nút và ô nhập | Chưa chạy |
-| Nhập tay có tiếng Việt/phẩy/nháy/xuống dòng | Lưu và đọc lại nguyên nội dung | Chưa chạy |
-| Nhập số âm/NaN/tiền sai | Báo lỗi, không lưu | Chưa chạy |
-| Sửa hóa đơn, thêm/xóa món, lệch tổng | Form cập nhật và chặn dữ liệu sai | Chưa chạy |
-| Xác nhận hóa đơn hai lần | Không thêm khoản trùng | Chưa chạy |
-| Lịch sử và biểu đồ, lọc ngày/danh mục | Tổng thống nhất, không cộng tổng bill lần nữa | Chưa chạy |
-| Xuất TXT qua hộp thoại native | Mở được TXT UTF-8 đúng nội dung | Chưa chạy |
-| Danh mục/mục tiêu tiết kiệm/cảnh báo | Thao tác đúng và giữ dữ liệu khi mở lại | Chưa chạy |
-| Đóng rồi mở app bằng menu | Khoản chi còn, tổng không tăng | Chưa chạy |
+| Menu/cửa sổ trên DPI máy thật | Nhãn/nút/ô nhập đọc được | Cần xác nhận |
+| Xuất TXT qua FileChooser | TXT UTF-8 mở đúng nội dung; hủy không báo thành công | Cần xác nhận |
+| Danh mục/mục tiêu/cảnh báo | Đúng VND, giữ dữ liệu sau mở lại | Có test tự động; cần thao tác Windows |
+| Hóa đơn mẫu/lệch tổng/lưu/mở lại | Không mất dữ liệu, không cộng bill hai lần | Quyền đã xác nhận 086fce2; cần bản chung |
 
-Ghi Windows/version, JDK, JavaFX, commit, người chạy, ngày giờ, log và ảnh.
-Chỉ đưa log/ảnh không chứa dữ liệu cá nhân vào docs/trung; không commit build, class hay dữ liệu chạy.
-Review độc lập: chưa có. OCR thật: theo OCR_HANDOFF.md, không nằm trong kết quả 128 assertion.
+Review mã nguồn do thành viên khác thực hiện. OCR thật của Đại chưa đạt; UI mẫu tuần 1 và nghiệm thu toàn nhóm là hai phạm vi khác nhau.
