@@ -38,7 +38,7 @@ public class ReceiptTextParser {
                     draft.addWarning("Ngày không hợp lệ: " + date.group());
                 }
             }
-            if (TOTAL.matcher(clean).find()) {
+            if (TOTAL.matcher(clean).find() || normalizedLine(clean).matches(".*(?:tong\\s*(?:cong|tien|thanh toan)?|thanh\\s*tien|thanh\\s*toan).*")) {
                 Long amount = lastAmount(clean);
                 if (amount != null) draft.setTotalVnd(amount);
                 continue;
@@ -71,9 +71,13 @@ public class ReceiptTextParser {
         return draft;
     }
 
-    private static boolean looksLikeMetadata(String line) {
-        String normalized = Normalizer.normalize(line.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFD)
+    private static String normalizedLine(String line) {
+        return Normalizer.normalize(line.toLowerCase(java.util.Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replace('đ', 'd');
+    }
+
+    private static boolean looksLikeMetadata(String line) {
+        String normalized = normalizedLine(line);
         return normalized.matches(".*(dia chi|dien thoai|sdt|ma so thue|mst|hoa don|ngay|gio|total|tong|thanh toan|cam on).*");
     }
 
