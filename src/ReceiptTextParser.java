@@ -26,7 +26,7 @@ public final class ReceiptTextParser {
     private static final Pattern FOREIGN_DECIMAL = Pattern.compile("(?<![\\d.,])\\d+[.,]\\d{1,2}(?!\\d)");
     private static final Pattern PERCENT = Pattern.compile("(?<!\\d)\\d+(?:[.,]\\d+)?\\s*%");
     private static final Pattern BUYER_METADATA = Pattern.compile(
-            "^(?:nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
+            "^(?:nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ca|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
     private static final Pattern SELLER_LABEL = Pattern.compile(
             "^(?:ten don vi ban|don vi ban|nguoi ban|ten nguoi ban|seller|merchant)\\s*[:：-]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern VAT_LABEL = Pattern.compile("^(?:thue(?: suat| gtgt| gia tri gia tang)?|tien thue(?: gtgt)?|vat(?:\\s*(?:\\d+(?:[.,]\\d+)?%|amount|gtgt|[:：]))?|tax amount|sales tax)\\b");
@@ -35,6 +35,13 @@ public final class ReceiptTextParser {
     private static final Pattern TABLE_HEADER = Pattern.compile("(?:ten (?:hang|san pham|sp)|don gia|thanh tien|so luong|\\bstt\\b|\\bqty\\b|\\bamount\\b|\\bprice\\b)");
     private static final Pattern EXCLUDED_LINE = Pattern.compile("^(?:hoa don|hoa don gia tri gia tang|bien lai|phieu thu|phieu thanh toan|receipt|invoice|thank you|cam on|ngay|gio|date|time|sdt|d/c|mst|vat|thue|tien giam|giam gia|chiet khau|khuyen mai|phi dich vu|shipping|discount|payment method|hinh thuc thanh toan|tien khach dua|tien thua|cash|change|so tien bang chu|bang chu)\\b");
     private static final Pattern INDEX = Pattern.compile("^\\d{1,3}[.)]?\\s+(?=\\S)");
+    private static final Pattern LEADING_QUANTITY = Pattern.compile(
+            "^(\\d{1,3}(?:[.,]\\d+)?)\\s+(.+\\p{L}.*)$");
+    private static final Pattern QUANTITY_FIRST_LINE = Pattern.compile(
+            "^\\d{1,3}\\s+\\p{L}.*\\s+\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|vnd))?$",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    private static final Pattern CASH_LABEL = Pattern.compile(
+            "^(?:tien mat|cash|tra bang tien mat|thanh toan tien mat)\\s*[:：]?$");
     private final KeywordClassifier classifier = new KeywordClassifier();
 
     public ReceiptDraft parse(String text) {
@@ -56,13 +63,25 @@ public final class ReceiptTextParser {
         boolean tableQuantity = false;
         boolean tablePrice = false;
         boolean afterSummary = false;
+        boolean sawExplicitTotal = false;
+        boolean cashNextLine = false;
+        Long cashCandidate = null;
+        final boolean quantityFirstLayout = hasQuantityFirstLayout(text);
         int candidatePosition = 0;
         boolean foreignReceipt = CURRENCY_DECLARATION.matcher(fold(text)).find();
         if (foreignReceipt) warnings.add("Hóa đơn khai báo ngoại tệ, không trích xuất số tiền thành VND khi chưa quy đổi xác minh.");
         for (String raw : text.split("\\R")) {
-            String line = raw.strip();
+            String line = collapseGroupedAmounts(raw.strip());
             if (line.isEmpty()) continue;
             String n = fold(line);
+            if (cashNextLine) {
+                cashNextLine = false;
+                if (MONEY.matcher(line).matches()) {
+                    cashCandidate = parseVnd(line);
+                    continue;
+                }
+                warnings.add("Sau nhãn TIỀN MẶT không có số tiền rõ ràng; cần đối chiếu ảnh.");
+            }
             boolean metadata = isMetadata(n);
             if (date == null) date = parseDate(line, warnings);
             if (!afterSummary && merchant == null && !metadata && candidatePosition < 12) {
@@ -81,6 +100,11 @@ public final class ReceiptTextParser {
                 continue;
             }
             if (metadata || isHeader(n)) { candidatePosition++; continue; }
+            if (CASH_LABEL.matcher(n).matches()) {
+                afterSummary = true;
+                cashNextLine = true;
+                continue;
+            }
             if (foreignReceipt) { candidatePosition++; continue; }
             if (isVat(n)) {
                 sawVat = true;
@@ -99,6 +123,7 @@ public final class ReceiptTextParser {
             }
             int priority = totalPriority(n);
             if (priority >= 0) {
+                sawExplicitTotal = true;
                 Long parsed = readOneAmount(line, warnings, "tổng thanh toán", false);
                 if (parsed != null) {
                     if (priority > totalPriority) { total = parsed; totalPriority = priority; totalConflict = false; }
@@ -108,11 +133,30 @@ public final class ReceiptTextParser {
                 continue;
             }
             if (afterSummary || isNonItem(n)) continue;
-            ReceiptItemDraft item = parseItem(line, table, tableQuantity, tablePrice, warnings);
+            ReceiptItemDraft item = parseItem(line, table, tableQuantity, tablePrice, quantityFirstLayout, warnings);
             if (item != null) items.add(item);
             candidatePosition++;
         }
         if (totalConflict) total = null;
+        if (!sawExplicitTotal && total == null && cashCandidate != null && !sawVat
+                && subtotal == null && !items.isEmpty()) {
+            try {
+                long itemSum = 0;
+                boolean valid = true;
+                for (ReceiptItemDraft item : items) {
+                    if (item.getLineAmountVnd() == null) { valid = false; break; }
+                    itemSum = Math.addExact(itemSum, item.getLineAmountVnd());
+                }
+                if (valid && itemSum == cashCandidate.longValue()) {
+                    total = cashCandidate;
+                    warnings.add("Tổng được suy ra từ dòng TIỀN MẶT vì khớp tổng món; cần xác nhận đây là tổng thanh toán.");
+                } else {
+                    warnings.add("Tiền mặt không khớp tổng món; không dùng làm tổng thanh toán.");
+                }
+            } catch (ArithmeticException ex) {
+                warnings.add("Tổng món vượt giới hạn số nguyên; không dùng dòng tiền mặt làm tổng.");
+            }
+        }
         if (merchant == null || merchant.isBlank()) { merchant = null; warnings.add("Không xác định được cửa hàng; không dùng thông tin người mua làm cửa hàng."); }
         if (date == null) warnings.add("Không xác định được ngày mua.");
         if (total == null) warnings.add("Không xác định được tổng thanh toán; giữ trống để người dùng sửa.");
@@ -154,7 +198,7 @@ public final class ReceiptTextParser {
         return count;
     }
 
-    private ReceiptItemDraft parseItem(String line, boolean table, boolean hasQty, boolean hasPrice, List<String> warnings) {
+    private ReceiptItemDraft parseItem(String line, boolean table, boolean hasQty, boolean hasPrice, boolean quantityFirst, List<String> warnings) {
         if (FOREIGN.matcher(line).find()) { warnings.add("Bỏ qua dòng món dùng ngoại tệ, không phải VND: " + line); return null; }
         String current = table ? INDEX.matcher(line).replaceFirst("") : line;
         Matcher last = MONEY_TAIL.matcher(current);
@@ -169,8 +213,19 @@ public final class ReceiptTextParser {
         BigDecimal qty = BigDecimal.ONE;
         Long unitPrice = null;
         boolean foundQty = false;
+        if (quantityFirst && !table) {
+            Matcher leading = LEADING_QUANTITY.matcher(prefix);
+            if (leading.matches()) {
+                BigDecimal parsed = parseQuantity(leading.group(1));
+                if (parsed != null && parsed.signum() > 0) {
+                    name = leading.group(2).strip();
+                    qty = parsed;
+                    foundQty = true;
+                }
+            }
+        }
         Matcher triple = TABLE_ROW.matcher(prefix);
-        if (triple.matches() && (table || seemsMoney(triple.group(3)))) {
+        if (!foundQty && triple.matches() && (table || seemsMoney(triple.group(3)))) {
             String possibleName = triple.group(1).strip();
             BigDecimal possibleQty = parseQuantity(triple.group(2));
             Long possibleUnit = parseVnd(triple.group(3));
@@ -213,6 +268,19 @@ public final class ReceiptTextParser {
             }
         }
         return new ReceiptItemDraft(name, qty, lineAmount, classifier.classify(name));
+    }
+
+    private static String collapseGroupedAmounts(String line) {
+        // Tesseract có thể xuất "42, 000" hoặc "172. 000".
+        return line.replaceAll("(?<=\\d)([.,])\\s+(?=\\d{3}(?:\\D|$))", "$1");
+    }
+
+    private static boolean hasQuantityFirstLayout(String text) {
+        int count = 0;
+        for (String line : text.split("\\R")) {
+            if (QUANTITY_FIRST_LINE.matcher(collapseGroupedAmounts(line.strip())).matches()) count++;
+        }
+        return count >= 3; // Tránh suy số thứ tự STT là số lượng từ một dòng.
     }
 
     private static boolean seemsMoney(String value) { return value.contains(".") || value.contains(",") || value.length() >= 4; }
