@@ -21,6 +21,8 @@ SUMMARY=re.compile(r"(?i)\b(total|subtotal|round.*total|amount\s+due|change|cash
 PII=re.compile(r"(?i)(@|www\.|https?://|address|jalan|taman|johor|selangor|customer|member|cashier|contact|mobile|phone|telephone|fax|account|card|visa|mastercard|no\.?\s*\d|(?<!\d)\d[\d -]{6,}\d(?!\d))")
 SAFE_LABEL=re.compile(r"(?i)^(date\s*:?|total\s*:?|description|item|qty|price|amount|code/desc|RM)$")
 PRICE=re.compile(r"(?i)^(RM\s*)?\d{1,5}[.,]\d{2,3}$")
+# Mixed date+receipt-ID boxes must be hidden in full, not partially exposed.
+SENSITIVE_LINE=re.compile(r"(?i)\\b(?:receipt|invoice|ord(?:er)?|reg(?:ister)?|transaction|reference|ref|document|ticket|bill|pos)\\s*(?:#|no|number|:|-|\\d)|\\b[A-Z]{2,}\\d{5,}\\b")
 
 def get(url):
     request=urllib.request.Request(url,headers={"User-Agent":"expense-tracker-oop-educational"})
@@ -39,7 +41,7 @@ def parse_boxes(raw):
 def keep(text,y,first,last,date,total):
     value=text.strip().upper()
     if not value: return False
-    if PII.search(value): return False
+    if PII.search(value) or SENSITIVE_LINE.search(value): return False
     if date and re.sub(r"\D","",date) in re.sub(r"\D","",value): return True
     if value.replace("RM ","").replace(",",".")==total.replace(",","."): return True
     if SAFE_LABEL.fullmatch(value): return True
@@ -68,6 +70,7 @@ def sanitize(img_bytes,bbox_bytes,date,total):
             painter.polygon([(xy[j],xy[j+1]) for j in range(0,8,2)],fill=255)
             retained+=1
     output.paste(src,(0,0),allowed)
+    # Fail closed: once masking is done, never copy source outside whitelisted polygons.
     return output,len(ann),retained
 
 def raw_ocr(image,date,total):
