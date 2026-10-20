@@ -1,19 +1,29 @@
-# Việc còn lại tuần 1 — cập nhật 20/10/2026
+# Chốt tuần 1 — đối chiếu ROADMAP ngày 20/10/2026
 
-## Phần Trung đã hoàn thành
-UI sửa hóa đơn mẫu tối thiểu 3 món/2 danh mục; nhập tay và lưu qua ReceiptService; giữ UUID khi retry; lịch sử/thống kê chỉ cộng từng món; lỗi lưu/đọc có thông báo; test, tài liệu và PR #2.
-Đã có minh chứng Windows 19/10. Bổ sung runner chạy toàn bộ 156 assertion trong một lần, log môi trường/commit/biên dịch và dữ liệu riêng; xem [phiếu Windows](WINDOWS_ACCEPTANCE.md).
+## Phạm vi chính thức
+Tuần 1: nền dữ liệu/lưu ổn, UI hóa đơn mẫu, OCR thử độc lập.
+Ghép chọn ảnh → OCR → UI → CSV là tuần 2. Không dùng việc chưa ghép OCR làm lý do yêu cầu Trung viết thêm tính năng tuần 1.
+ROADMAP yêu cầu Đại thử độc lập 5 ảnh rõ, chuẩn bị 10–15 ảnh đã ẩn dữ liệu riêng, báo cách cài/đầu ra/lỗi. Không ghi bắt buộc ảnh Việt Nam; độ chính xác trên hóa đơn Việt Nam vẫn phải đánh giá trước khi tuyên bố hỗ trợ thực tế.
 
-## Đối chiếu hợp đồng dữ liệu đang sử dụng
-UI dùng UUID giữ nguyên qua ReceiptStorageAdapter/ReceiptSaveAttempt, LocalDate, Long nullable và BigDecimal quantity; không biến tiền thiếu thành 0. lineAmountVnd là thành tiền cả dòng. Chỉ gọi saver sau xác nhận; lưu mới true, lưu lặp false; IOException/validation giữ form để sửa.
-Các lớp dữ liệu đọc trong lần đối chiếu: ReceiptDraft, ReceiptItemDraft, ReceiptService, ExpenseCsvStore, tài liệu WEEK1_DATA_CONTRACT. Bộ integration hiện có 26 kiểm tra bao phủ chuyển đổi, ID/null, lưu thật, mở lại, idempotency và CSV lỗi.
-Đây là ghi nhận tương thích từ phía UI, chưa phải review toàn bộ PR #1 hoặc phê duyệt thay thành viên. Không sửa model/schema của Quyền trong lần cập nhật này.
+## Bằng chứng hiện có
+| Hạng mục | Bằng chứng / trạng thái |
+|---|---|
+| Dữ liệu Quyền | PR #1, 3886a162; 30 test Windows và nhập/lưu/mở lại được ghi trong PR |
+| UI Trung | 156 assertion + JVM restart PASS trên Windows, cùng commit 6238412; ảnh evidence/windows-20261020 |
+| OCR Đại | PR #4, 982e619; model khớp Quyền, Tesseract thật, sửa số âm/ngoại tệ; Java test/benchmark Actions PASS |
+| Demo OCR độc lập | Có benchmark 5 ảnh Malaysia kèm output/artifact; cần người review kiểm tra artifact và phạm vi, không coi là đánh giá VND Việt Nam |
+| Bộ ảnh 10–15 | Chưa xác nhận đủ số lượng và xử lý thông tin riêng; Đại cần bổ sung/xác nhận |
+| Ba máy cùng phiên bản | Chưa có: hiện các máy đã thử ở commit khác nhau |
+| PR đã review | API kiểm tra 20/10: PR #1, #2, #4 chưa có submitted review |
+| Sơ đồ/hợp đồng/phân công | Có trong docs/ROADMAP.md, docs/WEEK1_DATA_CONTRACT.md và báo cáo riêng |
 
-## Trình tự hoàn thành
-1. Trung/Đại review PR #1 tại đúng head 3886a162; thống nhất hợp đồng với Quyền và ghi review thực tế.
-2. Cả ba chọn cùng SHA đầy đủ của nhánh UI sau cập nhật này, chạy một lệnh theo WINDOWS_ACCEPTANCE.md; cung cấp log riêng từng máy. Không gộp bằng chứng khác commit thành “ba máy cùng phiên bản”.
-3. Quyền/Đại review PR #2. Quyền điều phối merge #1 trước; cập nhật nhánh UI theo main và chạy lại rồi mới xét #2.
-4. Đại sửa hai model OCR theo hợp đồng và demo engine thật ít nhất 5 ảnh rõ, kèm đầu ra/lỗi. PR #3 head 8b3fc4c hiện chỉ mock/phân loại, chưa ghép trực tiếp.
-5. Xác nhận FileChooser xuất TXT và DPI bằng thao tác trên máy thật.
+## Việc cần hoàn tất để ký v0.1
+1. Trung hoặc Đại review PR #1 và xác nhận hợp đồng; Quyền/Đại review PR #2; Quyền/Trung review PR #4 theo phạm vi thực tế. Không tự approve PR của mình.
+2. Quyền điều phối merge PR #1; cập nhật base các PR phụ thuộc, kiểm tra diff/test rồi xử lý #2 và #4 tuần tự.
+3. Nhóm chọn cùng SHA bản nghiệm thu, cả ba máy chạy run-team.cmd; nhập tay, đóng/mở lại và sửa mẫu ít nhất 3 món/2 danh mục. Ghi người chạy, SHA, phiên bản và kết quả riêng. Có thể dùng runner 156 kiểm tra của Trung để tăng bằng chứng.
+4. Đại xác nhận bộ 10–15 ảnh đã ẩn dữ liệu riêng, gắn output/lỗi và báo cáo đúng commit parser hiện tại. Demo OCR độc lập không cần đợi ghép UI.
+5. Quyền ghi biên bản v0.1 theo kết quả thực tế; không đánh dấu hộ máy chưa chạy hoặc review chưa gửi.
 
-Không đánh dấu các mục cần người/máy khác là đã đạt. Không tự merge hay tự approve PR của Trung.
+Xuất TXT/DPI là kiểm tra bổ sung hữu ích cho UI, không phải tiêu chí chặn v0.1 được ghi riêng trong ROADMAP.
+Ghi CSV đa tiến trình, độ chính xác OCR hoàn hảo, luồng OCR–UI đầu cuối không phải điều kiện tuần 1.
+Phần triển khai/UI tự động của Trung đã có bằng chứng đạt. Các mục nghiệm thu chung nêu trên còn phải hoàn tất trước khi tuyên bố toàn nhóm xong tuần 1.
