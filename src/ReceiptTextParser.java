@@ -20,7 +20,7 @@ public final class ReceiptTextParser {
     private static final Pattern DATE_WORDS = Pattern.compile("(?iu)ngày\\s*(\\d{1,2})\\s*tháng\\s*(\\d{1,2})\\s*năm\\s*(\\d{4})");
     private static final Pattern FOREIGN = Pattern.compile("(?iu)(?<!\\p{L})(?:rm|myr|usd|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)(?!\\p{L})|[$€£¥₹]");
     private static final Pattern MONEY = Pattern.compile("(?<![\\d.,])(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?:\\s*(?:đ|₫|vnd))?(?![\\d.,])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-    private static final Pattern MONEY_TAIL = Pattern.compile("(?i)(?:^|\\s)(\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|VND))?)\\s*$");
+    private static final Pattern MONEY_TAIL = Pattern.compile("(?i)(?:^|\\s|[-−–—])(\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|VND))?)\\s*$");
     private static final Pattern TABLE_ROW = Pattern.compile("(?i)^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s*$");
     private static final Pattern X_QUANTITY = Pattern.compile("(?i)\\s+[x×]\\s*(\\d+(?:[.,]\\d+)?)\\s*$");
     private static final Pattern FOREIGN_DECIMAL = Pattern.compile("(?<![\\d.,])\\d+[.,]\\d{1,2}(?!\\d)");
