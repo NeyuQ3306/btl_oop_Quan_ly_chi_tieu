@@ -47,7 +47,8 @@ for key in IDS:
     total_visible = expected["total"] in ocr or expected["total"].replace(".", ",") in ocr
     rows.append(dict(id=key, company_token_recall=round(company_token_recall, 3),
                      date_in_ocr=date_visible, total_in_ocr=total_visible,
-                     parsed_merchant=merchant, parsed_date=date, parsed_total_vnd=int(total),
+                     parsed_merchant=merchant, parsed_date=None if date == 'null' else date,
+                     parsed_total_vnd=None if total == 'null' else int(total),
                      parsed_items=int(count), warnings=int(warnings), expected=expected))
     print(f'{key}: company token recall {company_token_recall:.0%}, OCR date {date_visible}, OCR total {total_visible}; Java date={date or "-"} totalVnd={total}, items={count}', flush=True)
 
@@ -62,7 +63,7 @@ md = ["# Đánh giá OCR bằng 5 ảnh hóa đơn SROIE thực tế", "",
       "", "| Ảnh | Company token recall | Ngày có trong OCR | Tổng có trong OCR | Java ngày | Java VND | Số món |",
       "|---|---:|---|---|---|---:|---:|"]
 for r in rows:
-    md.append(f"| {r['id']} | {r['company_token_recall']:.0%} | {'Có' if r['date_in_ocr'] else 'Không'} | {'Có' if r['total_in_ocr'] else 'Không'} | {r['parsed_date'] or 'Thiếu'} | {r['parsed_total_vnd']} | {r['parsed_items']} |")
+    md.append(f"| {r['id']} | {r['company_token_recall']:.0%} | {'Có' if r['date_in_ocr'] else 'Không'} | {'Có' if r['total_in_ocr'] else 'Không'} | {r['parsed_date'] or 'Thiếu'} | {r['parsed_total_vnd'] if r['parsed_total_vnd'] is not None else 'Thiếu (null)'} | {r['parsed_items']} |")
 md += ["", "## Tổng kết",
        f"- Có ngày trong OCR: {sum(r['date_in_ocr'] for r in rows)}/5.",
        f"- Có tổng tiền trong OCR: {sum(r['total_in_ocr'] for r in rows)}/5.",
