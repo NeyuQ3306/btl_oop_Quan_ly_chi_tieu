@@ -53,7 +53,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         Thread outputThread = null;
         try {
             process = new ProcessBuilder(executable, imagePath.toAbsolutePath().toString(), "stdout",
-                    "-l", "vie+eng", "--psm", "6")
+                    "-l", "vie+eng", "--psm", "4")
                     .redirectErrorStream(true).start();
             final Process active = process;
             final ByteArrayOutputStream captured = new ByteArrayOutputStream();

@@ -1,5 +1,7 @@
 # Bàn giao phần Quyền để chốt tuần 1
 
+**Có bản OCR cập nhật tối 20/10:** xem [bản nghiệm thu hiện tại](quyen/ACCEPTANCE_CURRENT.md). Các số liệu và SHA trong tài liệu này ghi nhận lượt ghép đầu tiên, không thay thế kết quả bản mới.
+
 Cập nhật ngày 20/10/2026. Phạm vi: dữ liệu, hợp đồng giữa module, kiểm tra tích hợp và chuẩn bị bản dùng chung. Chưa đánh dấu nghiệm thu toàn nhóm.
 
 ## Phần đã hoàn tất
