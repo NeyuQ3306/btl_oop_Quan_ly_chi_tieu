@@ -1,4 +1,4 @@
-# QUY TẮC LÀM VIỆC NHÓM — EXPENSE TRACKER OOP
+# QUY TẮC LÀM VIỆC NHÓM — QUẢN LÝ CHI TIÊU
 
 Thành viên: Minh Quyền · Trọng Trung · Văn Đại
 Phiên bản: 1.0 — 06/10/2026
@@ -7,7 +7,7 @@ Mục tiêu: bản nộp cuối tuần 2; tuần 3 cải thiện và dự phòng
 ## 1. Nguồn gốc và phạm vi
 - Nguồn: https://github.com/Amarjeet06/finance-tracker
 - Commit khảo sát: 6805e9e0cffc86e9d915d818d7af9268e48da7b0.
-- Giữ LICENSE MIT và README gốc; ghi phần nhóm phát triển trong README_TEAM.md.
+- Giữ LICENSE MIT và bản README gốc tại docs/README_UPSTREAM.md; README.md là hướng dẫn tiếng Việt, ghi rõ phần kế thừa và phần nhóm phát triển.
 - Giữ JavaFX, CSV/TXT; không tự ý đổi sang Spring Boot, CSDL hoặc thêm LLM.
 - Chưa coi source gốc là đã kiểm thử: cả nhóm phải build/chạy trên máy Windows ngay ngày 1.
 
