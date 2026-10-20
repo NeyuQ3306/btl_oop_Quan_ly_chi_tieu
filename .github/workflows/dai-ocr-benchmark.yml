@@ -1,0 +1,31 @@
+name: Dai OCR real receipt benchmark
+on:
+  push:
+    branches: [feat/dai-ocr-week1]
+    paths: ['tests/run_real_receipts.py', 'tests/ReceiptOcrBenchmark.java', '.github/workflows/dai-ocr-benchmark.yml', 'src/**']
+  workflow_dispatch:
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install OCR languages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-vie
+      - name: Compile
+        run: |
+          mkdir -p build
+          javac -encoding UTF-8 -d build src/ReceiptDraft.java src/ReceiptItemDraft.java src/ReceiptExtractor.java src/KeywordClassifier.java src/ReceiptTextParser.java src/TesseractReceiptExtractor.java tests/ReceiptOcrBenchmark.java
+      - name: Test five real scanned receipts
+        run: python3 tests/run_real_receipts.py
+      - name: Save report and OCR outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dai-ocr-real-receipts
+          path: build/ocr-benchmark/
