@@ -39,8 +39,8 @@ def parse_boxes(raw):
 def keep(text,y,first,last,date,total):
     value=text.strip().upper()
     if not value: return False
-    if date and re.sub(r"\D","",date) in re.sub(r"\D","",value): return True
     if PII.search(value): return False
+    if date and re.sub(r"\D","",date) in re.sub(r"\D","",value): return True
     if value.replace("RM ","").replace(",",".")==total.replace(",","."): return True
     if SAFE_LABEL.fullmatch(value): return True
     if first is not None and last is not None and first<y<last:
