@@ -1,34 +1,28 @@
-# Bàn giao & đối chiếu tiến độ tuần 1 — Văn Đại
-**Cập nhật:** 20/10/2026. **Trạng thái:** Code delivered; acceptance pending (v0.1 chưa nghiệm thu toàn nhóm).
+# Văn Đại — nghiệm thu OCR tuần 1 (cập nhật 21/10/2026)
 
-## Kiểm chứng nguồn
-- Báo cáo review mà nhóm vừa gửi dẫn PR #4 SHA `982e619` (cũ); nhánh OCR hiện là commit `31641cd1f61317b9dc662ad10bd9d6ca668f002c`. Không sử dụng báo cáo/bảng số của commit cũ làm kết quả của HEAD mới.
-- PR #4 vẫn Draft, base `feat/quyen-week1-data`, chưa merge main. Quyền đã gửi review trạng thái COMMENT, không phải APPROVE.
-- `docs/DAI_OCR_WEEK1_RESULTS.md` là **snapshot lịch sử** cho lần chạy 5 ảnh SROIE ở commit cũ và parser cũ; không cập nhật âm thầm số liệu cũ.
-- [Java Actions cho head 31641cd1](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/39423620843): **PASS 42 kiểm tra OCR, 23 kiểm tra text bố cục, 30 kiểm tra parser từ ảnh người dùng, 20 kiểm tra danh mục, cùng kiểm tra hợp đồng model**.
-- [OCR image benchmark CI](https://github.com/NeyuQ3306/expense-tracker-oop/actions/workflows/dai-ocr-benchmark.yml): thử 5 ảnh quét Malaysia SROIE, không thể coi là kiểm thử độ chính xác VND Việt Nam hoặc đầu-cuối trên Windows.
+**Tình trạng:** Đã bàn giao mã OCR và test tự động. **Chưa có log laptop Đại**, demo Tesseract trên laptop hoặc xác nhận nghiệm thu cuối của Quyền. Không gọi CI là kiểm thử laptop.
 
-## Phạm vi nhiệm vụ tuần 1 của Đại theo docs/ROADMAP.md
-| Yêu cầu | Bằng chứng và trạng thái |
-| --- | --- |
-| Cài, gọi Tesseract độc lập | **Đã có code, CI và hướng dẫn**; Tesseract CLI làm việc trên Linux runner. Chưa chứng minh chạy trên Windows máy Đại |
-| Thử ít nhất 5 ảnh rõ, có output và danh sách lỗi | **Đã thử 5 ảnh SROIE** qua CI (Malaysia, chữ eng), có log và artifact; thêm 1 ảnh hóa đơn Việt Nam do người dùng cung cấp được chạy Tesseract riêng. Không suy ra độ chính xác VND trên 5 SROIE |
-| Tách ngày, tổng tiền, thử từng món | **Có parser, cảnh báo và test**. Trên 1 ảnh Việt Nam nhận ra ngày 13/11/2011, 9 dòng số lượng/tiền, tổng 537.000 VND từ nhãn TIEN MAT khi khớp tổng món. OCR vẫn sai một số chữ món |
-| Phân loại từ khóa | **Đã cải thiện và test** 20 ca danh mục, dùng đúng các nhãn trong categories.txt: Food, Transportation, Entertainment, Shopping, Bills, Healthcare, Education, Other. Gợi ý, không phải phân loại chắc chắn |
-| Chuẩn bị 10–15 ảnh có ẩn dữ liệu riêng | **CHƯA ĐẠT/CHƯA CÓ BẰNG CHỨNG**: có 5 ảnh SROIE từ nguồn ngoài (bộ nguồn đã làm mờ một số thông tin) và 1 ảnh Việt Nam user gửi; chưa có manifest 10–15 ảnh độc lập đã che/kiểm tra privacy, không khai khống |
-| Review PR | Quyền đã COMMENT review PR #4. Đại đã COMMENT review phần hợp đồng PR #1, xem link GitHub; chưa có APPROVE và chưa merge |
-| Cùng SHA chạy trên 3 máy | **CHƯA ĐẠT**: bản ghép PR #5 tại `722903e87c7de8dee5cf4e1923cc80cf5e36034c` cũ hơn OCR hiện tại. Không thể lấy kết quả máy Quyền ở SHA đó chứng minh OCR head mới trên máy Đại/Trung |
+## Bản mã và kiểm thử
+- PR #4: `feat/dai-ocr-week1`; giữ Draft đến khi được review. Không tự merge main.
+- SHA chung PR #5 cần kiểm tra: `6337fd7272bcc9ff202ec7e1a8c4f32cc39314f1`.
+- [Windows GitHub Actions PASS tại đúng SHA chung](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/39436676259): UI/data, restart JVM, OCR unit/contract và kiểm tra hợp đồng OCR → UI → CSV.
+- [Ảnh hóa đơn VND thử riêng](DAI_OCR_VIETNAM_RECEIPT_01.md): 13/11/2011, 9 món, tổng 537.000 VND; một số chữ nhận dạng sai.
+- Phân loại từ khóa còn là gợi ý để người dùng sửa. Không tự ghi CSV từ OCR.
 
-### Bằng chứng ảnh đầu tiên
-- [Báo cáo chi tiết ảnh Việt Nam đầu tiên](DAI_OCR_VIETNAM_RECEIPT_01.md).
-- [Bản text OCR đã ẩn thông tin](../tests/fixtures/receipt-thien-tan-psm4-redacted.txt), [test parser](../tests/ReceiptOcrPhotoTest.java). Không commit ảnh gốc.
-- Giữ chính xác tên món theo OCR; người dùng vẫn cần sửa. Không tự lưu nếu trường thiếu hoặc tổng lệch.
-- Không dùng kết quả test text giả lập làm bằng chứng chất lượng nhận dạng từ ảnh.
+## Bộ 15 ảnh SROIE: kiểm tra riêng tư
+- [Nguồn](https://github.com/metatatt/sorie/tree/master/data): 15 ảnh hóa đơn Malaysia (`000`–`014`), expected date và total **RM** từ JSON nguồn. Script `tests/prepare_sroie15.py`, workflow `dai-ocr-sroie15.yml`. Không dùng để tuyên bố tỷ lệ chính xác hóa đơn Việt Nam.
+- Artifact đầu tiên ngày 20/10 có 15 ảnh, manifest và SHA256; số đo OCR thô 13/15 ngày, 11/15 tổng. **Không dùng artifact v1 để phát hành hoặc xác nhận an toàn riêng tư.**
+- 21/10: đã xem trực tiếp 15 ảnh v1. Phát hiện lộ thông tin mã giao dịch/nhân viên ở `001`, `002`, `004`, `007`, `009` và đặc biệt mã hóa đơn `011`. Đã bổ sung `secondary_redact` với vùng che có kiểm tra kích thước vào script. **Kết quả mới phải tái chạy workflow và kiểm tra bằng mắt lại trước khi dùng.**
+- [Nhật ký rà soát chi tiết](DAI_OCR_PRIVACY_AUDIT_20261021.md). Quyền tái phân phối ảnh cần xác minh độc lập với license code. Không đưa ảnh gốc hoặc nội dung nhạy cảm vào repo.
 
-## Mở blocker đúng vai
-1. **Đại:** Bổ sung 4–9 ảnh để bộ ảnh đạt ít nhất 10–15 ảnh (không tính một ảnh nhiều lần), rà soát thông tin nhạy cảm trước khi chia sẻ; lưu bảng ảnh/loại hóa đơn/nguồn, expected/actual, lỗi. Demo trên Windows Đại và nộp JDK, tesseract --version, --list-langs, log và video/ảnh kết quả.
-2. **Quyền + Trung:** Xác nhận chính sách VAT/phí/giảm giá, rà soát PR #4 và nghiệm thu module; không tự gán APPROVED.
-3. **Nhóm:** Chốt 1 SHA tích hợp **mới có các sửa mới của OCR** (không dùng `722903e` để tuyên bố đã chứa commit `31641cd1`), chạy tại ba máy và lưu kết quả riêng mỗi người. Luồng OCR → GUI → lưu CSV là mục tiêu tuần 2, không phải blocker riêng làm hỏng UI mẫu tuần 1.
-4. **Quyền:** Gộp chứng cứ; chỉ ký v0.1 khi các điều kiện nghiệm thu v0.1 đều đạt.
+## Dọn repo
+- Ngừng pipeline benchmark SROIE **5 ảnh cũ** (`dai-ocr-benchmark.yml`, `run_real_receipts.py`, `ReceiptOcrBenchmark.java`) vì đã có quy trình 15 ảnh. Giữ [báo cáo 5 ảnh](DAI_OCR_WEEK1_RESULTS.md) như **chứng cứ lịch sử**, không coi là kết quả hiện tại.
+- Giữ Java tests, OCR contracts, manifest generator, docs hợp đồng, fixture đã ẩn dữ liệu và các workflow chứng minh SHA. Không xóa file của Quyền/Trung hoặc nguồn upstream.
 
-**Không nhận v0.1 là đã nghiệm thu chỉ vì GitHub Actions PASS.**
+## Còn thiếu để ký nghiệm thu
+1. Chạy `tests/run-quyen-week1.cmd` **trên laptop Đại**, đúng full SHA và JDK21 + JavaFX21; nộp **hai thư mục** `build/trung-windows-...` và `build/quyen-contract-...`. Kiểm tra quyền riêng tư trước khi chia sẻ.
+2. Chạy Tesseract `vie+eng` trên một ảnh hóa đơn thật đã tự che dữ liệu, ghi bảng đúng/sai **merchant/ngày/tổng/từng món**; không đưa ảnh gốc lên Git.
+3. Chạy lại workflow 15 ảnh sau sửa privacy, review từng ảnh trong **artifact mới**; cập nhật manifest/report và loại bỏ artifact cũ khỏi gói bàn giao, không xóa lịch sử Actions.
+4. Quyền kiểm tra PR #4, ghép OCR vào PR #5 nếu có thay đổi cần thiết và chốt nghiệm thu v0.1. Trung hoàn tất xác nhận thủ công phần UI của Trung.
+
+Không sử dụng log CI/ảnh screenshot thay bằng chứng phần việc chưa thực hiện trên laptop.

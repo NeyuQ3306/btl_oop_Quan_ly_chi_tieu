@@ -1,9 +1,9 @@
 # Văn Đại — OCR tuần 1
 
-Chạy Tesseract CLI thực, parser bảo thủ cho tiền VND, cảnh báo dữ liệu thiếu, không ghi CSV. Hợp đồng model **theo PR #1 của Quyền**, chi tiết tại [DAI_OCR_REVIEW_FIX.md](DAI_OCR_REVIEW_FIX.md).
+Module `TesseractReceiptExtractor` gọi Tesseract CLI; parser bảo thủ cho tiền VND, phân tích bố cục, VAT/tiền hàng, trả cảnh báo dữ liệu thiếu, không tự ghi CSV. Giao tiếp bằng model `ReceiptDraft`/`ReceiptItemDraft` của Quyền. Xem [hợp đồng sửa review](DAI_OCR_REVIEW_FIX.md).
 
-Máy chạy cần JDK 21, Tesseract 5.x, gói ngôn ngữ `vie` và `eng`. Thử `tesseract --version` và `tesseract --list-langs`; biến `TESSERACT_CMD` là đường dẫn đến executable nếu không ở PATH.
+Máy chạy OCR thật cần JDK21, Tesseract5 và language `vie`, `eng`; kiểm tra `tesseract --version`, `tesseract --list-langs`. Nếu exe không ở PATH, dùng `TESSERACT_CMD`. Test Java: `.github/workflows/dai-ocr-test.yml`.
 
-Bộ test Java: xem `.github/workflows/dai-ocr-test.yml`. Benchmark hóa đơn Malaysia: xem `.github/workflows/dai-ocr-benchmark.yml` và báo cáo `docs/DAI_OCR_WEEK1_RESULTS.md`. Tất cả hóa đơn OCR có thể phải sửa tay trước khi lưu.
+**Mốc hiện hành:** [DAI_WEEK1_CURRENT_STATUS.md](DAI_WEEK1_CURRENT_STATUS.md). Bộ dữ liệu hiện hành: `tests/prepare_sroie15.py` + `dai-ocr-sroie15.yml` (15 ảnh SROIE đã che, đang rà soát thủ công); [nhật ký ảnh](DAI_OCR_PRIVACY_AUDIT_20261021.md). [Báo cáo 5 ảnh SROIE](DAI_OCR_WEEK1_RESULTS.md) là snapshot lịch sử, pipeline 5 ảnh đã nghỉ để tránh trùng.
 
-Chưa xác nhận trên máy Windows của Đại và chưa có bộ 5 hóa đơn Việt Nam đã ẩn dữ liệu cá nhân.
+CI chạy trên GitHub Actions không chứng minh đã chạy trên laptop Đại. Cần demo một ảnh Việt Nam thật đã che thông tin và nộp log máy Đại ở cùng SHA `6337fd7` nếu nhóm giữ yêu cầu ba máy.

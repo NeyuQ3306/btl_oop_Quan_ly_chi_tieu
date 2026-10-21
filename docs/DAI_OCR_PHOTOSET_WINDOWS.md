@@ -1,6 +1,6 @@
 # Bàn giao bộ ảnh OCR và Windows — Văn Đại
 
-Ngày: 20/10/2026. **Mã nguồn đã chuyển lên PR #4. Chưa đủ điều kiện nghiệm thu v0.1 của ba máy.**
+Ngày cập nhật: 21/10/2026. **Mã nguồn đã chuyển lên PR #4. Chưa đủ điều kiện nghiệm thu v0.1 của ba máy.**\n\n**Quan trọng:** Bộ ảnh artifact v1 (run 39427693019) đã phát hiện lộ một số mã giao dịch/nhân viên qua rà soát thủ công. Không dùng artifact v1 làm bằng chứng riêng tư. Xem [nhật ký rà soát và bản vá vùng che](DAI_OCR_PRIVACY_AUDIT_20261021.md). Chỉ sử dụng artifact mới sau khi tái chạy và xem lại từng ảnh.
 
 ## 1. Bộ 15 hóa đơn có nguồn và nhãn chuẩn
 
@@ -9,7 +9,7 @@ Ngày: 20/10/2026. **Mã nguồn đã chuyển lên PR #4. Chưa đủ điều k
 - Script: `tests/prepare_sroie15.py`, chạy trên Ubuntu GitHub Actions `dai-ocr-sroie15.yml`. Bản gốc tải vào RAM, chỉ lưu bản ảnh tạo bằng *pixel masking*: nền toàn trắng, giữ lại số/chi tiết món/tiêu đề bảng/date/tổng từ hộp chữ được cho phép. Không đẩy ảnh gốc, JSON chứa địa chỉ hoặc toàn bộ text OCR lên GitHub.
 - Kết quả chạy đầu tiên [SROIE15 Actions #39427693019](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/39427693019): 15/15 ảnh đã xử lý; 13/15 ngày và 11/15 tổng RM có mặt trong OCR thô của ảnh đã che. Kết quả chính xác theo định nghĩa **khớp chuỗi OCR**, không đánh giá độ đúng tên món.
 - Artifact bao gồm 15 ảnh đã che tự động, `manifest.csv`, `manifest.json`, `report.md`. Có URL nguồn, expected date/total RM và SHA256 mỗi ảnh che.
-- **Quyền riêng tư:** Kiểm tra bằng thuật toán, **chưa kiểm tra thủ công bằng mắt 15 ảnh**. Không công bố/chia sẻ công khai các ảnh trước khi rà soát từng ảnh; việc hiển thị trên workflow private vẫn là minh chứng tự động, không chứng minh ẩn hoàn toàn mọi thông tin. Quyền tái phân phối ảnh phụ thuộc điều khoản dữ liệu ICDAR-SROIE, không mặc nhiên được cấp bởi license mã nguồn mirror.
+- **Quyền riêng tư:** Đã xem cả 15 ảnh **artifact v1 ngày 21/10**, phát hiện thông tin còn sót ở 6 ảnh; đã bổ sung bước che thứ cấp. **Artifact mới vẫn cần xem lại thủ công**. Không công bố/chia sẻ công khai các ảnh trước khi rà soát từng ảnh; việc hiển thị trên workflow private vẫn là minh chứng tự động, không chứng minh ẩn hoàn toàn mọi thông tin. Quyền tái phân phối ảnh phụ thuộc điều khoản dữ liệu ICDAR-SROIE, không mặc nhiên được cấp bởi license mã nguồn mirror.
 - **Giới hạn:** Toàn bộ SROIE-15 là Malaysia, đơn vị RM. Không suy ra độ chính xác của hóa đơn VND. 1 hóa đơn Việt Nam đã gửi trước đây có test/báo cáo riêng trong `DAI_OCR_VIETNAM_RECEIPT_01.md`.
 
 ## 2. Windows JDK 21 + Tesseract

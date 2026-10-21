@@ -73,6 +73,31 @@ def sanitize(img_bytes,bbox_bytes,date,total):
     # Fail closed: once masking is done, never copy source outside whitelisted polygons.
     return output,len(ann),retained
 
+# Manually inspected SROIE-15 v1 masked artifact (2026-10-21): several
+# date+register/receipt/cashier lines leaked IDs. These fixed-coordinate
+# denylists are intentionally specific to the pinned 15 source images.
+# Abort if image dimensions change; never silently publish unchecked pixels.
+MANUAL_REDACTIONS = {
+    "001": ((439, 1004), [(213, 359, 290, 401)]),  # trailing register ID
+    "002": ((459, 949), [(162, 761, 330, 808)]),   # trailing shop/register ID
+    "004": ((463, 1026), [(164, 838, 335, 891)]),  # trailing shop/register ID
+    "007": ((463, 797), [(212, 519, 440, 570)]),   # PRINT BY/cashier
+    "009": ((604, 1716), [(0, 700, 249, 760)]),   # ORD/REG reference
+    "011": ((752, 2214), [(0, 778, 474, 865)]),  # receipt ID + adjacent header
+}
+
+def secondary_redact(img, image_id):
+    rule = MANUAL_REDACTIONS.get(image_id)
+    if not rule:
+        return img
+    dims, rectangles = rule
+    if img.size != dims:
+        raise RuntimeError("SROIE image changed size; re-audit before processing: "+image_id)
+    painter = ImageDraw.Draw(img)
+    for xy in rectangles:
+        painter.rectangle(xy, fill=(255,255,255))
+    return img
+
 def raw_ocr(image,date,total):
     process=subprocess.run(["tesseract",str(image),"stdout","-l","eng","--psm","4"],
                            capture_output=True,text=True,timeout=65,check=True)
@@ -87,7 +112,7 @@ def main():
         key_url=f"{SOURCE}/key/{id}.json"
         label=json.loads(get(key_url))
         assert (label["date"],label["total"])==(date,total),"Source label mismatch: "+id
-        img,n,kept=sanitize(get(url),get(f"{SOURCE}/box/{id}.csv"),date,total)
+        img,n,kept=sanitize(get(url),get(f"{SOURCE}/box/{id}.csv"),date,total)\n        img=secondary_redact(img,id)
         # Source 011 embeds RECEIPT # and date in an overlapping image line;
         # source bounding-box annotations do not isolate the number safely.
         # Remove the entire header region rather than retain a leaky date field.
