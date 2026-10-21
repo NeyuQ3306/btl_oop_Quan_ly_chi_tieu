@@ -1,6 +1,8 @@
 # Bàn giao bộ ảnh OCR và Windows — Văn Đại
 
-Ngày cập nhật: 21/10/2026. **Mã nguồn đã chuyển lên PR #4. Chưa đủ điều kiện nghiệm thu v0.1 của ba máy.**\n\n**Quan trọng:** Bộ ảnh artifact v1 (run 39427693019) đã phát hiện lộ một số mã giao dịch/nhân viên qua rà soát thủ công. Không dùng artifact v1 làm bằng chứng riêng tư. Xem [nhật ký rà soát và bản vá vùng che](DAI_OCR_PRIVACY_AUDIT_20261021.md). Chỉ sử dụng artifact mới sau khi tái chạy và xem lại từng ảnh.
+Ngày cập nhật: 21/10/2026. **Mã nguồn đã chuyển lên PR #4. Chưa đủ điều kiện nghiệm thu v0.1 của ba máy.**
+
+**Quan trọng:** Bộ ảnh artifact v1 (run 39427693019) đã phát hiện lộ một số mã giao dịch/nhân viên qua rà soát thủ công. Không dùng artifact v1 làm bằng chứng riêng tư. Xem [nhật ký rà soát và bản vá vùng che](DAI_OCR_PRIVACY_AUDIT_20261021.md). Chỉ sử dụng artifact mới sau khi tái chạy và xem lại từng ảnh.
 
 ## 1. Bộ 15 hóa đơn có nguồn và nhãn chuẩn
 
