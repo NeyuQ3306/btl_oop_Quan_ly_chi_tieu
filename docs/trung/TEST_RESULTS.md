@@ -44,7 +44,7 @@ bash tests/run-trung-headless.sh
 ```
 
 Runner lưu log và ảnh vào thư mục build/trung-headless-* riêng, timeout UI 90 giây; cần bash, tee, mktemp và timeout.
-9 ảnh đã commit trong screenshots/ thuộc lần 08/10; lần 13/10 cũng sinh lại 9 ảnh trong thư mục chạy cục bộ.
+Ảnh lần 08/10 được lưu trong screenshots/. Năm ảnh trùng byte (01, 02, 05, 06, 07) đã được gộp về screenshots/20261018/; các ảnh 03, 04, 08, 09 khác nội dung vẫn giữ trong screenshots/. Lần 13/10 cũng sinh lại 9 ảnh trong thư mục chạy cục bộ. Việc gộp bản trùng không đổi ngày hay nguồn của minh chứng.
 Ảnh báo cáo 09 chụp trước ca món tặng: 9 dòng. Sau ca món tặng 0 VND là 10 dòng, cùng tổng tiền.
 Có cảnh báo biên dịch deprecated API, không phải lỗi test. Một số nhãn bộ lọc bị rút gọn ở kích thước ảnh headless; bố cục/DPI Windows cần kiểm tra thực tế.
 Đầu ngày 13/10 lần chạy bị chặn bởi JDK cục bộ lỗi; kết quả trên được tạo sau khi dùng bản JDK21.0.2 sạch.
