@@ -153,9 +153,7 @@ def main():
     lines.extend(f"| {x['id']} | {x['expected_date']} | {x['expected_total_RM']} | "
                  f"{'yes' if x['ocr_date_seen'] else 'no'} | {'yes' if x['ocr_total_seen'] else 'no'} |"
                  for x in rows)
-    (OUT/"report.md").write_text("
-".join(lines)+"
-",encoding="utf-8")
+    (OUT/"report.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
     print(f"DONE: {len(rows)} privacy-masked samples, source URLs and labels, pending manual review")
 
 if __name__=="__main__": main()
