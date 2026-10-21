@@ -112,7 +112,8 @@ def main():
         key_url=f"{SOURCE}/key/{id}.json"
         label=json.loads(get(key_url))
         assert (label["date"],label["total"])==(date,total),"Source label mismatch: "+id
-        img,n,kept=sanitize(get(url),get(f"{SOURCE}/box/{id}.csv"),date,total)\n        img=secondary_redact(img,id)
+        img,n,kept=sanitize(get(url),get(f"{SOURCE}/box/{id}.csv"),date,total)
+        img=secondary_redact(img,id)
         # Source 011 embeds RECEIPT # and date in an overlapping image line;
         # source bounding-box annotations do not isolate the number safely.
         # Remove the entire header region rather than retain a leaky date field.
@@ -152,7 +153,9 @@ def main():
     lines.extend(f"| {x['id']} | {x['expected_date']} | {x['expected_total_RM']} | "
                  f"{'yes' if x['ocr_date_seen'] else 'no'} | {'yes' if x['ocr_total_seen'] else 'no'} |"
                  for x in rows)
-    (OUT/"report.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    (OUT/"report.md").write_text("
+".join(lines)+"
+",encoding="utf-8")
     print(f"DONE: {len(rows)} privacy-masked samples, source URLs and labels, pending manual review")
 
 if __name__=="__main__": main()
