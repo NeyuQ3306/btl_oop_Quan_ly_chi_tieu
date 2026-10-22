@@ -1,0 +1,61 @@
+{
+  "scope": "Hashes of the eight log files as committed; source hashes remain in SHA256.json.",
+  "files": [
+    {
+      "file": "01-trung-windows-21660-25015/compile-log.txt",
+      "bytes": 112,
+      "sha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c",
+      "source_sha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c",
+      "source_identical": true
+    },
+    {
+      "file": "01-trung-windows-21660-25015/environment.txt",
+      "bytes": 553,
+      "sha256": "f0606e6c892f85c96e09b5d59c12cbcde6abeea48bd87b46ea74693b8d3e6a0d",
+      "source_sha256": "f0606e6c892f85c96e09b5d59c12cbcde6abeea48bd87b46ea74693b8d3e6a0d",
+      "source_identical": true
+    },
+    {
+      "file": "01-trung-windows-21660-25015/ui-log.txt",
+      "bytes": 288,
+      "sha256": "7f1ba7f03ec68894702f0e58dae8df093ffe2dbc1e8daf4e1b20efc5de0435f6",
+      "source_sha256": "7f1ba7f03ec68894702f0e58dae8df093ffe2dbc1e8daf4e1b20efc5de0435f6",
+      "source_identical": true
+    },
+    {
+      "file": "02-quyen-contract-1439-30957/compile-log.txt",
+      "bytes": 112,
+      "sha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c",
+      "source_sha256": "3ecf827479ca76a6a3e9f3adf1dbd1e30cb8b2b00c9d98d24aada341580e5b8c",
+      "source_identical": true
+    },
+    {
+      "file": "02-quyen-contract-1439-30957/contract-log.txt",
+      "bytes": 193,
+      "sha256": "13d76de46a71d64f50cd6c9a01de559a85f75d4e074e901f819c55bf097362d1",
+      "source_sha256": "13d76de46a71d64f50cd6c9a01de559a85f75d4e074e901f819c55bf097362d1",
+      "source_identical": true
+    },
+    {
+      "file": "02-quyen-contract-1439-30957/environment.txt",
+      "bytes": 326,
+      "sha256": "315751a8a69d593be83ff02ab854df243214d7cf808b8e1f1072bb4659aae0a0",
+      "source_sha256": "315751a8a69d593be83ff02ab854df243214d7cf808b8e1f1072bb4659aae0a0",
+      "source_identical": true
+    },
+    {
+      "file": "03-dai-ocr-local/environment.txt",
+      "bytes": 2251,
+      "sha256": "7a4d85ee2025a83617c4cdbb2d763daf5808bf41e52163b89c131c548ae57e56",
+      "source_sha256": "f5badb780dd3b65535c83faaaba56e870500a8b81e5494be782e9f8d6ecb8ba9",
+      "source_identical": false
+    },
+    {
+      "file": "03-dai-ocr-local/test-results.txt",
+      "bytes": 453,
+      "sha256": "8a649d66d7a2b83e05c1ca9558be849cf37571cb1543069aeccc28d420cc7343",
+      "source_sha256": "8a649d66d7a2b83e05c1ca9558be849cf37571cb1543069aeccc28d420cc7343",
+      "source_identical": true
+    }
+  ]
+}

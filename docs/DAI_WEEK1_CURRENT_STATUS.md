@@ -15,3 +15,7 @@
 ## Tích hợp
 
 PR #4 giữ Draft; Quyền điều phối ghép vào PR #5 và nghiệm thu sau khi đủ minh chứng. Bổ sung này không sửa mã ứng dụng hoặc tests, không tự merge main. Cải thiện parser và nối OCR vào GUI theo kế hoạch tuần 2. Các báo cáo cũ giữ làm lịch sử, không dùng phần tiến độ cũ để yêu cầu Đại làm lại việc đã có bằng chứng.
+
+## Review bổ sung ngày 22/10
+
+[Review code, CI, log và điều kiện nghiệm thu](dai/evidence/week1-20261022/REVIEW.md). Đã bổ sung cách xuất chi tiết merchant/từng món bằng tùy chọn -IncludeDetails, giữ nguyên log mặc định. Đây là công cụ cho lần demo mới, không phải bằng chứng ảnh đã được đối chiếu. Xem [cách chạy](DAI_OCR_PHOTOSET_WINDOWS.md).

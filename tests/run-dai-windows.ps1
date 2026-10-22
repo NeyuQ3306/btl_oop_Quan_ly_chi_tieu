@@ -2,9 +2,14 @@
 Windows-only OCR verification for Dai. Run from any directory:
   powershell -ExecutionPolicy Bypass -File .\tests\run-dai-windows.ps1
   powershell -ExecutionPolicy Bypass -File .\tests\run-dai-windows.ps1 -PhotoFolder .\private-photos
-No source files are modified and no private images or OCR text are uploaded.
+Add -IncludeDetails with -PhotoFolder to record merchant/items/warnings locally.
+Review and redact that detailed log before sharing. Nothing is uploaded by this script.
+No source files are modified.
 #>
-param([string] $PhotoFolder = "")
+param([string] $PhotoFolder = "", [switch] $IncludeDetails)
+if ($IncludeDetails -and [string]::IsNullOrWhiteSpace($PhotoFolder)) {
+    throw "-IncludeDetails requires -PhotoFolder."
+}
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -48,12 +53,12 @@ try {
         "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java",
         "tests/ReceiptOcrWeek1Test.java","tests/OcrContractCompileTest.java",
         "tests/ReceiptOcrLayoutTest.java","tests/ReceiptOcrPhotoTest.java",
-        "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java"
+        "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java"
     )
     (& javac -encoding UTF-8 -d $classes $files 2>&1 | Out-String) | Add-Content -Encoding UTF8 $testLog
     if ($LASTEXITCODE -ne 0) { throw "Biên dịch Java thất bại, xem test-results.txt" }
     foreach ($test in @("ReceiptOcrWeek1Test","OcrContractCompileTest",
-                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest")) {
+                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest")) {
         ("TEST " + $test) | Add-Content -Encoding UTF8 $testLog
         (& java -cp $classes $test 2>&1 | Out-String) | Add-Content -Encoding UTF8 $testLog
         if ($LASTEXITCODE -ne 0) { throw "$test FAIL; xem test-results.txt" }
@@ -68,8 +73,13 @@ try {
         foreach ($photo in $photos) {
             $index++
             ("IMAGE_INDEX=$index") | Add-Content -Encoding UTF8 $testLog
-            # The summary intentionally excludes source name, merchant, and raw OCR text.
-            (& java -cp $classes DaiOcrSummary $photo.FullName 2>&1 | Out-String) |
+            # Default summary excludes private fields. Details stay local until reviewed.
+            $ocrArgs = @($photo.FullName)
+            if ($IncludeDetails) {
+                ("PHOTO_SHA256=" + (Get-FileHash -LiteralPath $photo.FullName -Algorithm SHA256).Hash.ToLowerInvariant()) | Add-Content -Encoding UTF8 $testLog
+                $ocrArgs += "--details"
+            }
+            (& java -cp $classes DaiOcrSummary @ocrArgs 2>&1 | Out-String) |
                 Add-Content -Encoding UTF8 $testLog
             if ($LASTEXITCODE -ne 0) { throw "Ảnh số $index OCR FAIL; xem log." }
         }

@@ -1,9 +1,13 @@
 # Văn Đại — OCR tuần 1
 
-Module `TesseractReceiptExtractor` gọi Tesseract CLI; parser bảo thủ cho tiền VND, phân tích bố cục, VAT/tiền hàng, trả cảnh báo dữ liệu thiếu, không tự ghi CSV. Giao tiếp bằng model `ReceiptDraft`/`ReceiptItemDraft` của Quyền. Xem [hợp đồng sửa review](DAI_OCR_REVIEW_FIX.md).
+## Trạng thái đã đối chiếu ngày 22/10/2026
 
-Máy chạy OCR thật cần JDK21, Tesseract5 và language `vie`, `eng`; kiểm tra `tesseract --version`, `tesseract --list-langs`. Nếu exe không ở PATH, dùng `TESSERACT_CMD`. Test Java: `.github/workflows/dai-ocr-test.yml`.
+Code OCR đã bàn giao, khớp code OCR trong PR #5. Đã có log laptop tại SHA chung 6337fd7, 283 assertions + model contract + restart; bộ SROIE15 mới đã có nhật ký rà soát. Xem [review tuần 1](dai/evidence/week1-20261022/REVIEW.md) và [log đầy đủ](dai/evidence/week1-20261022/README.md).
 
-**Mốc hiện hành:** [DAI_WEEK1_CURRENT_STATUS.md](DAI_WEEK1_CURRENT_STATUS.md). Bộ dữ liệu hiện hành: `tests/prepare_sroie15.py` + `dai-ocr-sroie15.yml` (15 ảnh SROIE đã che, đang rà soát thủ công); [nhật ký ảnh](DAI_OCR_PRIVACY_AUDIT_20261021.md). [Báo cáo 5 ảnh SROIE](DAI_OCR_WEEK1_RESULTS.md) là snapshot lịch sử, pipeline 5 ảnh đã nghỉ để tránh trùng.
+Còn thiếu ảnh gốc/chi tiết Java để chốt bảng đúng-sai cửa hàng và từng món của demo 04/11/2015, 435000 VND. Không tuyên bố OCR hoàn hảo hoặc nghiệm thu toàn nhóm.
 
-CI chạy trên GitHub Actions không chứng minh đã chạy trên laptop Đại. Cần demo một ảnh Việt Nam thật đã che thông tin và nộp log máy Đại ở cùng SHA `6337fd7` nếu nhóm giữ yêu cầu ba máy.
+## Module và cấu hình
+
+TesseractReceiptExtractor gọi CLI vie+eng, PSM 4; ReceiptTextParser trả ReceiptDraft theo hợp đồng UUID/LocalDate/Long nullable/BigDecimal. OCR không ghi CSV hoặc cập nhật JavaFX trực tiếp. KeywordClassifier chỉ gợi ý danh mục. Máy cần JDK21, Tesseract5 và vie/eng.traineddata. Biến cấu hình đúng: TESSERACT_CMD (không phải TESSERACT_EXE của gói ZIP rời trước đây).
+
+[Hướng dẫn kiểm thử và xuất chi tiết demo](DAI_OCR_PHOTOSET_WINDOWS.md). CI không thay log laptop. Bộ 5 ảnh cũ đã nghỉ; bộ hiện hành là SROIE15 Malaysia/RM, không dùng làm độ chính xác VND. OCR → chọn ảnh GUI → sửa → lưu đầu-cuối thuộc tuần 2 theo ROADMAP.
