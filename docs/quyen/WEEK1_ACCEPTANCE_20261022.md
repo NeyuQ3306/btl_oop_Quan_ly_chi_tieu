@@ -23,7 +23,15 @@ PR #5 là đường tích hợp vào main, giữ lịch sử bằng merge commit
 
 Tất cả blob src/ trùng bản ứng dụng nghiệm thu 6337fd7. Thay đổi bổ sung gồm tài liệu/log, privacy script, công cụ xuất chi tiết và 10 assertions kiểm tra đầu ra. Runner tích hợp mới chạy **293 assertions = 283 cũ + 10 đầu ra**, thêm model contract/JVM restart. Đây là CI mới trên bản tổng hợp; không gán 293 cho các log laptop cũ.
 
-Điều kiện xuất bản: workflow Week1 integration Windows trên đúng commit tổng hợp đạt ở cả hai độ chậm lưu 800/2500 ms. Kết quả thực tế và merge SHA được ghi trong PR #5; chưa PASS thì chưa merge. Không yêu cầu cả nhóm chạy lại chỉ vì ghép tài liệu và test helper khi src/ giữ nguyên.
+Đã đủ tiêu chí nghiệm thu tuần 1 và CI bản tổng hợp đã PASS như mục dưới. Quyền điều phối merge PR #5 vào main; kết quả merge thực tế được xác nhận tại PR. Không yêu cầu cả nhóm chạy lại chỉ vì ghép tài liệu và test helper khi src/ giữ nguyên.
+
+## Kiểm chứng bản tổng hợp — đã PASS
+
+[CI Windows run 39793006462](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/39793006462), commit `1d17582f5c3841fa191ab8bae3a9a76d4a78613c`:
+- Job 119873443731, lưu chậm 800 ms: **293 assertions PASS**, model contract và JVM restart PASS.
+- Job 119873443911, lưu chậm 2500 ms: **293 assertions PASS**, model contract và JVM restart PASS.
+- Đã đọc log cả hai job, các bước kiểm thử và lưu artifact hoàn tất thành công. 293 = 156 UI/data + 38 OCR + 23 layout + 30 fixture + 20 category + 16 contract + 10 output.
+- Commit tài liệu sau đó chỉ cập nhật README/biên bản, không thay src/, tests/ hoặc workflow. Các log laptop lịch sử vẫn là 283 tại 6337fd7.
 
 ## Việc chuyển tuần 2
 
