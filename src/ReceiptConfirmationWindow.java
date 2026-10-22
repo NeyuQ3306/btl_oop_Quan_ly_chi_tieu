@@ -68,6 +68,12 @@ public class ReceiptConfirmationWindow {
     }
 
     public ReceiptConfirmationWindow(Stage owner, ReceiptUiPorts.Bindings bindings, ReceiptEditorState initialDraft) {
+        this(owner, bindings, initialDraft, true);
+    }
+
+    // Nonblocking form opening supports automated FX control tests without native chooser automation.
+    ReceiptConfirmationWindow(Stage owner, ReceiptUiPorts.Bindings bindings,
+            ReceiptEditorState initialDraft, boolean waitForClose) {
         this.bindings = bindings;
         merchant.setId("receipt-merchant");
         date.setId("receipt-date");
@@ -76,6 +82,8 @@ public class ReceiptConfirmationWindow {
         status.setId("receipt-status");
         totals.setId("receipt-totals");
         save.setId("receipt-save");
+        warnings.setId("receipt-warnings");
+        cancelOcr.setId("receipt-cancel-ocr");
         editor.setId("receipt-editor");
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
@@ -83,10 +91,14 @@ public class ReceiptConfirmationWindow {
 
         Label mode = new Label(bindings.saver() == null
                 ? "CHẾ ĐỘ MẪU — chỉ xem/sửa; xác nhận không ghi CSV."
-                : "LƯU THẬT vào spendings.csv sau xác nhận. Chưa ghép OCR; có thể nhập tay.");
+                : bindings.extractor() == null
+                    ? "LƯU THẬT sau xác nhận. Có thể nhập tay hoặc nạp mẫu; OCR chưa được kết nối."
+                    : "OCR đã kết nối. Kiểm tra và sửa ngày, tổng, từng món trước khi xác nhận lưu.");
+        mode.setId("receipt-mode");
         mode.setWrapText(true);
         mode.setStyle("-fx-font-weight: bold; -fx-text-fill: #9a5100;");
         Button choose = new Button("Chọn ảnh hóa đơn");
+        choose.setId("receipt-choose-image");
         choose.setOnAction(e -> chooseImage());
         Button sample = new Button("Nạp 3 món mẫu");
         sample.setOnAction(e -> {
@@ -161,7 +173,8 @@ public class ReceiptConfirmationWindow {
         }
         updateTotals();
         if (initialDraft != null) load(initialDraft);
-        stage.showAndWait();
+        if (waitForClose) stage.showAndWait();
+        else stage.show();
     }
 
     private TableColumn<Row, Row> textColumn(String title,
@@ -336,7 +349,18 @@ public class ReceiptConfirmationWindow {
         chooser.setTitle("Chọn ảnh hóa đơn");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Ảnh hóa đơn", "*.png", "*.jpg", "*.jpeg"));
         File selected = chooser.showOpenDialog(stage);
-        if (selected == null || !allowReplace()) return;
+        if (selected != null) readImage(selected.toPath());
+    }
+
+    /** Shared by the native chooser and UI tests; must be called on the FX thread. */
+    void readImage(Path image) {
+        if (activeTask != null || attempt.hasAttempt() || attempt.isSaved()) return;
+        if (bindings.extractor() == null) {
+            status.setText("OCR chưa được kết nối. Có thể nhập tay.");
+            return;
+        }
+        if (image == null || !allowReplace()) return;
+        File selected = image.toFile();
         Task<ReceiptEditorState> task = new Task<>() {
             @Override protected ReceiptEditorState call() throws Exception {
                 if (!selected.isFile() || !selected.canRead() || selected.length() == 0) {
@@ -353,7 +377,18 @@ public class ReceiptConfirmationWindow {
         busy(task, "Đang đọc ảnh… Bạn có thể hủy để nhập tay.");
         task.setOnSucceeded(e -> {
             idle();
-            if (stage.isShowing()) load(task.getValue());
+            if (!stage.isShowing()) return;
+            ReceiptEditorState result = task.getValue();
+            boolean hasData = (result.merchant() != null && !result.merchant().isBlank())
+                    || result.purchaseDate() != null || result.totalVnd() != null || !result.items().isEmpty();
+            if (!hasData) {
+                warnings.setText(String.join("\n", result.warnings()));
+                status.setText("OCR không đọc được dữ liệu: " + String.join("; ", result.warnings())
+                        + ". Dữ liệu đang sửa được giữ lại; hãy nhập tay hoặc chọn ảnh khác.");
+                return;
+            }
+            load(result);
+            status.setText("Đã đọc ảnh. Kết quả OCR có thể sai; kiểm tra và sửa trước khi lưu.");
         });
         task.setOnFailed(e -> {
             idle();
@@ -414,3 +449,4 @@ public class ReceiptConfirmationWindow {
         return ex == null || ex.getMessage() == null ? "Lỗi không xác định" : ex.getMessage();
     }
 }
+
