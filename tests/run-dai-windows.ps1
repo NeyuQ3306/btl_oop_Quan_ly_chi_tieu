@@ -1,4 +1,4 @@
-<#
+﻿<#
 Windows-only OCR verification for Dai. Run from any directory:
   powershell -ExecutionPolicy Bypass -File .\tests\run-dai-windows.ps1
   powershell -ExecutionPolicy Bypass -File .\tests\run-dai-windows.ps1 -PhotoFolder .\private-photos
