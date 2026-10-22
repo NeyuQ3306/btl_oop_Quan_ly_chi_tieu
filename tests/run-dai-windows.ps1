@@ -12,6 +12,21 @@ if ($IncludeDetails -and [string]::IsNullOrWhiteSpace($PhotoFolder)) {
 }
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+function Invoke-NativeCapture {
+    param([string] $Executable, [string[]] $Arguments)
+    $savedPreference = $ErrorActionPreference
+    try {
+        # Windows PowerShell 5.1 surfaces native stderr as PowerShell errors.
+        # Java -version writes to stderr even when it succeeds, so capture it
+        # without allowing the global Stop preference to abort the script.
+        $ErrorActionPreference = "Continue"
+        $captured = (& $Executable @Arguments 2>&1 | Out-String)
+        $exitCode = $LASTEXITCODE
+        return [pscustomobject]@{ Output = $captured; ExitCode = $exitCode }
+    } finally {
+        $ErrorActionPreference = $savedPreference
+    }
+}
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $build = Join-Path $root "build\dai-windows"
 $classes = Join-Path $build "classes"
@@ -31,19 +46,25 @@ try {
     "GIT_FULL_SHA=$sha" | Add-Content -Encoding UTF8 $envLog
     "OS=$([System.Environment]::OSVersion.VersionString)" | Add-Content -Encoding UTF8 $envLog
     "JDK:" | Add-Content $envLog
-    (& java -version 2>&1 | Out-String) | Add-Content -Encoding UTF8 $envLog
-    if ($LASTEXITCODE -ne 0) { throw "java không chạy được. Cài JDK21 và JAVA_HOME." }
-    (& javac -version 2>&1 | Out-String) | Add-Content -Encoding UTF8 $envLog
-    if ($LASTEXITCODE -ne 0) { throw "javac không chạy được. Cài JDK21, không chỉ JRE." }
+    $javaVersion = Invoke-NativeCapture "java" @("-version")
+    $javaVersion.Output | Add-Content -Encoding UTF8 $envLog
+    if ($javaVersion.ExitCode -ne 0) { throw "java không chạy được. Cài JDK21 và JAVA_HOME." }
+    $javacVersion = Invoke-NativeCapture "javac" @("-version")
+    $javacVersion.Output | Add-Content -Encoding UTF8 $envLog
+    if ($javacVersion.ExitCode -ne 0) { throw "javac không chạy được. Cài JDK21, không chỉ JRE." }
     $tesseract = "tesseract"
     if ($env:TESSERACT_CMD) { $tesseract = $env:TESSERACT_CMD }
     if (-not (Get-Command $tesseract -ErrorAction SilentlyContinue)) {
         throw "Chưa tìm thấy Tesseract. Cài phần mềm, thêm PATH hoặc đặt TESSERACT_CMD."
     }
     "TESSERACT:" | Add-Content $envLog
-    (& $tesseract --version 2>&1 | Out-String) | Add-Content -Encoding UTF8 $envLog
-    $langs = (& $tesseract --list-langs 2>&1 | Out-String)
+    $tesseractVersion = Invoke-NativeCapture $tesseract @("--version")
+    $tesseractVersion.Output | Add-Content -Encoding UTF8 $envLog
+    if ($tesseractVersion.ExitCode -ne 0) { throw "Tesseract không chạy được; xem environment.txt." }
+    $languageList = Invoke-NativeCapture $tesseract @("--list-langs")
+    $langs = $languageList.Output
     $langs | Add-Content -Encoding UTF8 $envLog
+    if ($languageList.ExitCode -ne 0) { throw "Không đọc được danh sách ngôn ngữ Tesseract." }
     if ($langs -notmatch "(?m)^\s*eng\s*$" -or $langs -notmatch "(?m)^\s*vie\s*$") {
         throw "Tesseract thiếu eng/vie.traineddata; xem environment.txt."
     }
@@ -55,13 +76,15 @@ try {
         "tests/ReceiptOcrLayoutTest.java","tests/ReceiptOcrPhotoTest.java",
         "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java"
     )
-    (& javac -encoding UTF-8 -d $classes $files 2>&1 | Out-String) | Add-Content -Encoding UTF8 $testLog
-    if ($LASTEXITCODE -ne 0) { throw "Biên dịch Java thất bại, xem test-results.txt" }
+    $compileResult = Invoke-NativeCapture "javac" (@("-encoding", "UTF-8", "-d", $classes) + $files)
+    $compileResult.Output | Add-Content -Encoding UTF8 $testLog
+    if ($compileResult.ExitCode -ne 0) { throw "Biên dịch Java thất bại, xem test-results.txt" }
     foreach ($test in @("ReceiptOcrWeek1Test","OcrContractCompileTest",
                         "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest")) {
         ("TEST " + $test) | Add-Content -Encoding UTF8 $testLog
-        (& java -cp $classes $test 2>&1 | Out-String) | Add-Content -Encoding UTF8 $testLog
-        if ($LASTEXITCODE -ne 0) { throw "$test FAIL; xem test-results.txt" }
+        $testResult = Invoke-NativeCapture "java" @("-cp", $classes, $test)
+        $testResult.Output | Add-Content -Encoding UTF8 $testLog
+        if ($testResult.ExitCode -ne 0) { throw "$test FAIL; xem test-results.txt" }
     }
     if ($PhotoFolder) {
         $photos = @(Get-ChildItem -LiteralPath (Resolve-Path $PhotoFolder).Path -File |
@@ -79,9 +102,9 @@ try {
                 ("PHOTO_SHA256=" + (Get-FileHash -LiteralPath $photo.FullName -Algorithm SHA256).Hash.ToLowerInvariant()) | Add-Content -Encoding UTF8 $testLog
                 $ocrArgs += "--details"
             }
-            (& java -cp $classes DaiOcrSummary @ocrArgs 2>&1 | Out-String) |
-                Add-Content -Encoding UTF8 $testLog
-            if ($LASTEXITCODE -ne 0) { throw "Ảnh số $index OCR FAIL; xem log." }
+            $ocrResult = Invoke-NativeCapture "java" (@("-cp", $classes, "DaiOcrSummary") + $ocrArgs)
+            $ocrResult.Output | Add-Content -Encoding UTF8 $testLog
+            if ($ocrResult.ExitCode -ne 0) { throw "Ảnh số $index OCR FAIL; xem log." }
         }
     } else {
         "PRIVATE_IMAGES_TESTED=0 (provide -PhotoFolder for local OCR evidence)" |
