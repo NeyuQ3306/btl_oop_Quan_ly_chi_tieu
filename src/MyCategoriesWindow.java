@@ -1,70 +1,70 @@
-
-import javafx.geometry.Pos;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.List;
 
 public class MyCategoriesWindow {
+    private final Path file = Path.of("categories.txt");
+    private final ListView<String> categories = new ListView<>();
+    private final Label status = new Label();
+
     public MyCategoriesWindow(Stage parentStage) {
-        Stage categoryStage = new Stage();
-        categoryStage.initModality(Modality.APPLICATION_MODAL);
-        categoryStage.setTitle("My Categories");
-        
-        TextArea categoryTextArea = new TextArea();
-        categoryTextArea.setEditable(false);
-        loadCategories(categoryTextArea);
-        
-        Button addButton = new Button("Add");
-        addButton.setOnAction(e -> {
-            new AddCategoryWindow(categoryStage);
-            loadCategories(categoryTextArea); // Reload after adding
-        });
-        
-        Button removeButton = new Button("Remove");
-        removeButton.setOnAction(e -> {
-            String selectedText = categoryTextArea.getSelectedText();
-            if (!selectedText.isEmpty()) {
-                removeCategory(selectedText.trim());
-                loadCategories(categoryTextArea); // Reload after removing
-            }
-        });
-        
-        VBox layout = new VBox(10, categoryTextArea, addButton, removeButton);
-        layout.setAlignment(Pos.CENTER);
-        
-        Scene scene = new Scene(layout, 300, 400);
-        categoryStage.setScene(scene);
-        categoryStage.showAndWait();
+        Stage stage = new Stage();
+        stage.initOwner(parentStage);
+        stage.initModality(Modality.WINDOW_MODAL);
+        stage.setTitle("My Categories");
+        categories.setId("categories-list");
+        categories.setPlaceholder(new Label("Chưa có danh mục. Bấm Add để thêm."));
+        status.setId("categories-status");
+        status.setWrapText(true);
+        Button add = new Button("Add");
+        add.setOnAction(e -> { new AddCategoryWindow(stage); reload(); });
+        Button remove = new Button("Remove");
+        remove.setId("category-remove");
+        remove.disableProperty().bind(categories.getSelectionModel().selectedItemProperty().isNull());
+        remove.setOnAction(e -> removeSelected());
+        Button close = new Button("Đóng");
+        close.setOnAction(e -> stage.close());
+        VBox root = new VBox(10, categories, status, add, remove, close);
+        root.setPadding(new Insets(16));
+        VBox.setVgrow(categories, Priority.ALWAYS);
+        stage.setScene(new Scene(root, 400, 450));
+        reload();
+        stage.showAndWait();
     }
 
-    private void loadCategories(TextArea textArea) {
+    private void reload() {
         try {
-            if (Files.exists(Paths.get("categories.txt"))) {
-                String categories = new String(Files.readAllBytes(Paths.get("categories.txt")));
-                textArea.setText(categories);
-            } else {
-                textArea.setText("No categories yet. Click 'Add' to create one.");
-            }
-        } catch (IOException e) {
-            textArea.setText("Error loading categories");
+            categories.getItems().setAll(Files.exists(file)
+                    ? ReceiptStorageAdapter.categories(file) : List.of());
+            status.setText("Chọn một dòng để xóa. Giao dịch cũ vẫn giữ danh mục đã lưu.");
+        } catch (IOException ex) {
+            categories.getItems().clear();
+            status.setText("Không đọc được danh mục: " + ex.getMessage());
         }
     }
-    
-    private void removeCategory(String categoryToRemove) {
+
+    private void removeSelected() {
+        String selected = categories.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
         try {
-            if (Files.exists(Paths.get("categories.txt"))) {
-                List<String> categories = Files.readAllLines(Paths.get("categories.txt"));
-                categories.removeIf(cat -> cat.trim().equals(categoryToRemove));
-                Files.write(Paths.get("categories.txt"), categories);
-            }
-        } catch (IOException e) {
-            // Error handling
+            // Read latest file and preserve unselected lines; replace after the full write.
+            List<String> lines = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+            lines.removeIf(line -> line.trim().equals(selected));
+            AtomicFiles.writeUtf8(file, lines.isEmpty() ? "" : String.join("\n", lines) + "\n");
+            reload();
+            status.setText("Đã xóa danh mục: " + selected + ". Giao dịch cũ được giữ nguyên.");
+        } catch (IOException ex) {
+            status.setText("Không xóa được danh mục: " + ex.getMessage());
         }
     }
 }

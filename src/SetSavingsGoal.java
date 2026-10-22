@@ -28,14 +28,20 @@ public class SetSavingsGoal {
         
 	Stage savingsStage = new Stage();
 		
-	savingsStage.initModality(Modality.APPLICATION_MODAL); 
+	savingsStage.initOwner(parentStage);
+        savingsStage.initModality(Modality.APPLICATION_MODAL); 
 
         savingsStage.setTitle("Set Savings Goal");
 
-        Label lblGoal = new Label("Enter your monthly savings goal:");
+        Label lblGoal = new Label("Ngưỡng cảnh báo tổng chi tiêu (VND, 0 = tắt):");
         TextField txtGoal = new TextField();
 		Writing write = new Writing("savingsGoal.txt");
-        double existingGoal = write.loadSavingsGoal();
+        double existingGoal;
+        try { existingGoal = write.loadSavingsGoal(); }
+        catch (RuntimeException ex) {
+            AlertError.showError("Không đọc được mục tiêu", ex.getMessage());
+            return;
+        }
         if (existingGoal > 0) {
             txtGoal.setText(String.valueOf(existingGoal));
         }
@@ -50,20 +56,25 @@ public class SetSavingsGoal {
             
             try {
                 double goal = Double.parseDouble(goalText);
-                if(goal < 0) {
-                    AlertError.showError("Validation Error", "Goal cannot be negative.");
+                if(!Double.isFinite(goal) || goal < 0) {
+                    AlertError.showError("Validation Error", "Goal must be finite and non-negative.");
                     return;
                 }
                 write.saveSavingsGoal(goal);
                 AlertError.showInfo("Success", "Savings goal saved successfully!");
                 
-                double spend = CSVReader.summary("spendings.csv");
-                if(goal > 0 && spend > goal){
-                    new AlertError();
+                btnSave.setDisable(true);
+                try {
+                    java.math.BigDecimal spend = ExpenseViewSupport.total(ExpenseViewSupport.load());
+                    if(goal > 0 && spend.compareTo(java.math.BigDecimal.valueOf(goal)) > 0) new AlertError();
+                } catch (RuntimeException ex) {
+                    AlertError.showError("Mục tiêu đã lưu", "Chưa đọc được chi tiêu: " + ex.getMessage());
                 }
                 savingsStage.close();
             } catch (NumberFormatException ex) {
                 AlertError.showError("Validation Error", "Please enter a valid numeric amount.");
+            } catch (RuntimeException ex) {
+                AlertError.showError("Không lưu được mục tiêu", ex.getMessage());
             }
         });
         
@@ -77,7 +88,7 @@ public class SetSavingsGoal {
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(20));
 
-        Scene scene = new Scene(layout, 350, 200);
+        Scene scene = new Scene(layout, 460, 220);
         savingsStage.setScene(scene);
         savingsStage.showAndWait();
     }

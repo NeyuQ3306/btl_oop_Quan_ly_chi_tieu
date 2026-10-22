@@ -1,0 +1,3 @@
+PASS: 38 OCR assertions
+PASS: Quyen OCR model contract
+PASS 16 Quyen OCR UI CSV contract checks

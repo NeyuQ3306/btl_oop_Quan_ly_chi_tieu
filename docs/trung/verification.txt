@@ -1,0 +1,13 @@
+2026-10-08 | Linux | OpenJDK 21 | JavaFX 21.0.2 + Monocle
+Source compilation: PASS (legacy excluded)
+TrungUiLogicTest: PASS 31 checks
+TrungWeek1IntegrationTest: PASS 26 week-1 integration checks
+DataLayerTest: PASS 30 checks
+TrungWeek1UiTest: PASS 41 week-1 JavaFX UI checks
+TrungWeek1ReopenCheck: PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+Imported Quyen data files: byte-identical to pinned 3886a1629f7276fc7ce0cfcef1672df147d174ea
+LICENSE, original README, categories.txt, run-team.cmd: preserved
+Not executed: Windows/PowerShell scripts, native file chooser, real OCR
+Historical snapshot above: 2026-10-08.
+Update 2026-10-13: source/tests/docs uploaded; rerun evidence in verification-20261013.txt.
+Still pending: Windows acceptance, real OCR, teammate review, merge.

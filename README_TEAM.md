@@ -31,3 +31,7 @@ Không đưa dữ liệu chi tiêu thật, hóa đơn riêng hoặc cấu hình 
 ## Nguồn tham khảo
 
 Kế thừa https://github.com/Amarjeet06/finance-tracker tại commit `6805e9e0cffc86e9d915d818d7af9268e48da7b0`. Giữ [LICENSE](LICENSE) và [README gốc](docs/README_UPSTREAM.md). Phần nhóm tự phát triển được mô tả trong từng PR.
+
+## Hợp đồng dữ liệu tuần 1
+
+Model và schema được đề xuất tại [docs/WEEK1_DATA_CONTRACT.md](docs/WEEK1_DATA_CONTRACT.md). Trung và Đại cần review hợp đồng trước khi merge PR #1. Chạy `test-data.cmd` để kiểm tra dữ liệu độc lập; nguồn dữ liệu dùng chung là `spendings.csv`.

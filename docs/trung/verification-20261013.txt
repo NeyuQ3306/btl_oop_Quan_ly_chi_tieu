@@ -1,0 +1,14 @@
+Source/test/categories Git blob verification: PASS, commit 5b77c225db3f03ea6f2e7cd11b93fe415dd8a6ba
+UTC: 2026-10-13T13:53:28Z
+openjdk version "21.0.2" 2024-01-16
+OpenJDK Runtime Environment (build 21.0.2+13-58)
+OpenJDK 64-Bit Server VM (build 21.0.2+13-58, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Source compilation: PASS (legacy excluded)
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+PASS 41 week-1 JavaFX UI checks
+PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+Artifacts: build/trung-headless-TeecIi

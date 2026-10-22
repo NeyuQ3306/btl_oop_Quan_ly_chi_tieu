@@ -7,7 +7,7 @@
 
 ## Tình trạng dự án
 
-Mã nguồn trên `main` hiện là nền ứng dụng và cấu hình chung. Các phần dữ liệu, giao diện hóa đơn và OCR đang được bàn giao qua PR; chỉ coi là có trong bản chính sau khi được review và merge.
+Bản tuần 1 tích hợp model/lưu CSV, UI hóa đơn mẫu và OCR độc lập qua [PR #5](https://github.com/NeyuQ3306/expense-tracker-oop/pull/5). Xem [biên bản nghiệm thu và kết quả kiểm tra](docs/quyen/WEEK1_ACCEPTANCE_20261022.md).
 
 | Phần việc | Người phụ trách | Bàn giao |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Mã nguồn trên `main` hiện là nền ứng dụng và cấu hình chung. C�
 | Giao diện hóa đơn, lịch sử và thống kê | Trọng Trung | [PR #2](https://github.com/NeyuQ3306/expense-tracker-oop/pull/2) |
 | OCR, tách thông tin và phân loại từ khóa | Văn Đại | [PR #4](https://github.com/NeyuQ3306/expense-tracker-oop/pull/4) |
 
-PR #3 là bản OCR mock cũ, được thay thế bởi PR #4. Chưa đánh dấu nghiệm thu tuần 1 toàn nhóm; xem điều kiện trong [kế hoạch](docs/ROADMAP.md) và minh chứng ở từng PR.
+PR #3 là bản OCR mock cũ, được thay thế bởi PR #4. PR #5 giữ lịch sử các nhánh thành phần; không merge lại từng bộ chức năng. Tuần 1 nghiệm thu UI hóa đơn mẫu và OCR độc lập; luồng chọn ảnh → OCR nền → sửa → lưu thuộc tuần 2.
 
 ## Chức năng
 
@@ -24,12 +24,12 @@ Nền ứng dụng hỗ trợ:
 - Quản lý danh mục; xem lịch sử và báo cáo biểu đồ.
 - Đặt mục tiêu tiết kiệm và cảnh báo vượt ngưỡng.
 
-Phần nhóm đang phát triển:
+Phần nhóm đã bổ sung trong bản tuần 1:
 - Xem, sửa hóa đơn có nhiều món và nhiều danh mục.
 - Lưu từng món, kiểm tra lệch tổng và tránh lưu trùng hóa đơn.
 - Đọc ảnh bằng OCR, gợi ý danh mục và cảnh báo thông tin còn thiếu.
 
-Mục tiêu của source gốc chưa phải chức năng ngân sách theo tháng hoàn chỉnh. Khả năng OCR và chất lượng nhận dạng được mô tả theo bộ ảnh thực tế trong PR, không bảo đảm đọc đúng mọi hóa đơn.
+OCR hiện chạy độc lập; chưa nối chọn ảnh trong GUI. Demo ảnh Việt Nam đã đối chiếu: ngày đúng, tổng thiếu, 0/6 món đúng và một dòng địa chỉ bị nhận thành món; cần sửa/thêm thủ công. Xem [bảng đánh giá](docs/dai/evidence/week1-20261022/DOI_CHIEU_ANH_DEMO.md). Mục tiêu tiết kiệm từ source gốc chưa phải ngân sách tháng hoàn chỉnh.
 
 ## Chuẩn bị môi trường Windows
 
@@ -69,13 +69,15 @@ Chạy bằng `run-team.cmd` từ gốc repo để thống nhất vị trí dữ
 
 ## Kiểm thử
 
-Trên nhánh dữ liệu của Quyền và các nhánh đã tích hợp phần đó:
+Sau khi đặt JAVA_HOME và JAVAFX_LIB trong PowerShell:
 
 ```powershell
-.\test-data.cmd
+.\tests\run-quyen-week1.cmd
 ```
 
-Trên nhánh giao diện của Trung có thêm bộ kiểm thử Windows và hướng dẫn trong `docs/trung/`. Các runner này chưa có trên `main` khi PR tương ứng chưa được merge. Với OCR, làm theo tài liệu trong PR #4 vì cần cài thêm Tesseract.
+Bộ tích hợp hiện có 293 assertions, thêm model contract và kiểm tra đọc lại bằng JVM mới. Các log laptop lịch sử tại 6337fd7 có 283 assertions; 10 kiểm tra mới chỉ dành cho định dạng xuất log. Kết quả unit test không chứng minh độ chính xác nhận dạng ảnh thật.
+
+Kiểm tra riêng dữ liệu bằng `test-data.cmd`. Cách cài Tesseract và demo OCR độc lập trong [hướng dẫn OCR Windows](docs/DAI_OCR_PHOTOSET_WINDOWS.md). Chỉ dùng ảnh và dữ liệu thử đã xử lý thông tin riêng.
 
 ## Làm việc nhóm
 

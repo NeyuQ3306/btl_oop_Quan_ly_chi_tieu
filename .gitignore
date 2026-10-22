@@ -23,3 +23,6 @@ receipts-private/
 .DS_Store
 Thumbs.db
 # Keep shared fixtures and existing upstream lib/ intact
+
+# Local backup before migrating the expense CSV
+*.pre-week1.bak

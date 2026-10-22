@@ -45,6 +45,28 @@ public class MainMenuWindow extends Application {
         // Buttons for different actions with uniform width 
 
         Button addEntryButton = new Button("Add Entry"); 
+        Button receiptButton = new Button("Hóa đơn (nhập tay/lưu)");
+        receiptButton.setMinWidth(200);
+        receiptButton.setOnAction(e -> {
+            try {
+                new ReceiptConfirmationWindow(primaryStage, ReceiptStorageAdapter.forStorage(
+                        java.nio.file.Path.of("spendings.csv"),
+                        ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
+            } catch (Exception ex) {
+                AlertError.showError("Không mở được hóa đơn", ex.getMessage());
+            }
+        });
+        Button receiptSampleButton = new Button("Mẫu Quyền (không lưu)");
+        receiptSampleButton.setMinWidth(200);
+        receiptSampleButton.setOnAction(e -> {
+            ReceiptEditorState sample = ReceiptStorageAdapter.toEditor(ReceiptSamples.threeItems());
+            java.util.List<String> categories = new java.util.ArrayList<>(
+                    java.util.List.of("Food", "Education", "Other"));
+            sample.items().stream().map(ReceiptEditorState.Line::category).distinct()
+                    .filter(category -> !categories.contains(category)).forEach(categories::add);
+            new ReceiptConfirmationWindow(primaryStage,
+                    new ReceiptUiPorts.Bindings(null, null, categories, null), sample);
+        });
 
         Button setGoalButton = new Button("Set Savings Goal"); 
 
@@ -97,12 +119,12 @@ public class MainMenuWindow extends Application {
 
         layout.setAlignment(Pos.CENTER); 
 
-        layout.getChildren().addAll(welcomeLabel, spacer1, spacer2, addEntryButton, setGoalButton, transactionHistoryButton, financialReportButton, myAlertsButton, myCategoriesButton);
+        layout.getChildren().addAll(welcomeLabel, spacer1, spacer2, addEntryButton, receiptButton, receiptSampleButton, setGoalButton, transactionHistoryButton, financialReportButton, myAlertsButton, myCategoriesButton);
          
 
         // Scene setup 
 
-        Scene scene = new Scene(layout, 350, 450); 
+        Scene scene = new Scene(layout, 400, 530); 
 
         primaryStage.setScene(scene); 
 
