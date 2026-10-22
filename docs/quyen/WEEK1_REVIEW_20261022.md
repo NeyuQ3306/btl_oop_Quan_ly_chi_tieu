@@ -1,3 +1,11 @@
+# Nghiệm thu tuần 1 — cập nhật cuối 22/10/2026
+
+Các mục thiếu log và đối chiếu demo trong bản review đầu ngày đã được giải quyết. Xem [biên bản chốt](WEEK1_ACCEPTANCE_20261022.md) và [bảng demo Đại](../dai/evidence/week1-20261022/DOI_CHIEU_ANH_DEMO.md). Log cũ giữ đúng SHA; OCR thực tế chưa đạt vẫn được ghi nhận cho tuần 2.
+
+---
+
+## Bản review đầu ngày — lịch sử, không phải danh sách việc hiện tại
+
 # Đối chiếu nghiệm thu tuần 1 — 22/10/2026
 
 ## Kết luận

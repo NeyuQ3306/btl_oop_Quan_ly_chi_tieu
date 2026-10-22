@@ -24,10 +24,12 @@ if errorlevel 1 goto failed
     echo "tests/ReceiptOcrPhotoTest.java"
     echo "tests/ReceiptOcrCategoryTest.java"
     echo "tests/QuyenWeek1ContractTest.java"
+    echo "tests/DaiOcrSummary.java"
+    echo "tests/DaiOcrSummaryTest.java"
 )
 "%JAVA_HOME%\bin\javac.exe" -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.swing -d "%QUYEN_OUT%" @"%QUYEN_OUT%\sources.txt" > "%QUYEN_OUT%\compile-log.txt" 2>&1
 if errorlevel 1 goto failed
-for %%T in (ReceiptOcrWeek1Test OcrContractCompileTest ReceiptOcrLayoutTest ReceiptOcrPhotoTest ReceiptOcrCategoryTest QuyenWeek1ContractTest) do (
+for %%T in (ReceiptOcrWeek1Test OcrContractCompileTest ReceiptOcrLayoutTest ReceiptOcrPhotoTest ReceiptOcrCategoryTest QuyenWeek1ContractTest DaiOcrSummaryTest) do (
     "%JAVA_HOME%\bin\java.exe" -cp "%QUYEN_OUT%" %%T >> "%QUYEN_OUT%\contract-log.txt" 2>&1
     if errorlevel 1 goto failed
 )

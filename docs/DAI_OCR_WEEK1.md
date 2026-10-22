@@ -1,9 +1,13 @@
 # Văn Đại — OCR tuần 1
 
-Chạy Tesseract CLI thực, parser bảo thủ cho tiền VND, cảnh báo dữ liệu thiếu, không ghi CSV. Hợp đồng model **theo PR #1 của Quyền**, chi tiết tại [DAI_OCR_REVIEW_FIX.md](DAI_OCR_REVIEW_FIX.md).
+## Trạng thái đã đối chiếu ngày 22/10/2026
 
-Máy chạy cần JDK 21, Tesseract 5.x, gói ngôn ngữ `vie` và `eng`. Thử `tesseract --version` và `tesseract --list-langs`; biến `TESSERACT_CMD` là đường dẫn đến executable nếu không ở PATH.
+Code OCR đã bàn giao, khớp code OCR trong PR #5. Đã có log laptop tại SHA chung 6337fd7, 283 assertions + model contract + restart; bộ SROIE15 mới đã có nhật ký rà soát. Xem [review tuần 1](dai/evidence/week1-20261022/REVIEW.md) và [log đầy đủ](dai/evidence/week1-20261022/README.md).
 
-Bộ test Java: xem `.github/workflows/dai-ocr-test.yml`. Benchmark hóa đơn Malaysia: xem `.github/workflows/dai-ocr-benchmark.yml` và báo cáo `docs/DAI_OCR_WEEK1_RESULTS.md`. Tất cả hóa đơn OCR có thể phải sửa tay trước khi lưu.
+Còn thiếu ảnh gốc/chi tiết Java để chốt bảng đúng-sai cửa hàng và từng món của demo 04/11/2015, 435000 VND. Không tuyên bố OCR hoàn hảo hoặc nghiệm thu toàn nhóm.
 
-Chưa xác nhận trên máy Windows của Đại và chưa có bộ 5 hóa đơn Việt Nam đã ẩn dữ liệu cá nhân.
+## Module và cấu hình
+
+TesseractReceiptExtractor gọi CLI vie+eng, PSM 4; ReceiptTextParser trả ReceiptDraft theo hợp đồng UUID/LocalDate/Long nullable/BigDecimal. OCR không ghi CSV hoặc cập nhật JavaFX trực tiếp. KeywordClassifier chỉ gợi ý danh mục. Máy cần JDK21, Tesseract5 và vie/eng.traineddata. Biến cấu hình đúng: TESSERACT_CMD (không phải TESSERACT_EXE của gói ZIP rời trước đây).
+
+[Hướng dẫn kiểm thử và xuất chi tiết demo](DAI_OCR_PHOTOSET_WINDOWS.md). CI không thay log laptop. Bộ 5 ảnh cũ đã nghỉ; bộ hiện hành là SROIE15 Malaysia/RM, không dùng làm độ chính xác VND. OCR → chọn ảnh GUI → sửa → lưu đầu-cuối thuộc tuần 2 theo ROADMAP.

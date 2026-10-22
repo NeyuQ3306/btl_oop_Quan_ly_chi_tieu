@@ -1,0 +1,30 @@
+New isolated test run
+
+TEST ReceiptOcrWeek1Test
+PASS: 38 OCR assertions
+
+TEST OcrContractCompileTest
+PASS: Quyen OCR model contract
+
+TEST ReceiptOcrLayoutTest
+PASS: 23 layout assertions
+
+TEST ReceiptOcrPhotoTest
+PASS: 30 user-photo OCR assertions
+
+TEST ReceiptOcrCategoryTest
+PASS: 20 category assertions
+
+TEST DaiOcrSummaryTest
+PASS: 10 evidence-output assertions
+
+IMAGE_INDEX=1
+PHOTO_SHA256=cbd5ce8808ea607dc9a02fc2366323b79960160ea25a446103dee85962d00801
+DATE=2015-11-04 TOTAL_VND=null ITEMS=1 WARNINGS=2
+DETAILS_LOCAL_ONLY=true
+MERCHANT="ê GΘng Ty C⌠ng Ngh? Tin H?c Mi"
+ITEM[1]={"name":"<REDACTED_ADDRESS_FALSE_ITEM>","quantity":1,"lineAmountVnd":1,"category":"Other"}
+WARNING[1]="Kh⌠ng xßc ??nh ???c m?t s? ti?n t?ng thanh toßn duy nh?t; gi? thi?u: T⌠ng c?ng. 435.000."
+WARNING[2]="Kh⌠ng xßc ??nh ???c t?ng thanh toßn; gi? tr?ng ?? ng??i d∙ng s?a."
+
+PASS: Java tests; Windows/Tesseract environment recorded.

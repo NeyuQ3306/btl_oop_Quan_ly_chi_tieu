@@ -1,0 +1,21 @@
+﻿New isolated test run
+
+TEST ReceiptOcrWeek1Test
+PASS: 38 OCR assertions
+
+TEST OcrContractCompileTest
+PASS: Quyen OCR model contract
+
+TEST ReceiptOcrLayoutTest
+PASS: 23 layout assertions
+
+TEST ReceiptOcrPhotoTest
+PASS: 30 user-photo OCR assertions
+
+TEST ReceiptOcrCategoryTest
+PASS: 20 category assertions
+
+IMAGE_INDEX=1
+DATE=2015-11-04 TOTAL_VND=null ITEMS=1 WARNINGS=2
+
+PASS: Java tests; Windows/Tesseract environment recorded.

@@ -1,4 +1,4 @@
-name: Dai review PR5 exact SHA Windows
+name: Dai review PR5 new exact SHA Windows
 on:
   push:
     branches: [feat/dai-ocr-week1]
@@ -13,7 +13,7 @@ jobs:
       - name: Checkout original PR5 SHA (do not substitute OCR HEAD)
         uses: actions/checkout@v4
         with:
-          ref: 722903e87c7de8dee5cf4e1923cc80cf5e36034c
+          ref: 6337fd7272bcc9ff202ec7e1a8c4f32cc39314f1
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $sha = (& git rev-parse HEAD).Trim()
-          if ($sha -ne "722903e87c7de8dee5cf4e1923cc80cf5e36034c") { throw "Wrong integration SHA: $sha" }
+          if ($sha -ne "6337fd7272bcc9ff202ec7e1a8c4f32cc39314f1") { throw "Wrong integration SHA: $sha" }
           $dirty = & git status --porcelain --untracked-files=no
           if ($dirty) { throw "Tracked files dirty" }
           Write-Host "PR5_TARGET_FULL_SHA=$sha"
@@ -48,7 +48,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dai-reviewed-PR5-722903e-windows-results
+          name: dai-reviewed-PR5-6337fd7-windows-results
           path: |
             build/trung-windows-*/**/*.txt
             build/quyen-contract-*/**/*.txt
