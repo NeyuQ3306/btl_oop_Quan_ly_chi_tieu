@@ -449,4 +449,3 @@ public class ReceiptConfirmationWindow {
         return ex == null || ex.getMessage() == null ? "Lỗi không xác định" : ex.getMessage();
     }
 }
-
