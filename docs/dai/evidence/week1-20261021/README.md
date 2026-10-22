@@ -25,3 +25,7 @@
 3. Do not merge without team's chosen integration plan; PR #4 remains draft until reviewers decide.
 
 [PR #4](https://github.com/NeyuQ3306/expense-tracker-oop/pull/4) · [PR #5](https://github.com/NeyuQ3306/expense-tracker-oop/pull/5)
+
+## Supplement — 22/10/2026
+
+[Full original environment/compile/result logs and reconciliation](../week1-20261022/README.md) are now supplied. Seven logs are byte-identical to the uploaded ZIP; one environment log redacts only its absolute Tesseract installation path. The merchant/item demo comparison remains incomplete pending the original receipt image and detailed Java output. No new application test run or final team acceptance is claimed.
