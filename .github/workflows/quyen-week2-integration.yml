@@ -53,6 +53,7 @@ jobs:
           name: quyen-week2-${{ matrix.save_delay_ms }}-${{ github.sha }}
           path: |
             build/trung-windows-*/**/*.txt
+            build/trung-windows-*/**/*.png
             build/quyen-contract-*/**/*.txt
             build/trung-week2-*/**/*.txt
             build/quyen-week2-*/**

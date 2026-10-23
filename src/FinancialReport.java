@@ -24,7 +24,9 @@ public class FinancialReport {
         filters = new ExpenseFilterBar(this::reload);
         chart.setTitle("Chi tiêu theo danh mục — kết quả đang lọc");
         chart.setAnimated(false);
-        chart.setLabelsVisible(true);
+        // Tránh nhãn quanh lát cắt chồng chữ khi cửa sổ/DPI thay đổi.
+        // Chú giải và bảng bên dưới vẫn giữ tên danh mục, số tiền chính xác.
+        chart.setLabelsVisible(false);
         total.setWrapText(true);
         total.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
         breakdown.setEditable(false);
