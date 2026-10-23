@@ -61,7 +61,7 @@ Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạ
 ## Còn phải nghiệm thu trước khi chốt tuần 2
 
 - Trung chọn một ảnh thật đã ẩn thông tin riêng, kiểm tra OCR → sửa/thêm món → lưu → lịch sử/báo cáo → đóng/mở lại; chụp ảnh và ghi đúng những trường cần sửa tay.
-- Thử native FileChooser, hủy đọc và nhập tay khi thiếu Tesseract trên Windows.
+- Đã thử native FileChooser, hủy đọc và nhập tay khi thiếu Tesseract trên máy Trung; minh chứng bổ sung ngày 23/10 nằm trong [biên bản thao tác](MANUAL_ACCEPTANCE.md).
 - Cùng nhóm chạy trên ít nhất hai máy; Quyền review tích hợp/lưu. Chưa tự chốt v0.2 hoặc merge.
 - Đại sửa parser/encoding/tổng và loại dòng địa chỉ dựa trên lỗi đã đo; không coi demo tuần 1 là OCR ảnh thật chính xác. VAT/phí/giảm giá chưa được tự phân bổ: phải sửa tổng và các khoản cho khớp, chưa hỗ trợ thì ghi giới hạn.
 - Dùng kịch bản bên dưới để hoàn thiện ảnh/slides chung. Bảng kết quả ảnh thật và báo cáo nhóm chỉ ghi các lần thực sự đã thử.

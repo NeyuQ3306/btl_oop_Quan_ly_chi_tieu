@@ -15,30 +15,20 @@
 
 Ảnh mẫu chứng minh UI/lưu/thống kê, không chứng minh OCR ảnh thật chính xác. Ảnh lịch sử không tự chứng minh đã tắt và mở app. Log tự động có kiểm tra JVM restart PASS.
 
-## Còn cần người thao tác Windows xác nhận
+## Bổ sung thao tác Windows ngày 23/10/2026
 
-### Hủy OCR, giữ bản đang nhập
-1. Mở form mới, nạp mẫu, đổi cửa hàng thành “KIEM THU HUY OCR”; chưa lưu.
-2. Chọn ảnh và đồng ý thay dữ liệu nếu được hỏi. Khi đang đọc, bấm Hủy OCR.
-3. Kiểm tra dữ liệu trước đọc còn nguyên, sửa/nhập tay được và lịch sử không tăng.
-4. Nếu OCR kết thúc trước khi bấm hủy, ghi “chưa thử được”, không tính PASS. Kiểm thử tự động đã bao phủ hủy bằng engine được tiêm vào.
+- Thiếu Tesseract: cảnh báo CreateProcess error=2, dữ liệu ba món/tổng 95000 VND vẫn còn; sửa tên cửa hàng thành “Trung nhập tay sau lỗi OCR”.
+- Hủy đọc ảnh: trạng thái “Đã hủy đọc ảnh. Có thể nhập tay; dữ liệu cũ được giữ lại.” Ảnh cuối cho thấy tên cửa hàng “TẠO THỬ”, ngày 06/10/2026, ba món 40000/25000/30000 và tổng 95000 VND; form cho sửa sau hủy.
+- Ảnh lịch sử sau lần thử trước đó vẫn hiển thị ba giao dịch, tổng 95000 VND. Phần bộ lọc nằm ngoài ảnh nên đây chỉ là xác nhận kết quả đang hiển thị, không thay cho đối chiếu toàn bộ CSV.
+- Đây là ảnh do Trung cung cấp từ máy Windows; ảnh không hiển thị SHA hoặc trạng thái working tree, không gán chúng cho một commit đã xác minh. Log tự động ngày 22/10 vẫn gắn với 8731597 như báo cáo trước.
 
-### Thiếu Tesseract, vẫn nhập tay được
-Đóng ứng dụng. Trong PowerShell ở gốc clone:
-```powershell
-$trungPreviousTesseract = $env:TESSERACT_CMD
-try {
-    $env:TESSERACT_CMD = Join-Path $env:TEMP 'trung-missing-tesseract-for-test.exe'
-    .\run-team.cmd
-} finally {
-    if ($null -eq $trungPreviousTesseract) {
-        Remove-Item Env:TESSERACT_CMD -ErrorAction SilentlyContinue
-    } else {
-        $env:TESSERACT_CMD = $trungPreviousTesseract
-    }
-}
-```
-Trong ứng dụng: mở form, nạp mẫu, chọn ảnh. Mong đợi thông báo OCR lỗi, giữ dữ liệu mẫu, vẫn sửa/nhập tay được. Chụp kết quả rồi đóng app để khôi phục biến môi trường. Không cần lưu thêm mẫu.
+![Thiếu Tesseract vẫn sửa được](evidence/windows-20261023/missing-tesseract-editable.png)
+![Hủy đọc ảnh và sửa tên cửa hàng](evidence/windows-20261023/cancel-editable.png)
+![Lịch sử sau thử](evidence/windows-20261023/history-after-cancel.png)
+
+Hai tình huống lỗi/hủy đã có minh chứng thao tác trên máy Trung. Nút thực tế là **Hủy đọc ảnh**, chỉ hiện khi tác vụ OCR đang chạy.
+
+## Còn cần nghiệm thu chung
 
 ### Máy thứ hai và tích hợp cuối
 - Quyền/Đại chạy cùng commit, ghi OS/JDK/JavaFX/Tesseract, chạy runner và thử giao diện thật.
@@ -47,4 +37,4 @@ Trong ứng dụng: mở form, nạp mẫu, chọn ảnh. Mong đợi thông bá
 - Có review của thành viên khác trước khi Quyền điều phối merge.
 
 ## Trạng thái bàn giao
-Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Các mục thủ công chưa có bằng chứng ở trên vẫn đang chờ. Chưa tuyên bố chốt toàn bộ tuần 2.
+Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Máy thứ hai, review và tích hợp ảnh thật vẫn đang chờ. Chưa tuyên bố chốt toàn bộ tuần 2.
