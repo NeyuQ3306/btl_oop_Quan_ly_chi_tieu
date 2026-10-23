@@ -35,7 +35,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native OCR smoke failed' }
           .\tests\run-dai-windows.ps1 -PhotoFolder 'build/synthetic photos' -IncludeDetails
           $text = Get-Content build/dai-windows/test-results.txt -Raw -Encoding UTF8
-          if (!$text.Contains('UTF8_CHECK=Cà phê, số lượng, thành tiền')) { throw 'Vietnamese log encoding failed' }
+          $expected = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('VVRGOF9DSEVDSz1Dw6AgcGjDqiwgc+G7kSBsxrDhu6NuZywgdGjDoG5oIHRp4buBbg=='))
+          if (!$text.Contains($expected)) { throw 'Vietnamese log encoding failed' }
           java -cp build/dai-windows/classes DaiOcrEvaluate 'build/synthetic photos' build/dai-windows/accuracy.csv
           if ($LASTEXITCODE -ne 0) { throw 'Evaluation failed' }
       - uses: actions/upload-artifact@v4
