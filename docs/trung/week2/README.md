@@ -54,7 +54,7 @@ Linux, Temurin JDK21.0.13+9, JavaFX21.0.2, Monocle21.0.2:
 
 Model contract và JVM restart cũng PASS (JVM mới: 10 dòng, 307530.50 VND). [Log thực thi](evidence/linux-20261022.log), [SHA256 source/test/script đã chạy](evidence/source-sha256-20261022.txt).
 
-24 kiểm tra UI dùng engine được truyền vào để chủ động tạo kết quả/lỗi/hủy; parser, control JavaFX và dịch vụ CSV chạy thật. Đây không phải số ảnh OCR đúng. Chưa thực thi CMD runner/native FileChooser trên Windows trong lần phát triển này. CI Windows của nhánh ghi kết quả riêng khi chạy xong.
+24 kiểm tra UI dùng engine được truyền vào để chủ động tạo kết quả/lỗi/hủy; parser, control JavaFX và dịch vụ CSV chạy thật. Đây không phải số ảnh OCR đúng. Đã chạy CMD runner trên máy Trung ngày 22/10/2026 tại `8731597`: 317 kiểm tra PASS, model contract và JVM restart PASS. Xem [log Windows](evidence/windows-20261022/README.md). Native FileChooser đã chọn ảnh thật và trả kết quả vào form; độ chính xác ảnh WinMart chưa đạt. CI Windows tại `4f03213` đã PASS cả hai cấu hình lưu chậm 800/2500 ms: [run 39815533068](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/39815533068).
 
 Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạy `bash tests/run-trung-week2-headless.sh`.
 
@@ -65,3 +65,7 @@ Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạ
 - Cùng nhóm chạy trên ít nhất hai máy; Quyền review tích hợp/lưu. Chưa tự chốt v0.2 hoặc merge.
 - Đại sửa parser/encoding/tổng và loại dòng địa chỉ dựa trên lỗi đã đo; không coi demo tuần 1 là OCR ảnh thật chính xác. VAT/phí/giảm giá chưa được tự phân bổ: phải sửa tổng và các khoản cho khớp, chưa hỗ trợ thì ghi giới hạn.
 - Dùng kịch bản bên dưới để hoàn thiện ảnh/slides chung. Bảng kết quả ảnh thật và báo cáo nhóm chỉ ghi các lần thực sự đã thử.
+
+## Minh chứng và bàn giao review — 23/10/2026
+
+[Ảnh thao tác và checklist còn lại](MANUAL_ACCEPTANCE.md). PR đủ để review phần UI; chưa phải nghiệm thu toàn bộ OCR hoặc bản nộp cuối. Kết quả Windows thực tế là 317; bảng 321 phía trên là log Linux trước đó, không dùng thay thế cho kết quả máy Trung.
