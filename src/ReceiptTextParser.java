@@ -62,6 +62,8 @@ public final class ReceiptTextParser {
         boolean table = false;
         boolean tableQuantity = false;
         boolean tablePrice = false;
+        boolean tableDiscount = false;
+        String pendingName = null;
         boolean afterSummary = false;
         boolean sawExplicitTotal = false;
         boolean cashNextLine = false;
@@ -71,7 +73,7 @@ public final class ReceiptTextParser {
         boolean foreignReceipt = CURRENCY_DECLARATION.matcher(fold(text)).find();
         if (foreignReceipt) warnings.add("Hóa đơn khai báo ngoại tệ, không trích xuất số tiền thành VND khi chưa quy đổi xác minh.");
         for (String raw : text.split("\\R")) {
-            String line = collapseGroupedAmounts(raw.strip());
+            String line = normalizeLine(raw);
             if (line.isEmpty()) continue;
             String n = fold(line);
             if (cashNextLine) {
@@ -93,13 +95,15 @@ public final class ReceiptTextParser {
                     merchant = line;
                 }
             }
-            if (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*"))) {
+            if (isTableHeader(n)) {
                 table = true;
-                tableQuantity = n.contains("so luong") || n.matches(".*\\bsl\\b.*") || n.contains("qty");
-                tablePrice = n.contains("don gia") || n.contains("price");
+                tableQuantity = n.contains("§l") || n.contains("so luong") || n.matches(".*\\bsl\\b.*") || n.contains("qty");
+                tablePrice = n.contains("don gia") || n.contains("price") || n.contains("dgia");
+                tableDiscount = n.matches(".*\\bck\\b.*");
+                pendingName = null;
                 continue;
             }
-            if (metadata || isHeader(n)) { candidatePosition++; continue; }
+            if (metadata || isHeader(n) || DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find()) { pendingName = null; candidatePosition++; continue; }
             if (CASH_LABEL.matcher(n).matches()) {
                 afterSummary = true;
                 cashNextLine = true;
@@ -132,7 +136,39 @@ public final class ReceiptTextParser {
                 afterSummary = true;
                 continue;
             }
-            if (afterSummary || isNonItem(n)) continue;
+            if (afterSummary || isNonItem(n)) { pendingName = null; continue; }
+            // Only join adjacent name + numeric row inside a recognized table.
+            if (table && tableQuantity && tablePrice) {
+                String numbers = "\\d+(?:[.,]\\d+)?\\s+\\d+(?:[.,]\\d{3})*\\s+"
+                        + (tableDiscount ? "\\d+(?:[.,]\\d{3})*\\s+" : "") + "\\d+(?:[.,]\\d{3})*";
+                if (pendingName != null && line.matches(numbers)) {
+                    line = pendingName + " " + line;
+                } else if (pendingName != null && line.matches("[\\d\\s.,]+")) {
+                    // Preserve the recognized name for correction, never guess omitted columns.
+                    items.add(new ReceiptItemDraft(pendingName, null, null, classifier.classify(pendingName)));
+                    warnings.add("Thiếu hoặc sai cột số của món; giữ trống số lượng/thành tiền: " + pendingName);
+                    pendingName = null;
+                    continue;
+                } else if (line.matches(".*\\p{L}.*") && !MONEY_TAIL.matcher(line).find()) {
+                    pendingName = INDEX.matcher(line).replaceFirst("");
+                    continue;
+                }
+                pendingName = null;
+            }
+            if (tableDiscount) {
+                Matcher discounted = Pattern.compile("^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(line);
+                if (discounted.matches()) {
+                    Long discount = parseVnd(discounted.group(4));
+                    if (discount == null || discount != 0L) {
+                        warnings.add("Chưa hỗ trợ phân bổ chiết khấu của món; cần nhập tay: " + line);
+                        continue;
+                    }
+                    line = discounted.group(1) + " " + discounted.group(2) + " " + discounted.group(3) + " " + discounted.group(5);
+                } else {
+                    warnings.add("Không tách được đủ cột SL/đơn giá/CK/thành tiền; cần nhập tay: " + line);
+                    continue;
+                }
+            }
             ReceiptItemDraft item = parseItem(line, table, tableQuantity, tablePrice, quantityFirstLayout, warnings);
             if (item != null) items.add(item);
             candidatePosition++;
@@ -188,6 +224,18 @@ public final class ReceiptTextParser {
             } catch (ArithmeticException ex) { warnings.add("Cộng thành tiền món vượt giới hạn long."); }
         }
         return new ReceiptDraft(id, merchant, date, total, items, warnings);
+    }
+
+    private static boolean isTableHeader(String n) {
+        n = n.replace("§l", "sl");
+        return (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*")))
+                || n.matches(".*\\bsl\\b.*\\bdgia\\b.*\\bttien\\b.*");
+    }
+
+    private static String normalizeLine(String raw) {
+        String line = collapseGroupedAmounts(raw.strip()).replaceAll("^[|¦]+\\s*", "");
+        // A terminal full stop is punctuation only after a complete grouped VND amount.
+        return line.replaceAll("(\\d{1,3}(?:[.,]\\d{3})+)[.]$", "$1");
     }
 
     private static int countTableHints(String n) {
@@ -289,6 +337,9 @@ public final class ReceiptTextParser {
     }
     private static boolean isMetadata(String n) {
         return BUYER_METADATA.matcher(n).find() || n.matches("^ca\\s+\\d+.*")
+                || n.matches("^(?:so\\s+)?\\d+[a-z]?(?:/\\d+)*\\s*.*(?:quan|phuong|duong|street|district|tp[. ]|q[. ]).*" )
+                || n.matches("^(?:dc|d/c|dia chi|tel|phone)\\s*[:：.].*")
+                || n.contains("www.") || n.contains("http") || n.contains("@")
                 || n.matches("^(?:ma so thue|ten khach hang|ma so thue nguoi mua)\\s*[:：].*");
     }
     private static boolean isHeader(String n) {
@@ -301,7 +352,7 @@ public final class ReceiptTextParser {
                 || n.matches("^(?:ma hang|ma sp|barcode|qr code)\\b.*");
     }
     private static boolean isPossibleMerchant(String line, String n) {
-        if (isHeader(n) || isMetadata(n) || isNonItem(n) || TOTAL_LABEL.matcher(n).find()
+        if (isTableHeader(n) || isHeader(n) || isMetadata(n) || isNonItem(n) || TOTAL_LABEL.matcher(n).find()
                 || SUBTOTAL_LABEL.matcher(n).find() || VAT_LABEL.matcher(n).find()
                 || FOREIGN.matcher(line).find()) return false;
         if (!line.matches(".*\\p{L}.*") || line.length() > 85) return false;
@@ -371,3 +422,4 @@ public final class ReceiptTextParser {
         catch (NumberFormatException ex) { return null; }
     }
 }
+
