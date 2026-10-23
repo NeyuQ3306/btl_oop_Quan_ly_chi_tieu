@@ -41,7 +41,7 @@ Runner gọi tuần tự bộ tuần 1, UI tuần 2 của Trung, OCR tuần 2/c�
 
 ## Trạng thái chốt v0.2
 
-Chưa chốt tuần 2, chưa merge main. Cần bổ sung kết quả thực tế vào PR tích hợp sau khi CI hoàn tất; không gọi CI là lần chạy laptop.
+Đã chạy hai lượt CI Windows: mỗi lượt 363 kiểm tra PASS, kèm model contract/JVM restart. Xem [kết quả và phạm vi](CI_20261023.md). Chưa chốt tuần 2, chưa merge main; không gọi CI là lần chạy laptop.
 
 | Người | Việc còn lại để chốt tuần 2 |
 |---|---|
