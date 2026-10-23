@@ -114,7 +114,7 @@ public class TrungWeek1UiTest extends Application {
             amount.setText("40000");
             acceptDialog();
             ((Button)stage.getScene().lookup("#receipt-save")).fire();
-            check(status(stage).contains("CHƯA lưu CSV"), "preview never claims disk persistence");
+            check(status(stage).contains("CHƯA lưu dữ liệu"), "preview never claims disk persistence");
             check(!stage.getScene().lookup("#receipt-editor").isDisabled(), "preview remains editable");
             check(!new File("spendings.csv").exists(), "preview creates no spending file");
             stage.hide();
