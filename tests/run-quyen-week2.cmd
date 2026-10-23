@@ -27,6 +27,8 @@ for %%T in (ReceiptOcrWeek2Test DaiOcrEvaluateTest) do (
 if errorlevel 1 goto failed
 "%JAVA_HOME%\bin\java.exe" --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.swing -cp "%QUYEN_W2_OUT%\classes" QuyenWeek2NativeReceiptTest "%QUYEN_W2_OUT%\synthetic photos\synthetic.png" "%QUYEN_W2_OUT%\native-receipt.csv" >> "%QUYEN_W2_OUT%\integration-log.txt" 2>&1
 if errorlevel 1 goto failed
+"%JAVA_HOME%\bin\java.exe" --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.swing -cp "%QUYEN_W2_OUT%\classes" VietnameseUiTest "%QUYEN_W2_OUT%\vietnamese-ui" >> "%QUYEN_W2_OUT%\integration-log.txt" 2>&1
+if errorlevel 1 goto failed
 type "%QUYEN_W2_OUT%\integration-log.txt"
 echo PASS Quyen week2 integration. Native OCR uses an artificial receipt; real-photo acceptance remains separate.
 echo Evidence: %QUYEN_W2_OUT%

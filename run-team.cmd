@@ -1,20 +1,22 @@
 @echo off
 setlocal
+chcp 65001 >nul
+title Quan ly chi tieu
 cd /d "%~dp0"
 if not defined JAVA_HOME (
-  echo Set JAVA_HOME to your JDK 21 installation directory.
+  echo Hay dat JAVA_HOME den thu muc cai JDK 21.
   exit /b 1
 )
 if not exist "%JAVA_HOME%\bin\javac.exe" (
-  echo javac.exe not found under JAVA_HOME.
+  echo Khong tim thay javac.exe trong JAVA_HOME.
   exit /b 1
 )
 if not defined JAVAFX_LIB (
-  echo Set JAVAFX_LIB to the lib directory of JavaFX SDK 21 for Windows.
+  echo Hay dat JAVAFX_LIB den thu muc lib cua JavaFX SDK 21 cho Windows.
   exit /b 1
 )
 if not exist "%JAVAFX_LIB%\javafx.controls.jar" (
-  echo JavaFX controls JAR not found under JAVAFX_LIB.
+  echo Khong tim thay thu vien JavaFX trong JAVAFX_LIB.
   exit /b 1
 )
 if not exist build mkdir build

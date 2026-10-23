@@ -6,6 +6,7 @@ import javafx.util.StringConverter;
 public final class UiDateFormat {
     private UiDateFormat() { }
     public static void apply(DatePicker picker) {
+        VietnameseControls.useVietnameseLocale();
         DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/uuuu");
         picker.setEditable(false);
         picker.setConverter(new StringConverter<>() {

@@ -31,7 +31,7 @@ public class SetSavingsGoal {
 	savingsStage.initOwner(parentStage);
         savingsStage.initModality(Modality.APPLICATION_MODAL); 
 
-        savingsStage.setTitle("Set Savings Goal");
+        savingsStage.setTitle("Đặt ngưỡng cảnh báo");
 
         Label lblGoal = new Label("Ngưỡng cảnh báo tổng chi tiêu (VND, 0 = tắt):");
         TextField txtGoal = new TextField();
@@ -46,22 +46,22 @@ public class SetSavingsGoal {
             txtGoal.setText(String.valueOf(existingGoal));
         }
 
-        Button btnSave = new Button("Save Goal");
+        Button btnSave = new Button("Lưu ngưỡng");
         btnSave.setOnAction(e -> {
             String goalText = txtGoal.getText().trim();
             if(goalText.isEmpty()) {
-                AlertError.showError("Validation Error", "Please enter a savings goal.");
+                AlertError.showError("Dữ liệu chưa hợp lệ", "Nhập ngưỡng cảnh báo chi tiêu.");
                 return;
             }
             
             try {
                 double goal = Double.parseDouble(goalText);
                 if(!Double.isFinite(goal) || goal < 0) {
-                    AlertError.showError("Validation Error", "Goal must be finite and non-negative.");
+                    AlertError.showError("Dữ liệu chưa hợp lệ", "Ngưỡng phải là số hữu hạn và không âm.");
                     return;
                 }
                 write.saveSavingsGoal(goal);
-                AlertError.showInfo("Success", "Savings goal saved successfully!");
+                AlertError.showInfo("Thành công", "Đã lưu ngưỡng cảnh báo chi tiêu.");
                 
                 btnSave.setDisable(true);
                 try {
@@ -72,13 +72,13 @@ public class SetSavingsGoal {
                 }
                 savingsStage.close();
             } catch (NumberFormatException ex) {
-                AlertError.showError("Validation Error", "Please enter a valid numeric amount.");
+                AlertError.showError("Dữ liệu chưa hợp lệ", "Nhập số tiền hợp lệ.");
             } catch (RuntimeException ex) {
                 AlertError.showError("Không lưu được mục tiêu", ex.getMessage());
             }
         });
         
-        Button btnCancel = new Button("Cancel");
+        Button btnCancel = new Button("Hủy");
         btnCancel.setOnAction(e -> savingsStage.close());
 
         VBox buttonBox = new VBox(10, btnSave, btnCancel);

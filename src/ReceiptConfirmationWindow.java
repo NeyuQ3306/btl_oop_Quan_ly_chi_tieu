@@ -90,7 +90,7 @@ public class ReceiptConfirmationWindow {
         stage.setTitle("Xác nhận hóa đơn — Trọng Trung");
 
         Label mode = new Label(bindings.saver() == null
-                ? "CHẾ ĐỘ MẪU — chỉ xem/sửa; xác nhận không ghi CSV."
+                ? "CHẾ ĐỘ MẪU — chỉ xem/sửa, không lưu dữ liệu."
                 : bindings.extractor() == null
                     ? "LƯU THẬT sau xác nhận. Có thể nhập tay hoặc nạp mẫu; OCR chưa được kết nối."
                     : "OCR đã kết nối. Kiểm tra và sửa ngày, tổng, từng món trước khi xác nhận lưu.");
@@ -145,7 +145,7 @@ public class ReceiptConfirmationWindow {
         warnings.setWrapText(true);
         warnings.setPrefRowCount(3);
         warnings.setPromptText("Cảnh báo từ OCR sẽ hiển thị ở đây.");
-        Label amountHelp = new Label("Thành tiền là tiền cả dòng đã gồm số lượng; UI không nhân thêm lần nữa.");
+        Label amountHelp = new Label("Thành tiền là tiền cả dòng đã gồm số lượng; ứng dụng không nhân thêm lần nữa.");
         amountHelp.setWrapText(true);
         editor.getChildren().addAll(new HBox(10, choose, sample, clear), header, table,
                 new HBox(10, add, remove), amountHelp, totals, new Label("Cảnh báo"), warnings);
@@ -208,6 +208,7 @@ public class ReceiptConfirmationWindow {
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final ComboBox<String> combo = new ComboBox<>(FXCollections.observableArrayList(bindings.categories()));
+            { VietnameseControls.categories(combo); }
             StringProperty bound;
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty);
@@ -272,7 +273,7 @@ public class ReceiptConfirmationWindow {
             }
             totals.setText(text);
         } catch (RuntimeException ex) {
-            totals.setText("Chưa tính được tổng: kiểm tra thành tiền từng món/tổng bill và giới hạn số tiền.");
+            totals.setText("Chưa tính được tổng: kiểm tra thành tiền từng món/tổng hóa đơn và giới hạn số tiền.");
         }
     }
 
@@ -306,13 +307,13 @@ public class ReceiptConfirmationWindow {
                 String summary = (data.totalVnd() == 0 || data.items().stream().anyMatch(item -> item.lineAmountVnd() == 0)
                         ? "Có món/hóa đơn 0 VND. Hãy xác nhận đây là món tặng/miễn phí, không phải OCR thiếu tiền.\n" : "") + data.merchant() + " | " + data.purchaseDate() + "\n"
                         + data.items().size() + " món — " + data.allocatedTotal() + " VND\n"
-                        + data.categoryTotals() + "\n" + String.join("\n", data.warnings()) + "\n"
-                        + (bindings.saver() == null ? "Chỉ xem bản mẫu, không ghi CSV." : "Lưu các món này vào lịch sử chi tiêu?");
+                        + VietnameseText.categoryTotals(data.categoryTotals()) + "\n" + String.join("\n", data.warnings()) + "\n"
+                        + (bindings.saver() == null ? "Chỉ xem bản mẫu, không lưu dữ liệu." : "Lưu các món này vào lịch sử chi tiêu?");
                 if (!ask("Xác nhận hóa đơn", summary)) return;
             }
             if (bindings.saver() == null) {
                 status.setText("Đã kiểm tra bản mẫu: " + data.allocatedTotal() + " VND; "
-                        + data.categoryTotals() + ". CHƯA lưu CSV. Có thể tiếp tục sửa.");
+                        + VietnameseText.categoryTotals(data.categoryTotals()) + ". CHƯA lưu dữ liệu. Có thể tiếp tục sửa.");
                 return;
             }
             ReceiptEditorState frozen = attempt.begin(data);
@@ -429,6 +430,7 @@ public class ReceiptConfirmationWindow {
         alert.initOwner(stage);
         alert.setTitle(title);
         alert.setHeaderText(title);
+        VietnameseControls.buttons(alert);
         return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 

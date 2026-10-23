@@ -51,7 +51,7 @@ public class FinancialReport {
             total.setText(rows.size() + " giao dịch — Tổng: " + ExpenseViewSupport.money(sum));
             // Normalized chart slices; exact figures remain BigDecimal in labels.
             for (Map.Entry<String, BigDecimal> entry : categories.entrySet()) {
-                String label = entry.getKey() + ": " + ExpenseViewSupport.money(entry.getValue());
+                String label = VietnameseText.category(entry.getKey()) + ": " + ExpenseViewSupport.money(entry.getValue());
                 breakdown.appendText(label + "\n");
                 if (entry.getValue().signum() > 0 && sum.signum() > 0) {
                     double weight = entry.getValue().divide(sum, java.math.MathContext.DECIMAL64).doubleValue();

@@ -35,7 +35,7 @@ public class TransactionHistory {
             }
         });
         table.getColumns().add(amount);
-        table.getColumns().add(column("Danh mục", ExpenseViewSupport.Entry::category, 150));
+        table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 150));
         table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
@@ -84,7 +84,7 @@ public class TransactionHistory {
         StringBuilder text = new StringBuilder("LỊCH SỬ CHI TIÊU — KẾT QUẢ ĐANG HIỂN THỊ\n");
         for (ExpenseViewSupport.Entry entry : table.getItems()) {
             text.append(entry.date()).append(" | ").append(ExpenseViewSupport.money(entry.amount()))
-                    .append(" | ").append(entry.category()).append(" | ").append(entry.notes()).append('\n');
+                    .append(" | ").append(VietnameseText.category(entry.category())).append(" | ").append(entry.notes()).append('\n');
         }
         text.append("Tổng: ").append(ExpenseViewSupport.money(ExpenseViewSupport.total(table.getItems()))).append('\n');
         try {
