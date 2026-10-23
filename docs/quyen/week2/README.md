@@ -1,0 +1,61 @@
+# Quyền — tích hợp tuần 2, 23/10/2026
+
+## Phạm vi bàn giao
+
+Bắt đầu từ main c29d180 (tuần 1). Ghép nguyên lịch sử UI Trung tại 168f7effe36bb4f4c67330260847118ba5ba4109 (PR #6) và OCR Đại tại de8c7ae89b7615b47ea22e12b9fdd7abf2d7777e (PR #7) vào nhánh feat/quyen-week2-integration. Hai nhánh không sửa trùng file. Không thay hợp đồng ReceiptDraft, schema CSV hay source của hai bạn trong lần ghép này.
+
+Phần Quyền bổ sung: runner nghiệm thu tích hợp, CI Windows ở hai độ chậm lưu, ca ảnh tổng hợp qua Tesseract thật → UI → chỉnh món/SL/tiền → lưu → retry sau mất xác nhận → JVM mới đọc lại. Các PR thành phần tiếp tục chờ review; main tuần 1 giữ ổn định đến khi đủ nghiệm thu v0.2.
+
+## Chạy bộ kiểm thử chung trên Windows
+
+Cất công việc đang làm trước khi chuyển nhánh. Dùng JDK 21, JavaFX SDK 21 Windows và Tesseract có vie/eng; giữ cấu hình JAVA_HOME/JAVAFX_LIB của máy. Đặt TESSERACT_CMD đúng vị trí tesseract.exe khi chưa có trong PATH.
+
+```powershell
+git fetch origin
+git switch --track origin/feat/quyen-week2-integration
+# Nếu nhánh local đã có: git switch feat/quyen-week2-integration
+git pull --ff-only origin feat/quyen-week2-integration
+git rev-parse HEAD
+.\tests\run-quyen-week2.cmd
+```
+
+Nếu cần đặt lại biến trong cửa sổ PowerShell mới:
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21.0.11'
+$env:JAVAFX_LIB = 'C:\Java\javafx-sdk-21.0.12\lib' # thay đúng nơi đã cài
+$env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+```
+
+Runner gọi tuần tự bộ tuần 1, UI tuần 2 của Trung, OCR tuần 2/công cụ đánh giá của Đại rồi kiểm thử native mới. Không thao tác vào cửa sổ tự động. Log mới ở build/quyen-week2-*/ cùng các thư mục runner cũ; mỗi lần tạo thư mục riêng. Ảnh và CSV tổng hợp dùng dữ liệu giả, không ghi vào spendings.csv đang dùng.
+
+## Ca tích hợp bổ sung
+
+- Ảnh do DaiOcrSyntheticDemo tạo; Tesseract thật phải trả hai món/tổng 65000 VND vào UI. Không tự lưu chỉ vì đọc được ảnh.
+- Sửa món đầu thành tên tiếng Việt có phẩy/nháy, SL=0.5 và thành tiền=55000. Tổng bill cũ 65000 phải bị chặn; sửa thành 70000 mới được lưu.
+- Giữ món thứ hai 15000 Education, món đầu 55000 Food. Không nhân tiền dòng với SL và không thêm một dòng tổng bill.
+- Giả lập lỗi phản hồi ngay sau khi saver thật đã ghi thành công; UI phải giữ bản đóng băng, cùng receipt ID và cho retry. Retry chỉ có hai dòng, không ghi thêm một hóa đơn.
+- JVM mới xác minh hai dòng, Unicode, SL thập phân, ID và báo cáo tổng 70000/Food 55000/Education 15000.
+
+Đây là kiểm tra đường đi dữ liệu với ảnh tổng hợp rõ nét, không chứng minh độ đúng WinMart/ảnh thật và không tự nghiệm thu thao tác FileChooser. Thao tác chọn ảnh native, sửa/thêm/xóa và xác nhận trên máy nhóm vẫn cần ghi riêng.
+
+## Trạng thái chốt v0.2
+
+Chưa chốt tuần 2, chưa merge main. Cần bổ sung kết quả thực tế vào PR tích hợp sau khi CI hoàn tất; không gọi CI là lần chạy laptop.
+
+| Người | Việc còn lại để chốt tuần 2 |
+|---|---|
+| Quyền | Review bản ghép, đối chiếu kết quả trên SHA chung, thử trên máy mình; ghép báo cáo theo mẫu, nguồn và đóng góp; chốt v0.2 sau review/đủ minh chứng |
+| Trung | Thử FileChooser → OCR mới → sửa/thêm/xóa → lưu → lịch sử/thống kê → mở lại; ảnh UI/kịch bản demo, slide và hướng dẫn dùng khớp bản ghép |
+| Đại | Bộ ảnh có đáp án đã kiểm tra, đo trường/món đúng và mức sửa tay; có ảnh chưa dùng chỉnh parser; ghi bố cục hỗ trợ/không hỗ trợ và kết quả ảnh thật |
+| Cả nhóm | Nghiệm thu cùng SHA tích hợp trên ít nhất hai máy; review PR; bảo đảm báo cáo/slide/source khớp chức năng thực tế |
+
+Đối với VAT/phí/giảm giá: chưa tự phân bổ. Tổng dòng phải khớp tổng xác nhận; người dùng kiểm tra/sửa thành tiền theo phân bổ đã xác minh trước khi lưu. Không tự cân tổng bằng cách bịa giá hoặc thêm tổng bill thành món. Nếu muốn tự động phân bổ cần thiết kế quy tắc làm tròn và review riêng, không coi là đã có trong v0.2.
+
+## Luồng và thiết kế OOP để ghép báo cáo
+
+ReceiptExtractor là interface trích xuất độc lập; TesseractReceiptExtractor chạy tiến trình ngoài và trả ReceiptDraft bất biến. ReceiptOcrBindings chuyển sang ReceiptUiPorts.Extractor cho UI dùng Task nền. ReceiptStorageAdapter ánh xạ ReceiptEditorState sang model chung; ReceiptService kiểm tra trước khi ExpenseCsvStore ghi CSV an toàn.
+
+ReceiptDraft giữ UUID trong cùng yêu cầu lưu; từng món dùng BigDecimal cho SL và Long nullable cho VND thiếu. Giá trị 0 khác thiếu tiền. ExpenseCsvStore lưu từng món và metadata ReceiptId; không ghi dòng tổng hóa đơn. Lưu cùng ID/cùng nội dung trả đã tồn tại, ID trùng nhưng nội dung khác bị chặn. Cơ chế này chống retry cùng yêu cầu, chưa tự dò ảnh giống nhau nhập lần mới hoặc khóa nhiều tiến trình app.
+
+CSVReader cung cấp dữ liệu lịch sử và tổng theo danh mục từ chính CSV chung. UI không tự ghi dữ liệu hoặc dùng tổng OCR như khoản chi thứ hai. Lỗi OCR cho phép sửa tay; lỗi lưu phải hiển thị và giữ bản chờ retry. Xem docs/WEEK1_DATA_CONTRACT.md và báo cáo riêng Trung/Đại để ghép chi tiết.

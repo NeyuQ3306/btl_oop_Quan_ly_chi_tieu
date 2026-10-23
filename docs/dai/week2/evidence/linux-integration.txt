@@ -1,0 +1,32 @@
+Combined review workspace: Trung 168f7effe36bb4f4c67330260847118ba5ba4109 + Dai OCR files identified in source-sha256.txt.
+Not a test of main alone.
+
+UTC: 2026-10-23T05:10:33Z
+openjdk version "21.0.12" 2026-07-21
+OpenJDK Runtime Environment (build 21.0.12+8-1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12+8-1-24.04-Ubuntu, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Source compilation: PASS (legacy excluded)
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+PASS 43 week-1 JavaFX UI checks
+PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+PASS 26 week-1 regression checks
+Artifacts: <workspace>/build/trung-headless-dMastY
+
+openjdk version "21.0.12" 2026-07-21
+OpenJDK Runtime Environment (build 21.0.12+8-1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.12+8-1-24.04-Ubuntu, mixed mode, sharing)
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS: 42 OCR assertions
+PASS: Quyen OCR model contract
+PASS: 23 layout assertions
+PASS: 30 user-photo OCR assertions
+PASS: 20 category assertions
+PASS 16 Quyen OCR UI CSV contract checks
+PASS: 10 evidence-output assertions
+PASS 24 week-2 OCR UI checks (injected engine, real parser and CSV)
+Evidence: <workspace>/build/trung-week2-fiOs7v

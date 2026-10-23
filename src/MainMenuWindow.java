@@ -45,11 +45,11 @@ public class MainMenuWindow extends Application {
         // Buttons for different actions with uniform width 
 
         Button addEntryButton = new Button("Add Entry"); 
-        Button receiptButton = new Button("Hóa đơn (nhập tay/lưu)");
+        Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
         receiptButton.setOnAction(e -> {
             try {
-                new ReceiptConfirmationWindow(primaryStage, ReceiptStorageAdapter.forStorage(
+                new ReceiptConfirmationWindow(primaryStage, ReceiptOcrBindings.forStorage(
                         java.nio.file.Path.of("spendings.csv"),
                         ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
             } catch (Exception ex) {

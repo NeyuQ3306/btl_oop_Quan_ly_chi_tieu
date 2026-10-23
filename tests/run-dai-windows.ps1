@@ -14,18 +14,33 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 function Invoke-NativeCapture {
     param([string] $Executable, [string[]] $Arguments)
-    $savedPreference = $ErrorActionPreference
-    try {
-        # Windows PowerShell 5.1 surfaces native stderr as PowerShell errors.
-        # Java -version writes to stderr even when it succeeds, so capture it
-        # without allowing the global Stop preference to abort the script.
-        $ErrorActionPreference = "Continue"
-        $captured = (& $Executable @Arguments 2>&1 | Out-String)
-        $exitCode = $LASTEXITCODE
-        return [pscustomobject]@{ Output = $captured; ExitCode = $exitCode }
-    } finally {
-        $ErrorActionPreference = $savedPreference
+    # ProcessStartInfo avoids Windows PowerShell 5.1's native stderr ErrorRecord
+    # formatting. Read both pipes concurrently and explicitly decode UTF-8.
+    function Quote-NativeArgument([string] $Value) {
+        if ($Value -notmatch '[\s"]' -and $Value.Length -gt 0) { return $Value }
+        $escaped = [regex]::Replace($Value, '(\\*)"', '$1$1\"')
+        $escaped = [regex]::Replace($escaped, '(\\+)$', '$1$1')
+        return '"' + $escaped + '"'
     }
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $Executable
+    $info.Arguments = (($Arguments | ForEach-Object { Quote-NativeArgument $_ }) -join ' ')
+    $info.WorkingDirectory = (Get-Location).Path
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardOutput = $true
+    $info.RedirectStandardError = $true
+    $info.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
+    $info.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $info
+    try {
+        if (-not $process.Start()) { throw "Cannot start $Executable" }
+        $stdout = $process.StandardOutput.ReadToEndAsync()
+        $stderr = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        return [pscustomobject]@{ Output = $stdout.Result + $stderr.Result; ExitCode = $process.ExitCode }
+    } finally { $process.Dispose() }
 }
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $build = Join-Path $root "build\dai-windows"
@@ -45,7 +60,8 @@ try {
     }
     "GIT_FULL_SHA=$sha" | Add-Content -Encoding UTF8 $envLog
     "OS=$([System.Environment]::OSVersion.VersionString)" | Add-Content -Encoding UTF8 $envLog
-    "JDK:" | Add-Content $envLog
+    "TESSERACT_PSM=$env:TESSERACT_PSM (blank means 4)" | Add-Content -Encoding UTF8 $envLog
+    "JDK:" | Add-Content -Encoding UTF8 $envLog
     $javaVersion = Invoke-NativeCapture "java" @("-version")
     $javaVersion.Output | Add-Content -Encoding UTF8 $envLog
     if ($javaVersion.ExitCode -ne 0) { throw "java không chạy được. Cài JDK21 và JAVA_HOME." }
@@ -74,13 +90,14 @@ try {
         "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java",
         "tests/ReceiptOcrWeek1Test.java","tests/OcrContractCompileTest.java",
         "tests/ReceiptOcrLayoutTest.java","tests/ReceiptOcrPhotoTest.java",
-        "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java"
+        "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java",
+        "tests/ReceiptOcrWeek2Test.java","tests/DaiOcrEvaluate.java","tests/DaiOcrEvaluateTest.java","tests/DaiOcrSyntheticDemo.java"
     )
     $compileResult = Invoke-NativeCapture "javac" (@("-encoding", "UTF-8", "-d", $classes) + $files)
     $compileResult.Output | Add-Content -Encoding UTF8 $testLog
     if ($compileResult.ExitCode -ne 0) { throw "Biên dịch Java thất bại, xem test-results.txt" }
     foreach ($test in @("ReceiptOcrWeek1Test","OcrContractCompileTest",
-                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest")) {
+                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest","ReceiptOcrWeek2Test","DaiOcrEvaluateTest")) {
         ("TEST " + $test) | Add-Content -Encoding UTF8 $testLog
         $testResult = Invoke-NativeCapture "java" @("-cp", $classes, $test)
         $testResult.Output | Add-Content -Encoding UTF8 $testLog
@@ -122,3 +139,4 @@ try {
 } finally {
     Pop-Location
 }
+
