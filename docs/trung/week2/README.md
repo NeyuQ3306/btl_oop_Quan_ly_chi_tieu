@@ -75,3 +75,10 @@ Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạ
 - [Hướng dẫn sử dụng](USER_GUIDE.md)
 - [Nội dung 5 slide và lời trình bày](SLIDES_TRUNG.md)
 - [Minh chứng hóa đơn thật sau sửa tay](evidence/windows-20261024/README.md)
+
+
+## Quyết định nghiệm thu chung — 24/10/2026
+
+PR #6 đã được Quyền APPROVE tại aacf186 trong phạm vi UI/hồ sơ. Đợt nghiệm thu hai máy chưa chạy: Quyền máy 1, Trung máy 2; SHA chung chưa chốt sau tích hợp. Xem [checklist và mẫu biên bản máy Trung](MACHINE2_ACCEPTANCE.md). Log/ảnh cũ giữ làm minh chứng các lần trước, không chuyển thành PASS cho SHA mới.
+
+Word và slide bản cuối làm sau khi app hoàn thiện chức năng/giao diện; nội dung slide hiện tại là bản nháp làm nguồn. Chờ SHA chung và bộ ảnh/đáp án của Đại để chạy đầy đủ runner cùng các bước thủ công trên máy Trung. Không cần chạy lại suite chỉ vì bổ sung tài liệu này.

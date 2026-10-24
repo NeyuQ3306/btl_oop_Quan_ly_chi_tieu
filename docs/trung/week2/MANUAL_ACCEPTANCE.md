@@ -42,3 +42,10 @@ Hai tình huống lỗi/hủy đã có minh chứng thao tác trên máy Trung. 
 
 ## Trạng thái bàn giao
 Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Còn đối chiếu phiên bản giữa các máy, review và đánh giá OCR; luồng ảnh thật sau sửa tay có biên bản 24/10. Chưa tuyên bố chốt toàn bộ tuần 2.
+
+
+## Quyết định nghiệm thu chung — 24/10/2026
+
+PR #6 đã được Quyền APPROVE tại aacf186 trong phạm vi UI/hồ sơ. Đợt nghiệm thu hai máy chưa chạy: Quyền máy 1, Trung máy 2; SHA chung chưa chốt sau tích hợp. Xem [checklist và mẫu biên bản máy Trung](MACHINE2_ACCEPTANCE.md). Log/ảnh cũ giữ làm minh chứng các lần trước, không chuyển thành PASS cho SHA mới.
+
+Word và slide bản cuối làm sau khi app hoàn thiện chức năng/giao diện; nội dung slide hiện tại là bản nháp làm nguồn. Chờ SHA chung và bộ ảnh/đáp án của Đại để chạy đầy đủ runner cùng các bước thủ công trên máy Trung. Không cần chạy lại suite chỉ vì bổ sung tài liệu này.
