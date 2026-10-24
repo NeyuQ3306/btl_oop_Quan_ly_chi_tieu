@@ -28,13 +28,17 @@
 
 Hai tình huống lỗi/hủy đã có minh chứng thao tác trên máy Trung. Nút thực tế là **Hủy đọc ảnh**, chỉ hiện khi tác vụ OCR đang chạy.
 
+## Bổ sung ngày 24/10/2026
+
+Đã thực hiện hóa đơn thật → sửa tay → lưu → lịch sử/thống kê → đóng/mở lại trên máy Trung. [Biên bản và 4 ảnh](evidence/windows-20261024/README.md) phân biệt kết quả quan sát với xác nhận người thao tác; OCR ảnh này chưa đạt. Phiên bản được hướng dẫn là d475609; chưa có log SHA máy Trung để xác minh độc lập.
+
 ## Còn cần nghiệm thu chung
 
 ### Máy thứ hai và tích hợp cuối
 - Quyền/Đại chạy cùng commit, ghi OS/JDK/JavaFX/Tesseract, chạy runner và thử giao diện thật.
-- Sau bản OCR được sửa: ảnh thật → kiểm tra/sửa/thêm/xóa → xác nhận lưu → lịch sử/báo cáo → thoát và mở lại.
+- Luồng ảnh thật sau sửa tay đã thử trên máy Trung ngày 24/10; đánh giá lại độ đúng OCR khi Đại cập nhật engine/parser.
 - Ghi rõ trường OCR nhận sai và phần sửa tay; thống nhất xử lý ưu đãi/khấu trừ với Quyền.
 - Có review của thành viên khác trước khi Quyền điều phối merge.
 
 ## Trạng thái bàn giao
-Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Máy thứ hai, review và tích hợp ảnh thật vẫn đang chờ. Chưa tuyên bố chốt toàn bộ tuần 2.
+Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Còn đối chiếu phiên bản giữa các máy, review và đánh giá OCR; luồng ảnh thật sau sửa tay có biên bản 24/10. Chưa tuyên bố chốt toàn bộ tuần 2.

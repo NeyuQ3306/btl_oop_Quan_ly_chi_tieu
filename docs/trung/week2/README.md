@@ -60,7 +60,7 @@ Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạ
 
 ## Còn phải nghiệm thu trước khi chốt tuần 2
 
-- Trung chọn một ảnh thật đã ẩn thông tin riêng, kiểm tra OCR → sửa/thêm món → lưu → lịch sử/báo cáo → đóng/mở lại; chụp ảnh và ghi đúng những trường cần sửa tay.
+- Đã thử luồng ảnh thật sau sửa tay ngày 24/10: 1 giao dịch 590000 VND, báo cáo khớp, mở lại giữ nguyên. Xem [biên bản](evidence/windows-20261024/README.md); OCR vẫn chưa đạt, chưa có log xác minh SHA chạy trên máy.
 - Đã thử native FileChooser, hủy đọc và nhập tay khi thiếu Tesseract trên máy Trung; minh chứng bổ sung ngày 23/10 nằm trong [biên bản thao tác](MANUAL_ACCEPTANCE.md).
 - Cùng nhóm chạy trên ít nhất hai máy; Quyền review tích hợp/lưu. Chưa tự chốt v0.2 hoặc merge.
 - Đại sửa parser/encoding/tổng và loại dòng địa chỉ dựa trên lỗi đã đo; không coi demo tuần 1 là OCR ảnh thật chính xác. VAT/phí/giảm giá chưa được tự phân bổ: phải sửa tổng và các khoản cho khớp, chưa hỗ trợ thì ghi giới hạn.
@@ -69,3 +69,9 @@ Linux tái hiện: đặt JAVA_HOME, JAVAFX_LIB (Linux), MONOCLE_JAR rồi chạ
 ## Minh chứng và bàn giao review — 23/10/2026
 
 [Ảnh thao tác và checklist còn lại](MANUAL_ACCEPTANCE.md). PR đủ để review phần UI; chưa phải nghiệm thu toàn bộ OCR hoặc bản nộp cuối. Kết quả Windows thực tế là 317; bảng 321 phía trên là log Linux trước đó, không dùng thay thế cho kết quả máy Trung.
+
+## Hồ sơ bổ sung 24/10
+
+- [Hướng dẫn sử dụng](USER_GUIDE.md)
+- [Nội dung 5 slide và lời trình bày](SLIDES_TRUNG.md)
+- [Minh chứng hóa đơn thật sau sửa tay](evidence/windows-20261024/README.md)
