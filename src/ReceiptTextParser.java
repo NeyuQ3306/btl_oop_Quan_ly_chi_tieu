@@ -17,7 +17,7 @@ public final class ReceiptTextParser {
     private static final Pattern DATE_DMY = Pattern.compile("(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2}|\\d{4})(?!\\d)");
     private static final Pattern DATE_ISO = Pattern.compile("(?<!\\d)(\\d{4})-(\\d{1,2})-(\\d{1,2})(?!\\d)");
     private static final Pattern CURRENCY_DECLARATION = Pattern.compile("(?im)^\\s*(?:currency|loai tien|don vi tien te|tien te)\\s*[:：-]?\\s*(?:rm|myr|usd|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)\\b");
-    private static final Pattern DATE_WORDS = Pattern.compile("(?iu)ngày\\s*(\\d{1,2})\\s*tháng\\s*(\\d{1,2})\\s*năm\\s*(\\d{4})");
+    private static final Pattern DATE_WORDS = Pattern.compile("(?iu)(?:ngày|ngay)\\s*[:：]?\\s*(\\d{1,2})\\s*(?:tháng|thang|thg)\\s*(\\d{1,2})\\s*,?\\s*(?:năm\\s*|nam\\s*)?(\\d{4})(?!\\d)");
     private static final Pattern FOREIGN = Pattern.compile("(?iu)(?<!\\p{L})(?:rm|myr|usd|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)(?!\\p{L})|[$€£¥₹]");
     private static final Pattern MONEY = Pattern.compile("(?<![\\d.,])(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?:\\s*(?:đ|₫|vnd))?(?![\\d.,])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern MONEY_TAIL = Pattern.compile("(?i)(?:^|\\s|[-−–—])(\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|VND))?)\\s*$");
@@ -26,7 +26,7 @@ public final class ReceiptTextParser {
     private static final Pattern FOREIGN_DECIMAL = Pattern.compile("(?<![\\d.,])\\d+[.,]\\d{1,2}(?!\\d)");
     private static final Pattern PERCENT = Pattern.compile("(?<!\\d)\\d+(?:[.,]\\d+)?\\s*%");
     private static final Pattern BUYER_METADATA = Pattern.compile(
-            "^(?:nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
+            "^(?:ma hd|ma hb|so hb|nhan vien|thu ngan|powered by|nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
     private static final Pattern SELLER_LABEL = Pattern.compile(
             "^(?:ten don vi ban|don vi ban|nguoi ban|ten nguoi ban|seller|merchant)\\s*[:：-]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern VAT_LABEL = Pattern.compile("^(?:thue(?: suat| gtgt| gia tri gia tang)?|tien thue(?: gtgt)?|vat(?:\\s*(?:\\d+(?:[.,]\\d+)?%|amount|gtgt|[:：]))?|tax amount|sales tax)\\b");
@@ -336,7 +336,7 @@ public final class ReceiptTextParser {
         try { return new BigDecimal(s.replace(',', '.')); } catch (NumberFormatException ex) { return null; }
     }
     private static boolean isMetadata(String n) {
-        return BUYER_METADATA.matcher(n).find() || n.matches("^ca\\s+\\d+.*")
+        return BUYER_METADATA.matcher(n).find() || n.matches("^ban\\s*[:：]?\\s*\\d+.*") || n.matches("^ca\\s+\\d+.*")
                 || n.matches("^(?:so\\s+)?\\d+[a-z]?(?:/\\d+)*\\s*.*(?:quan|phuong|duong|street|district|tp[. ]|q[. ]).*" )
                 || n.matches("^(?:dc|d/c|dia chi|tel|phone)\\s*[:：.].*")
                 || n.contains("www.") || n.contains("http") || n.contains("@")
