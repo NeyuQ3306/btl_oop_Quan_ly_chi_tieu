@@ -1,3 +1,13 @@
+## Điều chỉnh thống nhất ngày 24/10/2026
+
+Nghiệm thu chung tuần 2 trên laptop **Minh Quyền (máy 1)** và **Trọng Trung (máy 2)**, cùng SHA tích hợp sau review; Văn Đại cung cấp ảnh/đáp án và đánh giá OCR. Quy trình và biên bản tại [nghiệm thu hai máy](quyen/week2/TWO_MACHINE_ACCEPTANCE.md).
+
+**Word và slide bản cuối thực hiện sau khi app hoàn thiện chức năng và giao diện**, dùng ảnh của bản cuối. Trong lúc phát triển giữ ghi chú và minh chứng kiểm thử. Điều chỉnh này thay thế lịch làm báo cáo/slide cuối trong kế hoạch bên dưới; không bỏ trách nhiệm hồ sơ nộp. Nghiệm thu kỹ thuật và hoàn thiện bộ hồ sơ nộp là hai mốc riêng.
+
+Phần dưới giữ kế hoạch gốc ngày 06/10 để tham chiếu; các mô tả “chưa tạo repo/chưa chạy” thuộc thời điểm lập kế hoạch, không phải trạng thái hiện tại.
+
+---
+
 KẾ HOẠCH & PHÂN CÔNG
 THỰC HIỆN TRONG 3 TUẦN
 

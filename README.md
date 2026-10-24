@@ -5,6 +5,12 @@
 **Nhóm thực hiện:** Minh Quyền · Trọng Trung · Văn Đại  
 **Công nghệ:** Java 21, JavaFX 21, lưu dữ liệu CSV/TXT.
 
+## Điều phối tuần 2 — 24/10/2026
+
+Bản tuần 2 đang tích hợp tại PR #8. [Quy trình nghiệm thu hai máy](docs/quyen/week2/TWO_MACHINE_ACCEPTANCE.md): **Quyền — máy 1, Trung — máy 2**, cùng SHA sau khi ghép cập nhật đã review; Đại phụ trách ảnh/đáp án và đánh giá OCR. Chưa chốt SHA đợt chung hoặc kết quả hai máy.
+
+**Word và slide bản cuối sẽ hoàn thiện sau khi app hoàn thiện chức năng và giao diện**, dùng ảnh chụp từ bản cuối. Minh chứng kiểm thử vẫn lưu trong quá trình phát triển. Các mục mô tả tuần 1 bên dưới là mốc bàn giao lịch sử; xem [bản tích hợp tuần 2](docs/quyen/week2/README.md) cho luồng OCR–UI hiện tại.
+
 ## Tình trạng dự án
 
 Bản tuần 1 tích hợp model/lưu CSV, UI hóa đơn mẫu và OCR độc lập qua [PR #5](https://github.com/NeyuQ3306/expense-tracker-oop/pull/5). Xem [biên bản nghiệm thu và kết quả kiểm tra](docs/quyen/WEEK1_ACCEPTANCE_20261022.md).
