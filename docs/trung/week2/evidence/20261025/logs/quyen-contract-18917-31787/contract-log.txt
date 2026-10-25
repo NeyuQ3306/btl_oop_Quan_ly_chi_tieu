@@ -1,0 +1,7 @@
+PASS: 38 OCR assertions
+PASS: Quyen OCR model contract
+PASS: 23 layout assertions
+PASS: 30 user-photo OCR assertions
+PASS: 20 category assertions
+PASS 16 Quyen OCR UI CSV contract checks
+PASS: 10 evidence-output assertions
