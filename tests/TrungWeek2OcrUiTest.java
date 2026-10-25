@@ -80,8 +80,12 @@ public final class TrungWeek2OcrUiTest extends Application {
         }
         if (mode == 4) return new ReceiptDraft(UUID.randomUUID(), "Thiếu dữ liệu", null, null,
                 List.of(new ReceiptItemDraft("Bánh mì", BigDecimal.ONE, null, "Food")), List.of("Thiếu tổng"));
-        return new ReceiptTextParser().parse("Cửa hàng thử nghiệm\nNgày 20/10/2026\n"
+        ReceiptDraft parsed = new ReceiptTextParser().parse("Cửa hàng thử nghiệm\nNgày 20/10/2026\n"
                 + "Cà phê x0.5 20.000\nBút bi 10.000\nBánh tặng 0đ\nTổng tiền 30.000 VND");
+        return new ReceiptDraft(parsed.getReceiptId(), parsed.getMerchant(), parsed.getPurchaseDate(),
+                parsed.getTotalVnd(), parsed.getItems(), List.of(
+                "Tổng thành tiền món lệch tổng thanh toán; cần đối chiếu và sửa trước khi lưu.",
+                "Kiểm tra ảnh gốc trước khi lưu."));
     }
     @Override public void start(Stage stage) throws Exception {
         timer.schedule(() -> { System.err.println("Week2 UI watchdog timeout"); System.exit(1); }, 60, TimeUnit.SECONDS);
@@ -106,10 +110,15 @@ public final class TrungWeek2OcrUiTest extends Application {
         check(field("#receipt-total").getText().equals("30000"), "parser result reaches controls");
         check(((TableView<?>) editor().getScene().lookup("#receipt-items")).getItems().size() == 3, "three parsed items loaded");
         check(!Files.exists(csv), "reading does not save automatically");
-        field("#receipt-total").setText("30001"); save().fire();
+        check(!((TextArea) editor().getScene().lookup("#receipt-warnings")).getText().contains("lệch tổng"), "resolved source mismatch hidden");
+        check(((TextArea) editor().getScene().lookup("#receipt-warnings")).getText().contains("ảnh gốc"), "unrelated source warning retained");
+        field("#receipt-total").setText("30001");
+        check(((TextArea) editor().getScene().lookup("#receipt-warnings")).getText().contains("lệch tổng"), "mismatch reappears after edit");
+        save().fire();
         check(status().contains("khác tổng"), "mismatch blocks save");
         check(!Files.exists(csv), "mismatch does not write CSV");
         field("#receipt-total").setText("30000");
+        check(!((TextArea) editor().getScene().lookup("#receipt-warnings")).getText().contains("lệch tổng"), "correction removes stale mismatch again");
         mode = 1; acceptNextDialog(); window.readImage(image);
         await(this::idle, () -> {
             check(field("#receipt-total").getText().equals("30000"), "empty engine result preserves draft");

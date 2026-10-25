@@ -263,18 +263,21 @@ public class ReceiptConfirmationWindow {
     }
 
     private void updateTotals() {
+        boolean matched = false;
         try {
             long sum = 0;
             for (Row r : table.getItems()) sum = Math.addExact(sum, ReceiptEditorState.parseVnd(r.amount.get()));
             String text = "Tổng " + table.getItems().size() + " món: " + sum + " VND";
             if (!billTotal.getText().isBlank()) {
                 long expected = ReceiptEditorState.parseVnd(billTotal.getText());
+                matched = !table.getItems().isEmpty() && sum == expected;
                 text += sum == expected ? " — Khớp tổng hóa đơn" : " — KHÔNG KHỚP tổng hóa đơn: " + expected + " VND";
             }
             totals.setText(text);
         } catch (RuntimeException ex) {
             totals.setText("Chưa tính được tổng: kiểm tra thành tiền từng món/tổng hóa đơn và giới hạn số tiền.");
         }
+        warnings.setText(String.join("\n", ReceiptWarningPolicy.current(warningMessages, matched)));
     }
 
     private ReceiptEditorState snapshot() {
@@ -296,7 +299,8 @@ public class ReceiptConfirmationWindow {
         ReceiptEditorState result = new ReceiptEditorState(requestId, merchant.getText().trim(),
                 date.getValue(), ReceiptEditorState.parseVnd(billTotal.getText()), lines, warningMessages);
         result.validate();
-        return result;
+        return new ReceiptEditorState(result.requestId(), result.merchant(), result.purchaseDate(),
+                result.totalVnd(), result.items(), ReceiptWarningPolicy.current(result.warnings(), true));
     }
 
     private void confirm() {

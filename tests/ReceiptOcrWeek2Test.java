@@ -55,6 +55,19 @@ public final class ReceiptOcrWeek2Test {
         check(abbreviated.getItems().isEmpty(), "invoice metadata is not a purchase");
         check(parser.parse("Ngày: 31 thg 2, 2026").getPurchaseDate() == null, "invalid abbreviated date stays missing");
         check("Ban Mai".equals(parser.parse("Ban Mai\nNgày 24/10/2026").getMerchant()), "merchant beginning Ban is not table metadata");
+        ReceiptDraft contact = parser.parse("SHOP\nSPT: 84912345678\nSố biên lai: 12345678\n"
+                + "Phục vụ bởi: Nhân viên A\nThời gian: 25-10-2026 12:30\n"
+                + "Mặt hàng SL Số tiền\nBánh tráng trộn 2 30,000 |\n15,000 |\nTổng 30,000");
+        check(contact.getItems().size() == 1, "contact metadata never becomes an item");
+        check("Bánh tráng trộn".equals(contact.getItems().get(0).getName()), "SL amount header separates name");
+        check(contact.getItems().get(0).getQuantity().intValueExact() == 2, "quantity read without assuming one");
+        check(contact.getItems().get(0).getLineAmountVnd() == 30000L, "border ignored; repeated unit price not a row");
+        check(contact.getPurchaseDate().equals(LocalDate.of(2026,10,25)), "date remains readable inside metadata");
+        check(parser.parse("SHOP\nSPT: 84912345678\nCà phê 20.000\nTổng 20.000").getItems().size() == 1,
+                "phone rejected even without a table");
+        ReceiptDraft expensive = parser.parse("SHOP\nNoise ref 123456789\nMặt hàng SL Số tiền\nMáy công nghiệp 1 200000000\nTổng 200000000");
+        check(expensive.getItems().size() == 1 && expensive.getItems().get(0).getLineAmountVnd() == 200000000L,
+                "table boundary excludes header noise without capping legitimate prices");
         if (!System.getProperty("os.name").toLowerCase().contains("win")) {
             Path dir = Files.createTempDirectory("ocr-week2-");
             Path image = dir.resolve("input.png"), fake = dir.resolve("fake.sh");

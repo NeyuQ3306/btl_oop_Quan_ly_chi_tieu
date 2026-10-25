@@ -26,7 +26,7 @@ public final class ReceiptTextParser {
     private static final Pattern FOREIGN_DECIMAL = Pattern.compile("(?<![\\d.,])\\d+[.,]\\d{1,2}(?!\\d)");
     private static final Pattern PERCENT = Pattern.compile("(?<!\\d)\\d+(?:[.,]\\d+)?\\s*%");
     private static final Pattern BUYER_METADATA = Pattern.compile(
-            "^(?:ma hd|ma hb|so hb|nhan vien|thu ngan|powered by|nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
+            "^(?:spt|so bien lai|phuc vu boi|thoi gian|ma hd|ma hb|so hb|nhan vien|thu ngan|powered by|nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
     private static final Pattern SELLER_LABEL = Pattern.compile(
             "^(?:ten don vi ban|don vi ban|nguoi ban|ten nguoi ban|seller|merchant)\\s*[:：-]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern VAT_LABEL = Pattern.compile("^(?:thue(?: suat| gtgt| gia tri gia tang)?|tien thue(?: gtgt)?|vat(?:\\s*(?:\\d+(?:[.,]\\d+)?%|amount|gtgt|[:：]))?|tax amount|sales tax)\\b");
@@ -69,12 +69,14 @@ public final class ReceiptTextParser {
         boolean cashNextLine = false;
         Long cashCandidate = null;
         final boolean quantityFirstLayout = hasQuantityFirstLayout(text);
+        final boolean hasTable = text.lines().anyMatch(l -> isTableHeader(fold(normalizeLine(l))));
         int candidatePosition = 0;
         boolean foreignReceipt = CURRENCY_DECLARATION.matcher(fold(text)).find();
         if (foreignReceipt) warnings.add("Hóa đơn khai báo ngoại tệ, không trích xuất số tiền thành VND khi chưa quy đổi xác minh.");
         for (String raw : text.split("\\R")) {
             String line = normalizeLine(raw);
             if (line.isEmpty()) continue;
+            line = line.replaceAll("(?<=\\d)\\s*[|¦]+\\s*$", "").strip();
             String n = fold(line);
             if (cashNextLine) {
                 cashNextLine = false;
@@ -136,7 +138,7 @@ public final class ReceiptTextParser {
                 afterSummary = true;
                 continue;
             }
-            if (afterSummary || isNonItem(n)) { pendingName = null; continue; }
+            if (afterSummary || (hasTable && !table) || isNonItem(n)) { pendingName = null; continue; }
             // Only join adjacent name + numeric row inside a recognized table.
             if (table && tableQuantity && tablePrice) {
                 String numbers = "\\d+(?:[.,]\\d+)?\\s+\\d+(?:[.,]\\d{3})*\\s+"
@@ -228,7 +230,8 @@ public final class ReceiptTextParser {
 
     private static boolean isTableHeader(String n) {
         n = n.replace("§l", "sl");
-        return (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*")))
+        return (n.matches(".*\\bmat hang\\b.*\\bsl\\b.*\\bso tien\\b.*"))
+                || (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*")))
                 || n.matches(".*\\bsl\\b.*\\bdgia\\b.*\\bttien\\b.*");
     }
 
