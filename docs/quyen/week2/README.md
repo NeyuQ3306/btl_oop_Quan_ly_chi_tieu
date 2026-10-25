@@ -1,16 +1,16 @@
-# Quyền — tích hợp tuần 2, 23/10/2026
+# Quyền — tích hợp tuần 2, cập nhật 25/10/2026
 
 ## Thống nhất ngày 24/10/2026
 
 - **Hai máy nghiệm thu: laptop Quyền (máy 1) và laptop Trung (máy 2)**. Cả hai chạy toàn bộ bộ kiểm thử và luồng thủ công trên cùng SHA tích hợp; Đại cung cấp ảnh/đáp án và đánh giá OCR.
 - **Word và slide bản cuối làm sau khi app hoàn thiện chức năng, giao diện**, rồi chụp lại ảnh đồng bộ. Giữ tài liệu hiện có làm bản nháp/nguồn; vẫn lưu minh chứng kiểm thử ngay.
-- SHA đợt nghiệm thu chung chưa chốt; cần ghép các cập nhật mới đã review trước. Xem [phân công, quy trình và mẫu biên bản hai máy](TWO_MACHINE_ACCEPTANCE.md).
+- Đã ghép cập nhật mới và CI PASS. **SHA chung: 34f0088261446b8eb64501ace62e4bf2741f9584**; [biên bản tích hợp/CI ngày 25/10](INTEGRATION_20261025.md). Hai máy chưa nộp biên bản đợt mới. Xem [phân công, quy trình và mẫu biên bản hai máy](TWO_MACHINE_ACCEPTANCE.md).
 
 ## Phạm vi bàn giao
 
 Bắt đầu từ main c29d180 (tuần 1). Ghép nguyên lịch sử UI Trung tại 168f7effe36bb4f4c67330260847118ba5ba4109 (PR #6) và OCR Đại tại de8c7ae89b7615b47ea22e12b9fdd7abf2d7777e (PR #7) vào nhánh feat/quyen-week2-integration. Hai nhánh không sửa trùng file. Không thay hợp đồng ReceiptDraft, schema CSV hay source của hai bạn trong lần ghép này.
 
-Phần Quyền bổ sung: runner nghiệm thu tích hợp, CI Windows ở hai độ chậm lưu, ca ảnh tổng hợp qua Tesseract thật → UI → chỉnh món/SL/tiền → lưu → retry sau mất xác nhận → JVM mới đọc lại. Các cập nhật PR thành phần đã được review ngày 24/10; việc ghép các cập nhật mới và nghiệm thu chung còn chờ; main tuần 1 giữ ổn định đến khi đủ nghiệm thu v0.2.
+Phần Quyền bổ sung: runner nghiệm thu tích hợp, CI Windows ở hai độ chậm lưu, ca ảnh tổng hợp qua Tesseract thật → UI → chỉnh món/SL/tiền → lưu → retry sau mất xác nhận → JVM mới đọc lại. Các cập nhật PR thành phần đã được review ngày 24/10; cập nhật Trung c99b485 và Đại 0f6e63d đã ghép ngày 25/10 tại 34f0088, CI PASS; nghiệm thu hai laptop còn chờ; main tuần 1 giữ ổn định đến khi đủ nghiệm thu v0.2.
 
 ## Chạy bộ kiểm thử chung trên Windows
 
@@ -47,13 +47,13 @@ Runner gọi tuần tự bộ tuần 1, UI tuần 2 của Trung, OCR tuần 2/c�
 
 ## Trạng thái chốt v0.2
 
-Đã chạy hai lượt CI Windows: mỗi lượt 363 kiểm tra PASS, kèm model contract/JVM restart. Xem [kết quả và phạm vi](CI_20261023.md). Chưa chốt tuần 2, chưa merge main; không gọi CI là lần chạy laptop.
+Bản chung 34f0088 ngày 25/10: hai job Windows đều PASS 387 kiểm tra, thêm model contract/native smoke/JVM restart. Các lượt CI ngày 23/10 với 363 kiểm tra là lịch sử. Xem [kết quả và phạm vi](CI_20261023.md). Chưa chốt tuần 2, chưa merge main; không gọi CI là lần chạy laptop.
 
 | Người | Việc còn lại để chốt tuần 2 |
 |---|---|
-| Quyền | Review bản ghép, đối chiếu kết quả trên SHA chung, thử trên máy mình; lưu nội dung kỹ thuật/nguồn/đóng góp để ghép Word sau khi app hoàn thiện; chốt v0.2 sau review/đủ minh chứng |
+| Quyền | Đã review/ghép cập nhật và kiểm tra CI; còn thử máy 1 trên SHA 34f0088, tổng hợp hai biên bản và review độc lập PR #8; lưu nội dung kỹ thuật/nguồn/đóng góp để ghép Word sau khi app hoàn thiện; chốt v0.2 sau review/đủ minh chứng |
 | Trung | Thử FileChooser → OCR mới → sửa/thêm/xóa → lưu → lịch sử/thống kê → mở lại; minh chứng UI/kịch bản demo và hướng dẫn dùng khớp bản ghép; slide cuối sau khi app hoàn thiện |
-| Đại | Bộ ảnh có đáp án đã kiểm tra, đo trường/món đúng và mức sửa tay; có ảnh chưa dùng chỉnh parser; ghi bố cục hỗ trợ/không hỗ trợ và kết quả ảnh thật |
+| Đại | Đã có bộ 12 ảnh/19 món, đáp án và đánh giá từng trường; còn đối chiếu nhãn độc lập, hỗ trợ hai máy và ghi rõ phạm vi OCR |
 | Cả nhóm | Nghiệm thu cùng SHA tích hợp trên ít nhất hai máy; review PR; hoàn thiện Word/slide sau khi app ổn định, bảo đảm ảnh và nội dung khớp source cuối |
 
 Đối với VAT/phí/giảm giá: chưa tự phân bổ. Tổng dòng phải khớp tổng xác nhận; người dùng kiểm tra/sửa thành tiền theo phân bổ đã xác minh trước khi lưu. Không tự cân tổng bằng cách bịa giá hoặc thêm tổng bill thành món. Nếu muốn tự động phân bổ cần thiết kế quy tắc làm tròn và review riêng, không coi là đã có trong v0.2.

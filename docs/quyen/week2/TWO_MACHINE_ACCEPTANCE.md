@@ -15,8 +15,8 @@ Cả hai máy đều phải thử đầu-cuối; phần chú trọng không thay
 ## Bản chung trước khi chạy
 
 - Quyền tích hợp các thay đổi đã review của PR #6 và #7 vào PR #8, kiểm tra CI bản tích hợp rồi công bố **SHA đầy đủ** dùng chung.
-- Tại lúc lập phân công, bản code nền là d47560998067d6b87d94f54cb52d948b12a3b201; các cập nhật Trung aacf1862ed371abf25e6124608b4d1cfc3c67c7f và Đại 094f724e2c36ff73b7813a5e0ac26ae98e73cab2 chưa được ghép vào bản này. Không dùng việc cập nhật tài liệu để coi là đã tích hợp code.
-- **SHA nghiệm thu chung: CHƯA CHỐT.** Chỉ điền sau tích hợp và kiểm tra. Hai người checkout đúng SHA đó, không mỗi người chạy HEAD nhánh riêng.
+- Ngày 25/10 đã tích hợp nguyên lịch sử Trung c99b485b1b32dd6b7a7c31337d82b34528f663a9 và Đại 0f6e63df2eb014e70636174dd9cd4420bb16a592; giữ Việt hóa và sửa bố cục báo cáo. Runner chung chạy thêm DaiOcrBatchReportTest.
+- **SHA nghiệm thu chung: 34f0088261446b8eb64501ace62e4bf2741f9584.** Đây là commit code được CI kiểm tra. Commit hồ sơ sau nó không đổi code; hai máy vẫn checkout đúng SHA này. Xem [biên bản tích hợp/CI](INTEGRATION_20261025.md).
 - Dùng bản sao repo dành cho kiểm thử, dữ liệu mẫu riêng trên từng máy. Sao lưu dữ liệu đang dùng; không xóa hoặc ghi đè CSV cá nhân để chuẩn bị ca thử.
 - Nếu code thay đổi sau nghiệm thu, ghi SHA mới và xác định các ca cần chạy lại; không gắn kết quả cũ cho code mới.
 
@@ -24,7 +24,17 @@ Cả hai máy đều phải thử đầu-cuối; phần chú trọng không thay
 
 Dùng JDK 21, JavaFX SDK 21 đúng kiến trúc Windows và Tesseract có eng/vie. Đặt JAVA_HOME, JAVAFX_LIB, TESSERACT_CMD theo máy, không ghi cứng đường dẫn vào source. Ghi phiên bản JavaFX từ SDK đã cài.
 
-Sau khi chuyển sang SHA chung, chạy trong PowerShell ở gốc repo:
+Trong clone dành cho kiểm thử, cất công việc local trước khi chuyển commit. Không dùng reset --hard hoặc xóa CSV. Chạy:
+
+```powershell
+git fetch origin
+if ($LASTEXITCODE -ne 0) { throw 'git fetch failed' }
+if (git status --porcelain) { throw 'Repo có thay đổi local; hãy cất công việc trước' }
+git switch --detach 34f0088261446b8eb64501ace62e4bf2741f9584
+if ($LASTEXITCODE -ne 0) { throw 'Không chuyển được SHA chung' }
+```
+
+Sau đó kiểm tra môi trường và chạy runner ở gốc repo:
 
 ```powershell
 git rev-parse HEAD
@@ -54,6 +64,25 @@ Mở app bằng run-team.cmd trong bản sao dành cho kiểm thử; ghi dữ li
 
 Ảnh thật và ca mẫu có mục đích riêng. PASS luồng sửa rồi lưu không đồng nghĩa OCR tự nhận đúng. VAT/phí/giảm giá chưa tự phân bổ; ghi giới hạn nếu gặp.
 
+## Bộ ảnh thật dùng chung
+
+Đã tích hợp [ReceiptVQA-12](../../../tests/fixtures/receiptvqa-12/README.md): 12 ảnh VND, 19 dòng món; có manifest/hash và đáp án. Chuẩn bị ảnh theo README của bộ dữ liệu bằng Python 3. Đáp án vẫn chờ người thứ hai đối chiếu; không coi review công cụ là duyệt nhãn.
+
+Sau runner chung (dùng JAVA_HOME, không phụ thuộc java trong PATH), có thể đo lại trên từng máy:
+
+~~~powershell
+python .\tests\prepare-receiptvqa.py .\build\receiptvqa-12
+if ($LASTEXITCODE -ne 0) { throw 'Chuẩn bị ảnh thất bại; không tiếp tục' }
+# Thư mục đầu vào/đầu ra phải mới; nếu đã tồn tại, chọn tên khác, không xóa minh chứng cũ.
+$quyenClasses = Get-ChildItem .\build -Directory -Filter 'quyen-week2-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $quyenClasses -or -not (Test-Path (Join-Path $quyenClasses.FullName 'classes\DaiOcrBatchReport.class'))) { throw 'Cần runner chung PASS trước' }
+$ocrReport = Join-Path '.\build' ('receiptvqa-eval-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+& "$env:JAVA_HOME\bin\java.exe" -cp (Join-Path $quyenClasses.FullName 'classes') DaiOcrBatchReport .\build\receiptvqa-12 $ocrReport
+if ($LASTEXITCODE -ne 0) { throw 'Đánh giá ảnh thất bại; giữ log để xử lý' }
+~~~
+
+Chỉ dùng kết quả có COMPLETE.txt. Bộ ảnh phải khớp manifest/hash trên cả hai máy; lưu cấu hình OCR và đầu ra trước sửa. Có thể chọn 00003116 cho luồng form, 00005659 cho SL=6/thành tiền 26400, 00004895 cho tên món nhiều dòng. Đánh giá trước sửa và nghiệm thu lưu sau sửa ghi riêng.
+
 ## Biên bản cho từng máy
 
 Mỗi người sao chép mẫu dưới đây vào thư mục evidence của mình, kèm log và ảnh có tên rõ bước. Chỉ đưa dữ liệu thử/ảnh đã xử lý thông tin riêng vào repo.
@@ -74,7 +103,7 @@ Mỗi người sao chép mẫu dưới đây vào thư mục evidence của mìn
 
 | Máy | Trạng thái đợt chung |
 | --- | --- |
-| Quyền — máy 1 | Chờ SHA chung và biên bản trên SHA đó |
+| Quyền — máy 1 | Chờ thực chạy và biên bản trên SHA 34f0088 |
 | Trung — máy 2 | Chờ SHA chung và biên bản trên SHA đó |
 
 Log laptop Quyền ở 1c8a422, CI ở d475609 và ảnh Trung đã bàn giao là minh chứng các lần trước; không tự chuyển thành PASS cho đợt chung mới. Chỉ kết luận đạt khi đủ hai biên bản cùng SHA, kiểm thử tự động và thao tác thủ công có bằng chứng, lỗi ảnh hưởng dữ liệu đã xử lý và có review.

@@ -2,7 +2,11 @@
 
 Cập nhật 24/10/2026 theo [quy trình chung của Quyền](https://github.com/NeyuQ3306/expense-tracker-oop/blob/40db7be220ca6084ffd85af6b635ff5fbe393181/docs/quyen/week2/TWO_MACHINE_ACCEPTANCE.md).
 
-## Trạng thái
+## Cập nhật điều phối 25/10/2026
+
+Đã ghép bản bàn giao vào PR #8 và CI Windows PASS. **SHA chung được công bố: 34f0088261446b8eb64501ace62e4bf2741f9584**. Xem [biên bản tích hợp](../../quyen/week2/INTEGRATION_20261025.md) và [quy trình chung cập nhật](../../quyen/week2/TWO_MACHINE_ACCEPTANCE.md). Nội dung “chờ SHA” bên dưới ghi trạng thái chuẩn bị ngày 24/10; nay dùng SHA này để thực chạy và điền biên bản. Chưa có xác nhận máy Trung đã chạy đợt mới.
+
+## Trạng thái chuẩn bị ngày 24/10
 
 - Quyền đã APPROVE PR #6 tại aacf186; chấp thuận phần UI/hồ sơ, không phải chốt toàn bộ tuần 2.
 - SHA nghiệm thu chung: **CHƯA CHỐT**. Chờ Quyền tích hợp thay đổi đã review vào PR #8 và công bố SHA đầy đủ sau kiểm tra.

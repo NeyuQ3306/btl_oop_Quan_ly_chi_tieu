@@ -5,9 +5,9 @@
 **Nhóm thực hiện:** Minh Quyền · Trọng Trung · Văn Đại  
 **Công nghệ:** Java 21, JavaFX 21, lưu dữ liệu CSV/TXT.
 
-## Điều phối tuần 2 — 24/10/2026
+## Điều phối tuần 2 — 25/10/2026
 
-Bản tuần 2 đang tích hợp tại PR #8. [Quy trình nghiệm thu hai máy](docs/quyen/week2/TWO_MACHINE_ACCEPTANCE.md): **Quyền — máy 1, Trung — máy 2**, cùng SHA sau khi ghép cập nhật đã review; Đại phụ trách ảnh/đáp án và đánh giá OCR. Chưa chốt SHA đợt chung hoặc kết quả hai máy.
+Bản tuần 2 đang tích hợp tại PR #8. [Quy trình nghiệm thu hai máy](docs/quyen/week2/TWO_MACHINE_ACCEPTANCE.md): **Quyền — máy 1, Trung — máy 2**, cùng SHA sau khi ghép cập nhật đã review; Đại phụ trách ảnh/đáp án và đánh giá OCR. Đã tích hợp và CI PASS tại **34f0088261446b8eb64501ace62e4bf2741f9584** ([biên bản](docs/quyen/week2/INTEGRATION_20261025.md)); hai máy dùng đúng SHA này, chưa có kết quả nghiệm thu đợt mới.
 
 **Word và slide bản cuối sẽ hoàn thiện sau khi app hoàn thiện chức năng và giao diện**, dùng ảnh chụp từ bản cuối. Minh chứng kiểm thử vẫn lưu trong quá trình phát triển. Các mục mô tả tuần 1 bên dưới là mốc bàn giao lịch sử; xem [bản tích hợp tuần 2](docs/quyen/week2/README.md) cho luồng OCR–UI hiện tại.
 
