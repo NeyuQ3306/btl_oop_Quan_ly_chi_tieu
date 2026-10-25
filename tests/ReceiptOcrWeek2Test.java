@@ -49,6 +49,12 @@ public final class ReceiptOcrWeek2Test {
         ReceiptDraft partial = parser.parse("SHOP\nSL ĐGiá CK TTiền\nCà phê\n400 15.000 30.000\nTổng 30.000");
         check(partial.getItems().size() == 1 && partial.getItems().get(0).getName().equals("Cà phê"), "keep name when numeric columns are incomplete");
         check(partial.getItems().get(0).getQuantity() == null && partial.getItems().get(0).getLineAmountVnd() == null, "never invent missing numeric columns");
+        ReceiptDraft abbreviated = parser.parse("HÓA ĐƠN THANH TOÁN\nSố HB: 123456\nMã HD: #DEMO TN: Nhân viên A\nBàn: 12 Ngày: 24 thg 10, 2026\nTổng tiền ???");
+        check(abbreviated.getPurchaseDate().equals(LocalDate.of(2026,10,24)), "abbreviated Vietnamese month inside table metadata");
+        check(abbreviated.getMerchant() == null, "invoice ID and cashier are not merchant");
+        check(abbreviated.getItems().isEmpty(), "invoice metadata is not a purchase");
+        check(parser.parse("Ngày: 31 thg 2, 2026").getPurchaseDate() == null, "invalid abbreviated date stays missing");
+        check("Ban Mai".equals(parser.parse("Ban Mai\nNgày 24/10/2026").getMerchant()), "merchant beginning Ban is not table metadata");
         if (!System.getProperty("os.name").toLowerCase().contains("win")) {
             Path dir = Files.createTempDirectory("ocr-week2-");
             Path image = dir.resolve("input.png"), fake = dir.resolve("fake.sh");

@@ -28,3 +28,7 @@ Thời lượng gợi ý 5–7 phút cho phần Trung. Chuẩn bị clone demo r
 - OCR đọc sai thì sao? Hiện cảnh báo, sửa/thêm/xóa món và ngày/tổng; kiểm tra hợp lệ trước lưu. Không cam kết quét chính xác mọi hóa đơn.
 - Vì sao không lưu tổng bill thêm một dòng? Các dòng món đã phân bổ đủ tổng; ghi thêm tổng sẽ cộng trùng.
 - Chống lưu hai lần ở đâu? UI khóa sau thành công; ReceiptSaveAttempt giữ snapshot/UUID khi retry; ReceiptService/ExpenseCsvStore kiểm tra mã yêu cầu.
+
+## Hồ sơ demo cập nhật 24/10
+
+Dùng [hướng dẫn](USER_GUIDE.md), [nội dung slide](SLIDES_TRUNG.md) và [biên bản thực tế](evidence/windows-20261024/README.md). Windows đã có 317 kiểm tra PASS tại 8731597; không dùng số Linux 321 thay Windows. Hóa đơn 590000 được sửa tay sau OCR lỗi, không trình bày là OCR tự nhận đúng. Minh chứng hai máy/cùng SHA vẫn cần Quyền đối chiếu.

@@ -28,13 +28,24 @@
 
 Hai tình huống lỗi/hủy đã có minh chứng thao tác trên máy Trung. Nút thực tế là **Hủy đọc ảnh**, chỉ hiện khi tác vụ OCR đang chạy.
 
+## Bổ sung ngày 24/10/2026
+
+Đã thực hiện hóa đơn thật → sửa tay → lưu → lịch sử/thống kê → đóng/mở lại trên máy Trung. [Biên bản và 4 ảnh](evidence/windows-20261024/README.md) phân biệt kết quả quan sát với xác nhận người thao tác; OCR ảnh này chưa đạt. Phiên bản được hướng dẫn là d475609; chưa có log SHA máy Trung để xác minh độc lập.
+
 ## Còn cần nghiệm thu chung
 
 ### Máy thứ hai và tích hợp cuối
 - Quyền/Đại chạy cùng commit, ghi OS/JDK/JavaFX/Tesseract, chạy runner và thử giao diện thật.
-- Sau bản OCR được sửa: ảnh thật → kiểm tra/sửa/thêm/xóa → xác nhận lưu → lịch sử/báo cáo → thoát và mở lại.
+- Luồng ảnh thật sau sửa tay đã thử trên máy Trung ngày 24/10; đánh giá lại độ đúng OCR khi Đại cập nhật engine/parser.
 - Ghi rõ trường OCR nhận sai và phần sửa tay; thống nhất xử lý ưu đãi/khấu trừ với Quyền.
 - Có review của thành viên khác trước khi Quyền điều phối merge.
 
 ## Trạng thái bàn giao
-Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Máy thứ hai, review và tích hợp ảnh thật vẫn đang chờ. Chưa tuyên bố chốt toàn bộ tuần 2.
+Code UI, log Windows và ảnh thao tác đã sẵn sàng review. Đã có minh chứng thiếu Tesseract và hủy OCR rồi sửa tay trên máy Trung. Còn đối chiếu phiên bản giữa các máy, review và đánh giá OCR; luồng ảnh thật sau sửa tay có biên bản 24/10. Chưa tuyên bố chốt toàn bộ tuần 2.
+
+
+## Quyết định nghiệm thu chung — 24/10/2026
+
+PR #6 đã được Quyền APPROVE tại aacf186 trong phạm vi UI/hồ sơ. Đợt nghiệm thu hai máy chưa chạy: Quyền máy 1, Trung máy 2; SHA chung chưa chốt sau tích hợp. Xem [checklist và mẫu biên bản máy Trung](MACHINE2_ACCEPTANCE.md). Log/ảnh cũ giữ làm minh chứng các lần trước, không chuyển thành PASS cho SHA mới.
+
+Word và slide bản cuối làm sau khi app hoàn thiện chức năng/giao diện; nội dung slide hiện tại là bản nháp làm nguồn. Chờ SHA chung và bộ ảnh/đáp án của Đại để chạy đầy đủ runner cùng các bước thủ công trên máy Trung. Không cần chạy lại suite chỉ vì bổ sung tài liệu này.

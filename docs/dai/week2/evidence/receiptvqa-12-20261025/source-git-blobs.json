@@ -1,0 +1,30 @@
+[
+  {
+    "file": "ReceiptDraft.java",
+    "sha": "f18d0047f9f288d5a20cebcfdff095910f486bf0"
+  },
+  {
+    "file": "ReceiptItemDraft.java",
+    "sha": "348b3e9fc68a660d89921f18b454285d0adf5f5b"
+  },
+  {
+    "file": "ReceiptExtractor.java",
+    "sha": "47a6b90fa72b39379c331e9814731c823a431f4d"
+  },
+  {
+    "file": "KeywordClassifier.java",
+    "sha": "3811b549db76d689598f8f651e6a6c1b348d32b0"
+  },
+  {
+    "file": "MockReceiptExtractor.java",
+    "sha": "638196ca3a01e9757ae1d154c2ae406d572c793f"
+  },
+  {
+    "file": "ReceiptTextParser.java",
+    "sha": "705c43a5d5395fab9e431c04a8ed56192fd46f3b"
+  },
+  {
+    "file": "TesseractReceiptExtractor.java",
+    "sha": "32ade5ae14c11d615ec3347e9b6d82eb6c97c815"
+  }
+]
