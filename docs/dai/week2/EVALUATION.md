@@ -44,3 +44,8 @@ java -cp .\build\dai-windows\classes DaiOcrEvaluate .\build\synthetic .\build\sy
 ```
 
 Ảnh này được chương trình vẽ mới, không phải hóa đơn thật; không tính chung với bộ ảnh nghiệm thu. Mỗi báo cáo cần kèm SHA source, phiên bản Java/Tesseract, dữ liệu ngôn ngữ và PSM trong environment.txt. Không so trước/sau từ hai môi trường khác nhau rồi quy hết cải thiện cho parser.
+
+
+## Bổ sung theo review Quyền — 25/10/2026
+
+Đã có bộ **ReceiptVQA-12: 12 ảnh VND thật, 19 dòng món**, đáp án đọc trực tiếp và báo cáo chi tiết. Xem [bàn giao và kết quả](REVIEW_20261025.md) và [nguồn, giấy phép, lệnh chạy](../../../tests/fixtures/receiptvqa-12/README.md). Đáp án chờ nhóm review độc lập; chất lượng OCR chưa đạt và chưa nghiệm thu hai laptop. Công cụ `DaiOcrBatchReport` xuất từng trường sai/thiếu và số dòng cần thêm/xóa; không thay đổi thuật toán OCR.

@@ -45,3 +45,8 @@ Trước khi nhóm chốt v0.2:
 2. Ghép PR này với PR #6 sau review của Quyền; chọn ảnh thật → OCR → sửa/thêm/xóa món → xác nhận → lưu → lịch sử/thống kê → mở lại app. Kiểm tra hai danh mục, không tính trùng tổng.
 3. Thử trên ít nhất hai máy; ghi commit, môi trường và phần phải sửa tay. CI Linux/Windows không thay thế nghiệm thu thao tác trên hai máy nhóm.
 4. Trung chụp luồng UI; Đại cung cấp kết quả OCR và giới hạn; Quyền điều phối bản nộp. Chưa merge hoặc công bố đã xong tuần 2 khi các mục này chưa có bằng chứng.
+
+
+## Bổ sung theo review Quyền — 25/10/2026
+
+Đã có bộ **ReceiptVQA-12: 12 ảnh VND thật, 19 dòng món**, đáp án đọc trực tiếp và báo cáo chi tiết. Xem [bàn giao và kết quả](REVIEW_20261025.md) và [nguồn, giấy phép, lệnh chạy](../../../tests/fixtures/receiptvqa-12/README.md). Đáp án chờ nhóm review độc lập; chất lượng OCR chưa đạt và chưa nghiệm thu hai laptop. Công cụ `DaiOcrBatchReport` xuất từng trường sai/thiếu và số dòng cần thêm/xóa; không thay đổi thuật toán OCR.
