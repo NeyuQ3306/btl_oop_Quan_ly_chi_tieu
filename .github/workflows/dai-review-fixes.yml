@@ -57,6 +57,7 @@ jobs:
           java -cp $classes DaiOcrBatchReport build/receiptvqa-12 build/dai-real-after
           if ($LASTEXITCODE -ne 0) { throw 'Real receipt measurement failed' }
           if ((Import-Csv build/dai-real-after/accuracy.csv).Count -ne 12) { throw 'Expected twelve results' }
+          Get-Content build/dai-real-after/accuracy.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
