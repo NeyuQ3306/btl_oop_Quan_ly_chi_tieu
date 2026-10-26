@@ -2,7 +2,7 @@ name: Dai review fixes - Windows integration and real receipts
 on:
   push:
     branches: [fix/dai-review-ocr-warnings, fix/dai-review26-followup]
-    paths: ['src/**', 'tests/**', '.github/workflows/dai-review-fixes.yml']
+    paths: ['src/**', 'tests/**', '.gitattributes', '.github/workflows/dai-review-fixes.yml']
   workflow_dispatch:
 permissions:
   contents: read

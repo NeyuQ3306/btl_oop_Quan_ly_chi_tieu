@@ -33,3 +33,9 @@ JDK 21.0.12, JavaFX 21.0.2/Monocle headless Linux: compile toàn bộ source/tes
 | Hai laptop cùng bản cuối và duyệt đáp án độc lập | Chưa hoàn tất; Quyền điều phối SHA và nghiệm thu |
 
 Không tích hợp thử nghiệm OCR khác khi chưa chứng minh tốt hơn. Không sửa đáp án theo OCR, không tự cân tiền. PR tiếp nối vào nhánh Quyền; không merge main/chốt tuần 2. Hồ sơ gốc Trung vẫn ở nhánh Trung, không sao chép tài liệu có link log nhưng thiếu log.
+
+## Kết quả vòng đồng bộ 9d58b35 và lỗi checkout phát hiện thêm
+
+CI tích hợp 40332015022 PASS cả hai cấu hình Windows; đã đọc log 2500 ms: 435 kiểm tra có số đếm, model contract và JVM restart. Workflow riêng của Trung 40332043006 dừng trước test vì tracked files dirty. ACCEPTANCE.md trong hồ sơ máy 1 mới có CRLF, xung đột quy tắc *.md eol=lf. Tái hiện bằng Git trong repo tạm: checkout báo Markdown dirty; đặt docs/**/evidence/** -text giữ nguyên byte hồ sơ và checkout sạch. Không xóa/bỏ qua bước kiểm tra clean; thêm in danh sách file nếu còn lỗi. Thay đổi .gitattributes kích hoạt lại CI.
+
+Đo lại 12 ảnh trên Linux bản ghép: tổng 12/12, ngày 11/12, cửa hàng 2/12, món 7/19; vẫn như dc0bab5. Thử nghiệm thêm PSM11 trên ảnh màu không tăng số món đúng và làm giảm ngày/cửa hàng: đã loại bỏ, không đưa vào source PR. Không gọi bản sửa status/thông báo là cải thiện độ chính xác OCR.
