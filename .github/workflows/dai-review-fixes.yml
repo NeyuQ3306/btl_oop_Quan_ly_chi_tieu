@@ -1,7 +1,7 @@
 name: Dai review fixes - Windows integration and real receipts
 on:
   push:
-    branches: [fix/dai-review-ocr-warnings]
+    branches: [fix/dai-review-ocr-warnings, fix/dai-review26-followup]
     paths: ['src/**', 'tests/**', '.github/workflows/dai-review-fixes.yml']
   workflow_dispatch:
 permissions:
@@ -58,6 +58,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Real receipt measurement failed' }
           if ((Import-Csv build/dai-real-after/accuracy.csv).Count -ne 12) { throw 'Expected twelve results' }
           Get-Content build/dai-real-after/accuracy.csv
+          Get-Content build/dai-real-after/fields.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,6 +70,8 @@ jobs:
             build/trung-week2-*/**/*.txt
             build/quyen-week2-*/**
             build/dai-real-after/accuracy.csv
+            build/dai-real-after/fields.tsv
+            build/dai-real-after/warnings.tsv
             build/dai-real-after/image-hashes.tsv
             build/dai-real-after/COMPLETE.txt
           if-no-files-found: warn

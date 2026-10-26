@@ -139,14 +139,11 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
             if (tooLarge.get()) return missing("Đầu ra OCR quá " + outputLimitBytes + " bytes; đã dừng tiến trình.");
             if (readFailed.get()) return missing("Không đọc được đầy đủ đầu ra OCR.");
             if (process.exitValue() != 0) {
-                String detail = errors.toString(StandardCharsets.UTF_8).strip();
-                if (detail.length() > 240) detail = detail.substring(0, 240);
-                return missing("Tesseract thất bại (exit " + process.exitValue()
-                        + "). Kiểm tra vie/eng.traineddata. " + detail);
+                return missing(failureMessage(process.exitValue(), errors.toString(StandardCharsets.UTF_8)));
             }
             return parser.parse(tsv ? fromTsv(captured.toString(StandardCharsets.UTF_8)) : captured.toString(StandardCharsets.UTF_8));
         } catch (IOException e) {
-            return missing("Không khởi chạy được Tesseract; kiểm tra PATH/TESSERACT_CMD: " + e.getMessage());
+            return missing("Không khởi chạy được Tesseract. Kiểm tra cài đặt và đường dẫn TESSERACT_CMD; có thể nhập tay.");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
@@ -159,6 +156,22 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
             if (outputThread != null && outputThread.isAlive()) outputThread.interrupt();
             if (errorThread != null && errorThread.isAlive()) errorThread.interrupt();
         }
+    }
+
+    // Engine diagnostics are untrusted technical output, not receipt text or user instructions.
+    // Keep the public error short and actionable; never echo arbitrary paths/multiline stderr.
+    static String failureMessage(int exitCode, String stderr) {
+        String detail = stderr == null ? "" : stderr.toLowerCase(java.util.Locale.ROOT);
+        String prefix = "Tesseract thất bại (mã " + exitCode + "). ";
+        if (detail.contains("traineddata") || detail.contains("failed loading language")
+                || detail.contains("couldn't load any languages")) {
+            return prefix + "Chưa tải được dữ liệu ngôn ngữ vie/eng. Kiểm tra thư mục tessdata; có thể nhập tay.";
+        }
+        if (detail.contains("pixread") || detail.contains("unsupported image")
+                || detail.contains("image file cannot be read") || detail.contains("unknown format")) {
+            return prefix + "Không đọc được định dạng ảnh hoặc ảnh bị hỏng. Hãy mở lại ảnh và xuất thành PNG/JPG rồi chọn lại.";
+        }
+        return prefix + "Không xử lý được ảnh. Hãy chọn ảnh khác hoặc nhập tay.";
     }
 
     static String fromTsv(String data) {
