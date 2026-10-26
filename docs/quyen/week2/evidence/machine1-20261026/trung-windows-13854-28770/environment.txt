@@ -1,0 +1,17 @@
+Test start: 26/10/2026 12:53:03,07
+Windows:
+
+Microsoft Windows [Version 10.0.22631.6199]
+Git commit:
+34f0088261446b8eb64501ace62e4bf2741f9584
+Working tree status - must be clean for shared acceptance:
+Java:
+java version "21.0.11" 2026-04-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.11+9-LTS-211)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.11+9-LTS-211, mixed mode, sharing)
+Compiler:
+javac 21.0.11
+JavaFX:
+javafx.version=21.0.12
+javafx.runtime.version=21.0.12+2
+javafx.runtime.build=2

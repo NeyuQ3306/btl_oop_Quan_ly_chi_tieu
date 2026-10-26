@@ -1,0 +1,117 @@
+image	field	status	expected	actual
+00000131.jpg	merchant	EDIT	CỬA HÀNG NĂM OÁNH	CUA HANG NĂM OÁNH
+00000131.jpg	date	CORRECT	2020-08-12	2020-08-12
+00000131.jpg	totalVnd	EDIT	65500	<missing>
+00000131.jpg	item.1.name	EDIT	Cháo Sườn hầm đậu xanh 50g	Nm Piseon L tr.
+00000131.jpg	item.1.quantity	EDIT	3	7
+00000131.jpg	item.1.amountVnd	EDIT	18000	<missing>
+00000131.jpg	item.1.category	EDIT	Food	Other
+00000131.jpg	item.2.name	ADD_ROW_FIELD	Cháo Tổ Yến TN 50g	<missing>
+00000131.jpg	item.2.quantity	ADD_ROW_FIELD	1	<missing>
+00000131.jpg	item.2.amountVnd	ADD_ROW_FIELD	8000	<missing>
+00000131.jpg	item.2.category	ADD_ROW_FIELD	Food	<missing>
+00000131.jpg	item.3.name	ADD_ROW_FIELD	Cháo Tổ Yến Thịt 50g	<missing>
+00000131.jpg	item.3.quantity	ADD_ROW_FIELD	1	<missing>
+00000131.jpg	item.3.amountVnd	ADD_ROW_FIELD	7500	<missing>
+00000131.jpg	item.3.category	ADD_ROW_FIELD	Food	<missing>
+00000131.jpg	item.4.name	ADD_ROW_FIELD	Núm Pigeon L trắng	<missing>
+00000131.jpg	item.4.quantity	ADD_ROW_FIELD	2	<missing>
+00000131.jpg	item.4.amountVnd	ADD_ROW_FIELD	32000	<missing>
+00000131.jpg	item.4.category	ADD_ROW_FIELD	Shopping	<missing>
+00001878.jpg	merchant	EDIT	VinCommerce	+ QNH 580 Tran Phú
+00001878.jpg	date	CORRECT	2020-08-15	2020-08-15
+00001878.jpg	totalVnd	EDIT	7000	<missing>
+00001878.jpg	item.1.name	ADD_ROW_FIELD	Nước giải khát h.chanh Sprite chai 390ml	<missing>
+00001878.jpg	item.1.quantity	ADD_ROW_FIELD	1	<missing>
+00001878.jpg	item.1.amountVnd	ADD_ROW_FIELD	7000	<missing>
+00001878.jpg	item.1.category	ADD_ROW_FIELD	Food	<missing>
+00002099.jpg	merchant	EDIT	VinCommerce	+ QNH 167, Khu th Tin k
+00002099.jpg	date	CORRECT	2020-08-09	2020-08-09
+00002099.jpg	totalVnd	EDIT	39500	<missing>
+00002099.jpg	item.1.name	ADD_ROW_FIELD	COLGATE BCR 360 charcoal spiral 1pk	<missing>
+00002099.jpg	item.1.quantity	ADD_ROW_FIELD	1	<missing>
+00002099.jpg	item.1.amountVnd	ADD_ROW_FIELD	39500	<missing>
+00002099.jpg	item.1.category	ADD_ROW_FIELD	Shopping	<missing>
+00002140.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	cówg TY TNHH MiNIðT+2P 1⁄IT NAM
+00002140.jpg	date	CORRECT	2023-05-09	2023-05-09
+00002140.jpg	totalVnd	EDIT	23000	<missing>
+00002140.jpg	item.1.name	EDIT	Chuoi Bolaven (trai)	Phun! Bolaven (tA) ft 4,000 4,
+00002140.jpg	item.1.quantity	CORRECT	1	1
+00002140.jpg	item.1.amountVnd	EDIT	4000	4
+00002140.jpg	item.1.category	EDIT	Food	Other
+00002140.jpg	item.2.name	EDIT	Sandwich lua mach 4M	Sandwich |Ud Maan i 13,000
+00002140.jpg	item.2.quantity	CORRECT	1	1
+00002140.jpg	item.2.amountVnd	EDIT	13000	13009
+00002140.jpg	item.2.category	EDIT	Food	Other
+00002140.jpg	item.3.name	EDIT	XXRedCPheo40gr	\\xãeo0ffeBA0gr-, 1 /
+00002140.jpg	item.3.quantity	CORRECT	1	1
+00002140.jpg	item.3.amountVnd	CORRECT	6000	6000
+00002140.jpg	item.3.category	EDIT	Food	Other
+00002546.jpg	merchant	EDIT	Saigon Co.op	Saigon Co. op
+00002546.jpg	date	CORRECT	2023-01-30	2023-01-30
+00002546.jpg	totalVnd	EDIT	8900	<missing>
+00002546.jpg	item.1.name	EDIT	Bun tuoi 500gBAKHANH	pT
+00002546.jpg	item.1.quantity	CORRECT	1	1
+00002546.jpg	item.1.amountVnd	EDIT	8900	911873961
+00002546.jpg	item.1.category	EDIT	Food	Other
+00002546.jpg	item.2	DELETE_ROW	<missing>	NV: 26333 - So HD:
+00002632.jpg	merchant	EDIT	PHUC LONG	can P. Linh Chiêu
+00002632.jpg	date	EDIT	2023-01-08	2003-01-08
+00002632.jpg	totalVnd	CORRECT	95000	95000
+00002632.jpg	item.1.name	EDIT	Milk Tea Cold	#PG: 17
+00002632.jpg	item.1.quantity	CORRECT	1	1
+00002632.jpg	item.1.amountVnd	EDIT	45000	3102230103198
+00002632.jpg	item.1.category	EDIT	Food	Other
+00002632.jpg	item.2.name	EDIT	PL Tea Latte Cold (L)	Milk Tea Cold 1
+00002632.jpg	item.2.quantity	CORRECT	1	1
+00002632.jpg	item.2.amountVnd	EDIT	50000	45000
+00002632.jpg	item.2.category	EDIT	Food	Other
+00002632.jpg	item.3	DELETE_ROW	<missing>	1 PL Tea Latte Cold (L) 1
+00002906.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	r CÔNG TY THHH MINBTOr WIT HAM
+00002906.jpg	date	CORRECT	2022-12-26	2022-12-26
+00002906.jpg	totalVnd	EDIT	26000	<missing>
+00002906.jpg	item.1.name	EDIT	Keo Play Vi dua hau	(MPT;
+00002906.jpg	item.1.quantity	CORRECT	1	1
+00002906.jpg	item.1.amountVnd	EDIT	26000	0
+00002906.jpg	item.1.category	EDIT	Food	Other
+00003116.jpg	merchant	CORRECT	Hako Food & Drink	Hako Food & Drink
+00003116.jpg	date	CORRECT	2022-10-11	2022-10-11
+00003116.jpg	totalVnd	CORRECT	15000	15000
+00003116.jpg	item.1.name	EDIT	Bánh tráng trộn	SPT:
+00003116.jpg	item.1.quantity	CORRECT	1	1
+00003116.jpg	item.1.amountVnd	EDIT	15000	84913913561
+00003116.jpg	item.1.category	EDIT	Food	Other
+00004895.jpg	merchant	CORRECT	Hako Food & Drink	Hako Food & Drink
+00004895.jpg	date	EDIT	2022-10-15	<missing>
+00004895.jpg	totalVnd	EDIT	63000	<missing>
+00004895.jpg	item.1.name	EDIT	Trà Xoài(L)	Trà Xoài(L) 28,000
+00004895.jpg	item.1.quantity	CORRECT	1	1
+00004895.jpg	item.1.amountVnd	EDIT	28000	7
+00004895.jpg	item.1.category	EDIT	Food	Other
+00004895.jpg	item.2.name	ADD_ROW_FIELD	Trà sữa Phô Mai(L, Topping: Trân Châu Đen )	<missing>
+00004895.jpg	item.2.quantity	ADD_ROW_FIELD	1	<missing>
+00004895.jpg	item.2.amountVnd	ADD_ROW_FIELD	35000	<missing>
+00004895.jpg	item.2.category	ADD_ROW_FIELD	Food	<missing>
+00005659.jpg	merchant	CORRECT	Saigon Co.op	Saigon Co.op
+00005659.jpg	date	EDIT	2023-01-07	2002-01-01
+00005659.jpg	totalVnd	EDIT	26400	0
+00005659.jpg	item.1.name	ADD_ROW_FIELD	Nuoc tkhiet DASANI pet 5	<missing>
+00005659.jpg	item.1.quantity	ADD_ROW_FIELD	6	<missing>
+00005659.jpg	item.1.amountVnd	ADD_ROW_FIELD	26400	<missing>
+00005659.jpg	item.1.category	ADD_ROW_FIELD	Food	<missing>
+00006284.jpg	merchant	EDIT	HAKO food & drink	Ne Ban many ve Ngày: 31 thd 1,
+00006284.jpg	date	EDIT	2023-01-31	<missing>
+00006284.jpg	totalVnd	CORRECT	25000	25000
+00006284.jpg	item.1.name	EDIT	Lẩu mì	86 HD:
+00006284.jpg	item.1.quantity	CORRECT	1	1
+00006284.jpg	item.1.amountVnd	EDIT	25000	130006
+00006284.jpg	item.1.category	EDIT	Food	Other
+00006284.jpg	item.2	DELETE_ROW	<missing>	Thành tiàn:
+00008251.jpg	merchant	EDIT	PHUC LONG	2 Kha Van Can P. Linh Chiéu
+00008251.jpg	date	CORRECT	2023-01-10	2023-01-10
+00008251.jpg	totalVnd	CORRECT	55000	55000
+00008251.jpg	item.1.name	EDIT	Longan Tea- Lotus (L)	BPG. DL
+00008251.jpg	item.1.quantity	CORRECT	1	1
+00008251.jpg	item.1.amountVnd	EDIT	55000	6878
+00008251.jpg	item.1.category	EDIT	Food	Other
+00008251.jpg	item.2	DELETE_ROW	<missing>	Longan Tea- Lotus (L) 1

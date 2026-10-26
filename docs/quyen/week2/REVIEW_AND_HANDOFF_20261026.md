@@ -7,7 +7,7 @@
 
 Batch trên laptop: cửa hàng 3/12, ngày 8/12, tổng 4/12, món đủ trường 0/19. Chỉ ảnh 00003116 đã đối chiếu trong phiên; chưa duyệt đủ nhãn độc lập. Ghi nhận metadata bị nhận thành món, cảnh báo tổng/status cũ, thông báo ảnh hỏng dài và lỗi CRLF đáp án. Đã khôi phục đáp án nguyên byte HEAD để chạy bộ đo; git cuối buổi vẫn báo M, không ghi clean.
 
-Transcript đầy đủ, CSV từng giao dịch và ảnh có dữ liệu chi tiết giữ trong ZIP do Quyền lưu; không đưa vào commit này. Commit chỉ công bố tóm tắt review. Không chứa file .class hoặc bản build.
+Cập nhật sau khi Quyền cho phép công bố trong repo nội bộ nhóm: đã bổ sung 62 tệp log kiểm thử/CSV/ảnh tại evidence/machine1-20261026/, giữ nguyên dữ liệu thử từ ZIP. Không đưa transcript PowerShell đầy đủ do bộ xét duyệt tự động từ chối; bản đó vẫn trong ZIP gốc. Không đưa file .class. Xem README bộ minh chứng và REMAINING_WORK_20261026.md.
 
 ## Trung / máy 2
 Đã review a01402466fa63333eecdd83b91f8cdfbc6ad5113: thêm 8 ảnh và mục lục, không đổi code. Sao chép nguyên các hồ sơ đã tồn tại trên nhánh Trung vào nhánh tích hợp, giữ provenance. Xem docs/trung/week2/ACCEPTANCE_20261025.md. Đã có log 387 kiểm tra trên cùng 34f0088; còn Display Scale/độ phân giải, xác nhận restart, batch laptop đủ 12 ảnh. Không dùng ảnh cũ nghiệm thu code mới.
