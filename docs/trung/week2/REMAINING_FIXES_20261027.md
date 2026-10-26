@@ -9,3 +9,7 @@ Bổ sung 5 assertions quanh hủy OCR: fixture có cửa hàng/ngày/cảnh bá
 Minh chứng tự động không thay thế kiểm tra thủ công trên laptop: nhập bản nháp với cửa hàng/ngày/tổng và đủ tên/số lượng/thành tiền/danh mục; chụp trước; chọn ảnh, hủy khi OCR đang chạy; chụp sau và đối chiếu mọi trường, cảnh báo, không có giao dịch mới. Nếu OCR xong quá nhanh, không gọi đó là ca hủy OCR; dùng test engine có trì hoãn để xác nhận tự động. Không xóa dữ liệu người dùng hoặc buộc chạy lại toàn bộ benchmark ảnh thật.
 
 PR #10 đã chứa bản sửa status tương đương; Quyền cần tránh ghép trùng và giữ bổ sung kiểm thử/minh chứng khi tích hợp. Chưa merge main, chưa chốt độ chính xác ảnh thật hoặc hai laptop trên cùng SHA cuối. Log CI được đưa vào hồ sơ, nhưng log thô trên laptop sau sửa vẫn chưa được người dùng gửi.
+
+## Kết quả CI đã xác nhận
+
+[Run 40369741880](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40369741880) PASS cả 800 và 2500 ms. Head 93c1596dba4703c11d71c125613bcd701900d38b; checkout merge thử e10ce8d3fa730048244bb6e0b5d03c5032be386a vào base daed5d2. Mỗi job: 156 + 137 + 39 = 332 assertions, thêm model contract/JVM restart. Có dòng PASS cancel draft snapshot: all control/item values preserved; late output ignored; no CSV. Đã đọc cả hai log, lưu nguyên văn do GitHub trả về tại evidence/20261027/ci-40369741880-800-pass.log và ci-40369741880-2500-pass.log. Đây là log CI thực tế sau bản sửa, không phải log laptop hay benchmark ảnh thật. Các đoạn 'cần CI/chưa PASS' phía trên mô tả lúc chuẩn bị thay đổi; kết quả hiện tại được thay bằng mục này.
