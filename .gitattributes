@@ -11,3 +11,5 @@
 *.jar binary
 # Answer files are SHA-256 verified byte-for-byte on every OS.
 tests/fixtures/receiptvqa-12/*.properties text eol=lf
+# Preserve archived evidence bytes across Windows/Linux checkout (same policy as PR #10).
+docs/**/evidence/** -text

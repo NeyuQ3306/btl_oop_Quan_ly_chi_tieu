@@ -3,11 +3,12 @@ on:
   push:
     branches: [feat/trung-week2-ui-ocr]
     paths:
+      - '.gitattributes'
       - 'src/**'
       - 'tests/**'
       - '.github/workflows/trung-week2-ui-ocr.yml'
   pull_request:
-    paths: ['src/**', 'tests/**', '.github/workflows/trung-week2-ui-ocr.yml']
+    paths: ['.gitattributes', 'src/**', 'tests/**', '.github/workflows/trung-week2-ui-ocr.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +44,8 @@ jobs:
         run: |
           git rev-parse HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Cannot identify source commit' }
-          if (git status --porcelain --untracked-files=no) { throw 'Tracked files dirty' }
+          $dirty = git status --porcelain --untracked-files=no
+          if ($dirty) { $dirty; git diff --stat; throw 'Tracked files dirty' }
       - name: Run all Windows checks including delayed save and retry
         shell: cmd
         run: call tests\run-trung-week2.cmd
