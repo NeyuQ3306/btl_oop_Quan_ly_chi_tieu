@@ -60,6 +60,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
             ReceiptDraft second = extractOnce(prepared, 6, true);
             if (Thread.currentThread().isInterrupted()) return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
             ReceiptDraft third = extractOnce(imagePath, 6, true);
+            if (Thread.currentThread().isInterrupted()) return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
             ReceiptDraft selected = preferPrepared(second, first) ? second : first;
             if (score(third) > score(selected)) selected = third;
             java.util.ArrayList<String> warnings=new java.util.ArrayList<>(selected.getWarnings());
