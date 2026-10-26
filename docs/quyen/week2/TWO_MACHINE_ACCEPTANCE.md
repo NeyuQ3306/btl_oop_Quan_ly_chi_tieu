@@ -4,6 +4,9 @@ Quyết định thống nhất ngày 24/10/2026. Tài liệu này quy định ph
 
 ## Cập nhật điều phối — 26/10/2026
 
+**CI tích hợp đã PASS:** [runner chung 40283994617](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40283994617) và [runner Trung 40283998943](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40283998943), mỗi workflow đủ hai mức 800/2500ms, trên đúng e38c8f2f6e2fef785ddc9b11c34f38404448b2f0. Chốt SHA này cho đợt chạy lại hai laptop; commit hồ sơ sau đó không đổi source/tests. Chưa có nghiệm thu laptop trên SHA mới.
+
+
 - PR #9 tại dc0bab593c629b3ad2a8c899872d8533afac1bdf đã được review và merge vào nhánh tích hợp tại **e38c8f2f6e2fef785ddc9b11c34f38404448b2f0**. Đây là SHA ứng viên mới để hai máy chạy lại sau khi CI tích hợp PASS; chưa phải nghiệm thu hai laptop hoàn tất.
 - Hồ sơ máy 1 đã kiểm tra từ ZIP machine1-acceptance-20261026-135552.zip: 18 ảnh, 4 thư mục runner, 387 kiểm tra PASS trên 34f0088. Giữ bản đầy đủ cục bộ, chưa công bố transcript/CSV chi tiết. Xem [tổng hợp review](REVIEW_AND_HANDOFF_20261026.md).
 - Máy 2 đã bổ sung 8 ảnh của phiên 25/10 tại a014024; còn Scale/độ phân giải, xác nhận restart và batch Windows.
@@ -26,7 +29,7 @@ Cả hai máy đều phải thử đầu-cuối; phần chú trọng không thay
 
 - Quyền tích hợp các thay đổi đã review của PR #6 và #7 vào PR #8, kiểm tra CI bản tích hợp rồi công bố **SHA đầy đủ** dùng chung.
 - Ngày 25/10 đã tích hợp nguyên lịch sử Trung c99b485b1b32dd6b7a7c31337d82b34528f663a9 và Đại 0f6e63df2eb014e70636174dd9cd4420bb16a592; giữ Việt hóa và sửa bố cục báo cáo. Runner chung chạy thêm DaiOcrBatchReportTest.
-- **SHA nghiệm thu chung: 34f0088261446b8eb64501ace62e4bf2741f9584.** Đây là commit code được CI kiểm tra. Commit hồ sơ sau nó không đổi code; hai máy vẫn checkout đúng SHA này. Xem [biên bản tích hợp/CI](INTEGRATION_20261025.md).
+- **SHA chung cũ (lịch sử ngày 25/10): 34f0088261446b8eb64501ace62e4bf2741f9584.** Đây là commit code được CI kiểm tra. Commit hồ sơ sau nó không đổi code; hai máy vẫn checkout đúng SHA này. Xem [biên bản tích hợp/CI](INTEGRATION_20261025.md).
 - Dùng bản sao repo dành cho kiểm thử, dữ liệu mẫu riêng trên từng máy. Sao lưu dữ liệu đang dùng; không xóa hoặc ghi đè CSV cá nhân để chuẩn bị ca thử.
 - Nếu code thay đổi sau nghiệm thu, ghi SHA mới và xác định các ca cần chạy lại; không gắn kết quả cũ cho code mới.
 
@@ -113,8 +116,8 @@ Mỗi người sao chép mẫu dưới đây vào thư mục evidence của mìn
 
 | Máy | Trạng thái đợt chung |
 | --- | --- |
-| Quyền — máy 1 | Chờ thực chạy và biên bản trên SHA 34f0088 |
-| Trung — máy 2 | Chờ SHA chung và biên bản trên SHA đó |
+| Quyền — máy 1 | Đã kiểm tra ZIP trên 34f0088; chờ chạy lại các ca ảnh hưởng trên e38c8f2 |
+| Trung — máy 2 | Đã có log/8 ảnh trên 34f0088; còn DPI/restart/batch và các ca ảnh hưởng trên e38c8f2 |
 
 Log laptop Quyền ở 1c8a422, CI ở d475609 và ảnh Trung đã bàn giao là minh chứng các lần trước; không tự chuyển thành PASS cho đợt chung mới. Chỉ kết luận đạt khi đủ hai biên bản cùng SHA, kiểm thử tự động và thao tác thủ công có bằng chứng, lỗi ảnh hưởng dữ liệu đã xử lý và có review.
 
