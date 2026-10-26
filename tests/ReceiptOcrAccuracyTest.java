@@ -12,6 +12,13 @@ public final class ReceiptOcrAccuracyTest {
     private static void check(boolean value,String message){checks++;if(!value)throw new AssertionError(message);}
     public static void main(String[] args)throws Exception {
         var p=new ReceiptTextParser();
+        var cash=p.parse("SHOP\nCà phê 18,000\nTIỀN MẶT 18,000");
+        check(cash.getItems().size()==1,"inline cash is not a purchased item");
+        check(cash.getTotalVnd()==18000,"cash supports total only when actual items agree");
+        check(cash.getWarnings().stream().anyMatch(w->w.contains("suy ra")),"cash-derived total disclosed");
+        check(p.parse("SHOP\nCà phê 18,000\nTIỀN MẶT 50,000").getTotalVnd()==null,"cash tender is not necessarily total");
+        check(p.parse("SHOP\nTIEN MAT 18,000").getItems().isEmpty(),"cash alone cannot manufacture purchase");
+        check(p.parse("SHOP\nTIEN MAT 18,000").getTotalVnd()==null,"cash alone cannot manufacture total");
         String badImage=TesseractReceiptExtractor.failureMessage(1,"Error in pixRead: image file not found /private/path\n".repeat(50));
         check(badImage.contains("PNG/JPG"),"corrupt image has actionable guidance");
         check(badImage.length()<220 && !badImage.contains("/private") && !badImage.contains("\n"),"engine stderr never overflows public feedback");

@@ -41,7 +41,7 @@ public final class ReceiptTextParser {
             "^\\d{1,3}\\s+\\p{L}.*\\s+\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|vnd))?$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern CASH_LABEL = Pattern.compile(
-            "^(?:tien mat|cash|tra bang tien mat|thanh toan tien mat)\\s*[:：]?$");
+            "^(?:tien mat|cash|tra bang tien mat|thanh toan tien mat)\\s*[:：]?(?:\\s+([\\d.,]+(?:\\s*(?:vnd|đ|₫))?))?$");
     private final KeywordClassifier classifier = new KeywordClassifier();
 
     public ReceiptDraft parse(String text) {
@@ -111,9 +111,11 @@ public final class ReceiptTextParser {
                 continue;
             }
             if (metadata || isHeader(n) || DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find()) { pendingName = null; candidatePosition++; continue; }
-            if (CASH_LABEL.matcher(n).matches()) {
+            Matcher cashLabel = CASH_LABEL.matcher(n);
+            if (cashLabel.matches()) {
                 afterSummary = true;
-                cashNextLine = true;
+                cashNextLine = cashLabel.group(1) == null;
+                if (!cashNextLine) cashCandidate = parseVnd(cashLabel.group(1));
                 continue;
             }
             if (foreignReceipt) { candidatePosition++; continue; }
@@ -426,7 +428,7 @@ public final class ReceiptTextParser {
                 || n.matches("^(?:so|no)\\s*[:：]\\s*\\d+.*");
     }
     private static boolean isNonItem(String n) {
-        return (EXCLUDED_LINE.matcher(n).find() && !n.startsWith("vat ")) || isMetadata(n) || n.matches("^\\d+[.)]?$" )
+        return CASH_LABEL.matcher(n).matches() || (EXCLUDED_LINE.matcher(n).find() && !n.startsWith("vat ")) || isMetadata(n) || n.matches("^\\d+[.)]?$" )
                 || n.matches("^(?:ma hang|ma sp|barcode|qr code)\\b.*");
     }
     private static boolean isPossibleMerchant(String line, String n) {
