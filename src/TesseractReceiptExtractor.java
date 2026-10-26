@@ -19,9 +19,11 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
     private final long timeoutMillis;
     private final int outputLimitBytes;
     private final int pageSegmentationMode;
+    private boolean automatic;
 
     public TesseractReceiptExtractor() {
         this(System.getenv().getOrDefault("TESSERACT_CMD", "tesseract"), DEFAULT_TIMEOUT_MS, DEFAULT_OUTPUT_LIMIT, configuredPsm());
+        automatic = System.getenv("TESSERACT_PSM") == null || System.getenv("TESSERACT_PSM").isBlank();
     }
 
     public TesseractReceiptExtractor(String executable) {
@@ -46,6 +48,60 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
 
     @Override
     public ReceiptDraft extract(Path imagePath) {
+        if (!automatic) return extractOnce(imagePath, pageSegmentationMode, false);
+        ReceiptDraft first = extractOnce(imagePath, 4, false);
+        if (Thread.currentThread().isInterrupted() || imagePath == null || !Files.isRegularFile(imagePath)) return first;
+        Path prepared = null;
+        try {
+            // Do not multiply resource/engine failures into additional attempts.
+            if (first.getWarnings().stream().anyMatch(w -> w.startsWith("OCR quá") || w.startsWith("Không khởi chạy")
+                    || w.startsWith("Tesseract thất bại") || w.startsWith("Đầu ra OCR") || w.startsWith("Ảnh vượt"))) return first;
+            prepared = ReceiptImagePreparation.prepare(imagePath);
+            ReceiptDraft second = extractOnce(prepared, 6, true);
+            if (Thread.currentThread().isInterrupted()) return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
+            ReceiptDraft third = extractOnce(imagePath, 6, true);
+            ReceiptDraft selected = preferPrepared(second, first) ? second : first;
+            if (score(third) > score(selected)) selected = third;
+            java.util.ArrayList<String> warnings=new java.util.ArrayList<>(selected.getWarnings());
+            if(!java.util.Objects.equals(first.getTotalVnd(),second.getTotalVnd())
+                    || !java.util.Objects.equals(first.getTotalVnd(),third.getTotalVnd()))
+                warnings.add("Các lượt OCR đọc tổng tiền khác nhau; đã chọn theo cấu trúc và tổng món, cần đối chiếu ảnh trước khi lưu.");
+            return new ReceiptDraft(selected.getReceiptId(), selected.getMerchant(), selected.getPurchaseDate(),
+                    selected.getTotalVnd(), selected.getItems(), warnings);
+        } catch (IOException ex) { return first; }
+        catch (InterruptedException ex) { Thread.currentThread().interrupt();return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại."); }
+        finally { if(prepared!=null)try{Files.deleteIfExists(prepared);}catch(IOException ignored){} }
+    }
+
+    static boolean preferPrepared(ReceiptDraft candidate, ReceiptDraft original) {
+        if(score(candidate)!=score(original))return score(candidate)>score(original);
+        // Preserve original wording when both readings agree on all numeric fields.
+        if(!java.util.Objects.equals(candidate.getPurchaseDate(),original.getPurchaseDate())
+                || !java.util.Objects.equals(candidate.getTotalVnd(),original.getTotalVnd())
+                || candidate.getItems().size()!=original.getItems().size())return true;
+        for(int i=0;i<candidate.getItems().size();i++) {
+            var a=candidate.getItems().get(i);var b=original.getItems().get(i);
+            if(!java.util.Objects.equals(a.getQuantity(),b.getQuantity()) || !java.util.Objects.equals(a.getLineAmountVnd(),b.getLineAmountVnd()))return true;
+        }
+        return false;
+    }
+
+    // Rank only visible structure/arithmetic. No expected answers, file names or product dictionary.
+    static int score(ReceiptDraft draft) {
+        int score = draft.getTotalVnd()==null ? 0 : 30;
+        if(draft.getPurchaseDate()!=null)score+=5;
+        long sum=0;boolean complete=!draft.getItems().isEmpty();
+        for(ReceiptItemDraft item:draft.getItems()) {
+            boolean valid=item.getQuantity()!=null&&item.getLineAmountVnd()!=null;
+            if(valid)score+=8;else{score-=6;complete=false;}
+            try{if(item.getLineAmountVnd()!=null)sum=Math.addExact(sum,item.getLineAmountVnd());}catch(ArithmeticException ex){complete=false;}
+        }
+        if(complete&&draft.getTotalVnd()!=null&&sum==draft.getTotalVnd())score+=100;
+        score-=Math.min(30,draft.getWarnings().size()*2);
+        return score;
+    }
+
+    private ReceiptDraft extractOnce(Path imagePath, int psm, boolean tsv) {
         if (imagePath == null) return missing("Chưa chọn ảnh hóa đơn.");
         if (!Files.isRegularFile(imagePath) || !Files.isReadable(imagePath)) {
             return missing("Không tìm thấy hoặc không đọc được ảnh: " + imagePath);
@@ -61,8 +117,12 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         Thread outputThread = null;
         Thread errorThread = null;
         try {
-            process = new ProcessBuilder(executable, imagePath.toAbsolutePath().toString(), "stdout",
-                    "-l", "vie+eng", "--psm", Integer.toString(pageSegmentationMode)).start();
+            java.util.ArrayList<String> command = new java.util.ArrayList<>(List.of(executable, imagePath.toAbsolutePath().toString(), "stdout",
+                    "-l", "vie+eng", "--psm", Integer.toString(psm)));
+            if(tsv) { command.add("-c"); command.add("tessedit_create_tsv=1"); }
+            ProcessBuilder builder = new ProcessBuilder(command);
+            builder.environment().putIfAbsent("OMP_THREAD_LIMIT", "2");
+            process = builder.start();
             final ByteArrayOutputStream captured = new ByteArrayOutputStream();
             final ByteArrayOutputStream errors = new ByteArrayOutputStream();
             final AtomicBoolean tooLarge = new AtomicBoolean(false);
@@ -83,7 +143,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
                 return missing("Tesseract thất bại (exit " + process.exitValue()
                         + "). Kiểm tra vie/eng.traineddata. " + detail);
             }
-            return parser.parse(captured.toString(StandardCharsets.UTF_8));
+            return parser.parse(tsv ? fromTsv(captured.toString(StandardCharsets.UTF_8)) : captured.toString(StandardCharsets.UTF_8));
         } catch (IOException e) {
             return missing("Không khởi chạy được Tesseract; kiểm tra PATH/TESSERACT_CMD: " + e.getMessage());
         } catch (InterruptedException e) {
@@ -98,6 +158,35 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
             if (outputThread != null && outputThread.isAlive()) outputThread.interrupt();
             if (errorThread != null && errorThread.isAlive()) errorThread.interrupt();
         }
+    }
+
+    static String fromTsv(String data) {
+        StringBuilder output=new StringBuilder();
+        java.util.ArrayList<String[]> words=new java.util.ArrayList<>();String previous="";
+        for(String line:data.split("\\R")) {
+            String[] cells=line.split("\\t",12);
+            if(cells.length<12 || !cells[0].equals("5") || cells[11].isBlank())continue;
+            String key=cells[1]+"/"+cells[2]+"/"+cells[3]+"/"+cells[4];
+            if(!previous.equals(key)&&!words.isEmpty()){appendWords(output,words);words.clear();}
+            previous=key;words.add(cells);
+        }
+        appendWords(output,words);return output.toString();
+    }
+    private static void appendWords(StringBuilder out, java.util.List<String[]> words) {
+        int lo=0,hi=words.size();
+        while(lo<hi && edgeNoise(words.get(lo)))lo++;
+        while(hi>lo && edgeNoise(words.get(hi-1)))hi--;
+        if(hi-lo>=2 && words.get(hi-1)[11].matches("\\p{L}{1,2}")
+                && words.get(hi-2)[11].matches("\\d{1,3}(?:[.,]\\d{3})+[%*]"))hi--;
+        for(int i=lo;i<hi;i++){if(i>lo)out.append(' ');out.append(words.get(i)[11]);}
+        if(lo<hi)out.append('\n');
+    }
+    private static boolean edgeNoise(String[] word) {
+        String text=word[11];
+        if(text.matches("(?i)(?:RM|MYR|USD|SGD|EUR|GBP|AUD|CAD|JPY|KRW|CNY|THB|IDR|HKD|PHP|INR|VND|[€$£¥₹₫đ])"))return false;
+        if(text.matches(".*\\d.*") || text.equals(")") || text.endsWith(")"))return false;
+        if(!text.matches(".*\\p{L}.*"))return true;
+        try{return text.length()<=3 && Double.parseDouble(word[10])<45;}catch(NumberFormatException ex){return false;}
     }
 
     private static int configuredPsm() {

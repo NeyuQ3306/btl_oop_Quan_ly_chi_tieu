@@ -87,17 +87,17 @@ try {
     $files = @(
         "src/ReceiptDraft.java","src/ReceiptItemDraft.java","src/ReceiptExtractor.java",
         "src/KeywordClassifier.java","src/MockReceiptExtractor.java",
-        "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java",
+        "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java","src/ReceiptImagePreparation.java",
         "tests/ReceiptOcrWeek1Test.java","tests/OcrContractCompileTest.java",
         "tests/ReceiptOcrLayoutTest.java","tests/ReceiptOcrPhotoTest.java",
         "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java",
-        "tests/ReceiptOcrWeek2Test.java","tests/DaiOcrEvaluate.java","tests/DaiOcrEvaluateTest.java","tests/DaiOcrSyntheticDemo.java","tests/DaiOcrBatchReport.java","tests/DaiOcrBatchReportTest.java"
+        "tests/ReceiptOcrWeek2Test.java","tests/ReceiptOcrAccuracyTest.java","tests/DaiOcrEvaluate.java","tests/DaiOcrEvaluateTest.java","tests/DaiOcrSyntheticDemo.java","tests/DaiOcrBatchReport.java","tests/DaiOcrBatchReportTest.java"
     )
     $compileResult = Invoke-NativeCapture "javac" (@("-encoding", "UTF-8", "-d", $classes) + $files)
     $compileResult.Output | Add-Content -Encoding UTF8 $testLog
     if ($compileResult.ExitCode -ne 0) { throw "Biên dịch Java thất bại, xem test-results.txt" }
     foreach ($test in @("ReceiptOcrWeek1Test","OcrContractCompileTest",
-                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest","ReceiptOcrWeek2Test","DaiOcrEvaluateTest","DaiOcrBatchReportTest")) {
+                        "ReceiptOcrLayoutTest","ReceiptOcrPhotoTest","ReceiptOcrCategoryTest","DaiOcrSummaryTest","ReceiptOcrWeek2Test","ReceiptOcrAccuracyTest","DaiOcrEvaluateTest","DaiOcrBatchReportTest")) {
         ("TEST " + $test) | Add-Content -Encoding UTF8 $testLog
         $testResult = Invoke-NativeCapture "java" @("-cp", $classes, $test)
         $testResult.Output | Add-Content -Encoding UTF8 $testLog
