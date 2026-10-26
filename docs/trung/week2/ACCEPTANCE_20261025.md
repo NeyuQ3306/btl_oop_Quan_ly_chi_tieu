@@ -22,7 +22,7 @@ Tổng 387 checks/assertions định lượng PASS. Không suy diễn thành đ�
 - Lọc Education: 1 giao dịch/15000, biểu đồ chỉ một danh mục.
 - Tìm KHONG_CO_DU_LIEU_123: 0 giao dịch/0 VND, biểu đồ cũ được xóa.
 
-Ảnh gốc đã được cung cấp trong phiên review ngày 25/10; chưa đính kèm PNG trong commit này. Không coi mô tả thay thế toàn bộ minh chứng ảnh.
+Đã bổ sung [8 ảnh PNG và mục lục](evidence/20261025/screenshots/README.md) ngày 26/10. Đây là ảnh phiên kiểm tra 25/10, không phải nghiệm thu bản OCR mới.
 
 ## Vấn đề còn mở / bàn giao
 - Đại: sửa trích xuất dòng món của 00003116.jpg; kiểm tra raw OCR, lọc metadata/số điện thoại khỏi dòng hàng; đo lại bộ ảnh thực tế. Chưa có kết quả batch Windows 12 ảnh trong hồ sơ này.
