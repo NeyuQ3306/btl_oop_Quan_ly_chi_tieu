@@ -2,6 +2,16 @@
 
 Quyết định thống nhất ngày 24/10/2026. Tài liệu này quy định phân công và cách ghi minh chứng cho đợt nghiệm thu chung.
 
+## Cập nhật điều phối — 26/10/2026
+
+- PR #9 tại dc0bab593c629b3ad2a8c899872d8533afac1bdf đã được review và merge vào nhánh tích hợp tại **e38c8f2f6e2fef785ddc9b11c34f38404448b2f0**. Đây là SHA ứng viên mới để hai máy chạy lại sau khi CI tích hợp PASS; chưa phải nghiệm thu hai laptop hoàn tất.
+- Hồ sơ máy 1 đã kiểm tra từ ZIP machine1-acceptance-20261026-135552.zip: 18 ảnh, 4 thư mục runner, 387 kiểm tra PASS trên 34f0088. Giữ bản đầy đủ cục bộ, chưa công bố transcript/CSV chi tiết. Xem [tổng hợp review](REVIEW_AND_HANDOFF_20261026.md).
+- Máy 2 đã bổ sung 8 ảnh của phiên 25/10 tại a014024; còn Scale/độ phân giải, xác nhận restart và batch Windows.
+- Các phần dưới ghi ngày 24–25/10 là lịch sử. Code đã đổi: không dùng kết quả 34f0088 để đánh dấu PASS cho bản mới.
+- Trên cả hai máy: chạy runner mới; thử OCR Hako trước sửa; hủy khi OCR nhiều lượt và đọc lại; tổng lệch → sửa khớp → kiểm tra cả cảnh báo lẫn status/hộp xác nhận; thêm/xóa/sửa món; lưu, khóa lưu lặp, lịch sử/thống kê và đóng hẳn/mở lại; ca SL=0.5; ảnh hỏng và hủy chọn tệp. Đo đủ 12 ảnh, lưu cấu hình TESSERACT_PSM (để trống dùng tự động), Tesseract/ngôn ngữ/hash và COMPLETE.txt.
+- Chụp cấu hình Display và ảnh sau restart trên từng laptop. Không yêu cầu nhập lại ca đã lưu vào CSV cũ: dùng dữ liệu thử riêng và ghi mốc ban đầu, không xóa/ghi đè dữ liệu cá nhân.
+- PR #8 giữ Draft; chưa merge main. Word/slide cuối sau khi app hoàn thiện.
+
 ## Phân công
 
 | Người | Trách nhiệm |
@@ -30,7 +40,7 @@ Trong clone dành cho kiểm thử, cất công việc local trước khi chuy�
 git fetch origin
 if ($LASTEXITCODE -ne 0) { throw 'git fetch failed' }
 if (git status --porcelain) { throw 'Repo có thay đổi local; hãy cất công việc trước' }
-git switch --detach 34f0088261446b8eb64501ace62e4bf2741f9584
+git switch --detach e38c8f2f6e2fef785ddc9b11c34f38404448b2f0
 if ($LASTEXITCODE -ne 0) { throw 'Không chuyển được SHA chung' }
 ```
 
