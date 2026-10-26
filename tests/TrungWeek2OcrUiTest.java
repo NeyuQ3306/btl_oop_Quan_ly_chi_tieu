@@ -119,6 +119,15 @@ public final class TrungWeek2OcrUiTest extends Application {
         check(!Files.exists(csv), "mismatch does not write CSV");
         field("#receipt-total").setText("30000");
         check(!((TextArea) editor().getScene().lookup("#receipt-warnings")).getText().contains("lệch tổng"), "correction removes stale mismatch again");
+        check(!status().contains("khác tổng"), "editing total clears stale validation error before save");
+        check(!Files.exists(csv), "editing corrected total does not save");
+        field("#receipt-total").setText("30002"); save().fire();
+        check(status().contains("khác tổng"), "save revalidates a still-invalid edited total");
+        field("#receipt-merchant").setText("Edited merchant");
+        check(!status().contains("khác tổng"), "merchant edit invalidates previous validation feedback");
+        save().fire();
+        check(status().contains("khác tổng"), "clearing feedback does not bypass validation");
+        field("#receipt-total").setText("30000");
         mode = 1; acceptNextDialog(); window.readImage(image);
         await(this::idle, () -> {
             check(field("#receipt-total").getText().equals("30000"), "empty engine result preserves draft");
@@ -129,6 +138,8 @@ public final class TrungWeek2OcrUiTest extends Application {
     }
     private void afterFailure() {
         check(status().contains("engine test failure"), "exception visible");
+        field("#receipt-merchant").setText("After OCR error");
+        check(status().contains("engine test failure"), "editing preserves OCR failure information");
         check(field("#receipt-total").getText().equals("30000"), "exception preserves edited data");
         mode = 3; acceptNextDialog(); window.readImage(image);
         await(() -> cancelStarted.get() && editor().getScene().lookup("#receipt-cancel-ocr").isVisible(), () -> {
