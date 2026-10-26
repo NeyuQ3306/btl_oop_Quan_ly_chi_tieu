@@ -1,0 +1,9 @@
+JDK 21.0.12; Linux
+PASS 42 OCR assertions
+PASS 23 layout assertions
+PASS 30 user-photo assertions
+PASS 20 category assertions
+PASS 36 week2 assertions
+PASS 26 accuracy/layout/preprocessing checks
+PASS 4 evaluation scenarios
+PASS 5 batch detail assertions

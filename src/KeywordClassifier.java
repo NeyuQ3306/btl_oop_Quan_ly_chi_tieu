@@ -11,7 +11,7 @@ public final class KeywordClassifier {
             "bun", "mi", "pho", "com", "suon", "hu tieu", "tom", "pepsi",
             "tra da", "tra sua", "ca phe", "cafe", "coffee", "banh", "sua tuoi",
             "nuoc ep", "nuoc ngot", "chao", "ga ran", "bun bo", "do an", "pizza",
-            "grabfood", "bun sing", "mi gion", "com bat buu"
+            "tea", "milk", "tra", "nuoc", "sandwich", "keo", "chuoi", "xuc xich", "grabfood", "bun sing", "mi gion", "com bat buu"
     };
     private static final String[] TRANSPORT = {
             "grab", "be xe", "taxi", "xe buyt", "ve xe", "ve tau",
@@ -34,7 +34,7 @@ public final class KeywordClassifier {
             "wifi", "phi dich vu", "tien nha", "tien thue nha"
     };
     private static final String[] SHOPPING = {
-            "vinmart", "winmart", "ao thun", "quan ao", "giay dep",
+            "bcr", "ban chai", "num", "vinmart", "winmart", "ao thun", "quan ao", "giay dep",
             "do gia dung", "my pham", "tui xach"
     };
 
