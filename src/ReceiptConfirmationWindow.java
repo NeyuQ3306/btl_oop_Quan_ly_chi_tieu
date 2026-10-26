@@ -40,6 +40,7 @@ public class ReceiptConfirmationWindow {
     private List<String> warningMessages = List.of();
     private Task<?> activeTask;
     private boolean saving;
+    private boolean validationErrorShown;
 
     private static class Row {
         final StringProperty name = new SimpleStringProperty("");
@@ -132,13 +133,13 @@ public class ReceiptConfirmationWindow {
             table.getItems().add(row);
             table.getSelectionModel().select(row);
             table.scrollTo(row);
-            updateTotals();
+            draftEdited();
         });
         Button remove = new Button("Xóa món đã chọn");
         remove.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
         remove.setOnAction(e -> {
             table.getItems().remove(table.getSelectionModel().getSelectedItem());
-            updateTotals();
+            draftEdited();
         });
         totals.setWrapText(true);
         warnings.setEditable(false);
@@ -167,7 +168,10 @@ public class ReceiptConfirmationWindow {
         stage.setMinWidth(760);
         stage.setMinHeight(580);
         stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
-        billTotal.textProperty().addListener((o, old, value) -> updateTotals());
+        billTotal.textProperty().addListener((o, old, value) -> draftEdited());
+        merchant.textProperty().addListener((o, old, value) -> draftEdited());
+        date.valueProperty().addListener((o, old, value) -> draftEdited());
+        date.getEditor().textProperty().addListener((o, old, value) -> draftEdited());
         if (bindings.categories().isEmpty()) {
             status.setText("Chưa tải được danh mục. Cần khôi phục categories.txt hoặc truyền danh mục từ module dữ liệu.");
         }
@@ -233,11 +237,15 @@ public class ReceiptConfirmationWindow {
         result.quantity.set(quantity);
         result.amount.set(amount);
         result.category.set(category);
-        result.amount.addListener((o, old, value) -> updateTotals());
+        result.amount.addListener((o, old, value) -> draftEdited());
+        result.name.addListener((o, old, value) -> draftEdited());
+        result.quantity.addListener((o, old, value) -> draftEdited());
+        result.category.addListener((o, old, value) -> draftEdited());
         return result;
     }
 
     private void load(ReceiptEditorState data) {
+        validationErrorShown = false;
         requestId = data.requestId() == null ? UUID.randomUUID() : data.requestId();
         merchant.setText(data.merchant() == null ? "" : data.merchant());
         date.setValue(data.purchaseDate());
@@ -259,6 +267,15 @@ public class ReceiptConfirmationWindow {
         if (merchant.getText().isBlank() && table.getItems().isEmpty()
                 && billTotal.getText().isBlank() && date.getValue() == null) return true;
         return ask("Thay bản đang sửa?", "Dữ liệu chưa xác nhận trong cửa sổ này sẽ bị thay thế.");
+    }
+
+    // Editing invalidates feedback from the previous validation, not OCR/storage outcomes.
+    private void draftEdited() {
+        updateTotals();
+        if (validationErrorShown && activeTask == null && !attempt.hasAttempt() && !attempt.isSaved()) {
+            validationErrorShown = false;
+            status.setText("Dữ liệu đã thay đổi. Hãy xác nhận lại để kiểm tra trước khi lưu.");
+        }
     }
 
     private void updateTotals() {
@@ -337,7 +354,10 @@ public class ReceiptConfirmationWindow {
                         + ". Bản này được giữ nguyên để thử lại cùng mã; không tạo hóa đơn mới trước khi kiểm tra lịch sử.");
             });
             start(task);
-        } catch (RuntimeException ex) { status.setText(message(ex)); }
+        } catch (RuntimeException ex) {
+            validationErrorShown = !attempt.hasAttempt() && !attempt.isSaved();
+            status.setText(message(ex));
+        }
     }
 
     private void chooseImage() {
@@ -399,6 +419,7 @@ public class ReceiptConfirmationWindow {
     }
 
     private void busy(Task<?> task, String text) {
+        validationErrorShown = false;
         activeTask = task;
         editor.setDisable(true);
         save.setDisable(true);
