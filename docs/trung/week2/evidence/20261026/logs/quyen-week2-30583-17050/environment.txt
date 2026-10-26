@@ -1,0 +1,7 @@
+e38c8f2f6e2fef785ddc9b11c34f38404448b2f0
+
+Microsoft Windows [Version 10.0.26300.9711]
+openjdk version "21.0.12" 2026-07-21 LTS
+OpenJDK Runtime Environment Temurin-21.0.12+8 (build 21.0.12+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.12+8 (build 21.0.12+8-LTS, mixed mode, sharing)
+javac 21.0.12

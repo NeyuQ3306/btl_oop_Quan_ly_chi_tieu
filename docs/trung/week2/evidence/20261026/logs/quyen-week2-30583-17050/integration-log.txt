@@ -1,0 +1,9 @@
+PASS: 32 week2 OCR assertions
+UTF8_CHECK=Cà phê, số lượng, thành tiền
+PASS: 26 OCR accuracy/layout/preprocessing checks
+PASS: 4 evaluation scenarios
+PASS: 5 batch detail assertions
+PASS: artificial image -> native Tesseract -> draft (not real-photo accuracy)
+PASS Quyen week2 fresh JVM: 2 rows, 70000 VND, Food 55000 / Education 15000
+PASS 22 Quyen week2 native OCR UI CSV checks; synthetic image, not real-photo accuracy
+PASS 14 Vietnamese UI and legacy-category compatibility checks
