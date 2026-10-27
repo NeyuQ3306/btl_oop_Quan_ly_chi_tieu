@@ -83,8 +83,10 @@ jobs:
           $classes = (Get-ChildItem build -Directory -Filter 'quyen-week2-*' | Select-Object -First 1).FullName + '/classes'
           & .venv-ocr/Scripts/python.exe tools/receipt_ocr.py --models build/deliberately-missing-models build/demo4/photos/00003116.jpg 2> build/missing-model-stderr.txt
           if ($LASTEXITCODE -eq 0) { throw 'Missing model must fail without downloading or fabricating OCR' }
-          java -cp $classes DaiOcrBatchReport build/demo4/photos build/dai-real-local
-          if ($LASTEXITCODE -ne 0) { throw 'Local OCR measurement failed' }
+          & ./tests/run-demo4-windows.ps1
+          $demoResults = Get-ChildItem build -Directory -Filter 'demo4-measure-*' | Select-Object -First 1
+          if (!$demoResults -or !(Test-Path "$($demoResults.FullName)/results/COMPLETE.txt")) { throw 'Demo measurement incomplete' }
+          Copy-Item "$($demoResults.FullName)/results" build/dai-real-local -Recurse
           Get-Content build/dai-real-local/accuracy.csv
           Get-Content build/dai-real-local/fields.tsv
           Get-Content build/dai-real-local/warnings.tsv
@@ -110,6 +112,7 @@ jobs:
             build/dai-real-after/COMPLETE.txt
             build/dai-real-local/**
             build/demo4.zip
+            build/demo4-measure-*/environment.txt
             build/missing-model-stderr.txt
             build/dai-twelve-final/**
           if-no-files-found: warn

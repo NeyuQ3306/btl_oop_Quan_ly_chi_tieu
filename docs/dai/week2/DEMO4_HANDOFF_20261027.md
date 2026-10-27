@@ -64,6 +64,8 @@ Demo trong bản sao thư mục ứng dụng với CSV riêng, không xóa dữ 
 
 ## Ổn định và tiêu chí nghiệm thu
 
+Demo4ConfirmedSaveTest đưa bốn trạng thái đã sửa đúng theo đáp án qua adapter lưu thật: kiểm tra từng tên/ngày/cửa hàng/số lượng/thành tiền, tổng sau 3 ảnh là 64400 và sau 4 ảnh là 90400, Food và retry không trùng. Đây là test trạng thái sau sửa, không mô phỏng thao tác sửa tay trên laptop.
+
 Tests bổ sung: tiến trình con thật bị timeout/hủy/đầu ra quá lớn/sai protocol/thoát lỗi trên Windows; thiếu executable giữ draft. UI dùng engine giả lập để kiểm tra thông báo quá thời gian, ảnh hỏng, thiếu Python/model: dữ liệu đang sửa còn nguyên, vẫn sửa/lưu tay được, không tự lưu. Kiểm thử native Tesseract→UI→CSV hiện có kiểm tra sửa dữ liệu, retry và đọc lại JVM. Đây là các lớp kiểm thử riêng, không đánh đồng lỗi giả lập với OCR ảnh thật.
 
 Trên mỗi laptop, nhập sẵn một dòng thủ công rồi thử Hủy OCR, chọn ảnh hỏng, thiếu Python hoặc model trong bản sao demo; kiểm tra dữ liệu cũ còn nguyên, có thông báo, sửa tay/lưu hoạt động. Khôi phục môi trường và thử lại ảnh trước buổi demo. Timeout native được kiểm tra bằng subprocess có thời hạn ngắn trong suite, không cần đợi 90 giây mỗi buổi.
