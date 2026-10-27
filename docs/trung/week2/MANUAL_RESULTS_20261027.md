@@ -52,3 +52,9 @@ SHA-256 ZIP: `80bfb96683a71c4ca538046af7c8fccd5d227d90582ea17a2cad96b3dadd4710`.
 - Chưa có ảnh xóa Món tạm sau 153236. Ảnh một món 153138/153156 có thời điểm sớm hơn nên không dùng để chứng minh xóa món. Cần bổ sung ảnh sau xóa, còn Giữ nguyên/1/1000, tổng 1 món/1000.
 - Ba ảnh mới không kèm CSV mới; kết luận hash không đổi ở mục trước chỉ áp dụng phiên ZIP trước đó. Không suy ra đã lưu hoặc CSV hiện tại không đổi từ ba ảnh này.
 - [Hash ảnh bổ sung](evidence/manual-followup-20261027/SHA256SUMS.txt); giữ nguyên manifest đợt trước.
+
+## Xác nhận bổ sung của người chạy
+
+Sau khi được hỏi trực tiếp ảnh một món có phải chụp sau thao tác xóa Món tạm hay không, Trung trả lời «đúng». Ghi nhận ca xóa món theo xác nhận của người chạy, kèm ảnh trạng thái còn Giữ nguyên / SL 1 / thành tiền 1000, tổng 1 món / 1000.
+
+Phân biệt mức chứng cứ: ảnh thể hiện trạng thái cuối; thứ tự thao tác xóa được Trung xác nhận trong hội thoại, không được suy ra từ timestamp tên ảnh. Các ghi chú thiếu ảnh xóa ở trên là đánh giá trước xác nhận này. Không yêu cầu chụp lại; mục thêm/xóa được ghi nhận đã thực hiện theo xác nhận người chạy. Ca giữ nháp qua lỗi OCR vẫn có cặp ảnh trước/sau đã đối chiếu. Việc này không bổ sung snapshot CSV mới, không xác minh cảnh báo backend OCR bổ sung, và không thay thế nghiệm thu hai laptop hoặc review của Quyền.
