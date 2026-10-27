@@ -49,11 +49,11 @@ prepare-demo4 tạo **build/demo4.zip** gồm đúng 4 ảnh, 4 đáp án cạnh
 
 run-demo4-windows.ps1 xác minh hash 4 ảnh/đáp án, biên dịch, ghi SHA/môi trường và results/timings.csv (mili giây từ trước đến sau extract, gồm Tesseract + bổ sung). Mỗi lần tạo thư mục mới build/demo4-measure-*. COMPLETE.txt mới xác nhận đo đủ; chưa có COMPLETE thì bỏ lần đo. Không ghi đè bằng chứng. Lệnh chỉ đo/ghi báo cáo, không tự lưu chi tiêu.
 
-Đại và Trung mỗi người chạy một lần trên đúng SHA chung. Điền kết quả thực vào bảng sau; CI không thay laptop:
+Quyền và Trung mỗi người chạy một lần trên đúng SHA chung. Điền kết quả thực vào bảng sau; CI không thay laptop:
 
 | Máy / SHA / chế độ | 00003116 ms | 00002140 ms | 00005659 ms | 00002906 ms | Bằng chứng |
 | --- | --- | --- | --- | --- | --- |
-| Đại — chờ chạy thực tế | chưa đo | chưa đo | chưa đo | chưa đo | environment.txt + timings.csv |
+| Quyền — chờ chạy thực tế | chưa đo | chưa đo | chưa đo | chưa đo | environment.txt + timings.csv |
 | Trung — chờ chạy thực tế | chưa đo | chưa đo | chưa đo | chưa đo | environment.txt + timings.csv |
 
 Demo trong bản sao thư mục ứng dụng với CSV riêng, không xóa dữ liệu thật. Ghi tổng và số dòng ban đầu. Với từng ảnh: đọc → đối chiếu → sửa như bảng → kiểm tra chưa lưu thì thống kê chưa đổi → bấm Lưu → kiểm tra tăng đúng số dòng/tiền → thử bấm lại không nhân đôi → đóng/mở ứng dụng để kiểm tra dữ liệu còn đúng.
@@ -70,7 +70,7 @@ Tests bổ sung: tiến trình con thật bị timeout/hủy/đầu ra quá lớ
 
 Trên mỗi laptop, nhập sẵn một dòng thủ công rồi thử Hủy OCR, chọn ảnh hỏng, thiếu Python hoặc model trong bản sao demo; kiểm tra dữ liệu cũ còn nguyên, có thông báo, sửa tay/lưu hoạt động. Khôi phục môi trường và thử lại ảnh trước buổi demo. Timeout native được kiểm tra bằng subprocess có thời hạn ngắn trong suite, không cần đợi 90 giây mỗi buổi.
 
-Chưa đánh dấu nghiệm thu hai laptop hoặc đã đo thời gian máy thật khi chưa có log. Quyền review/tích hợp/chốt SHA chung; Đại và Trung thực hiện nghiệm thu máy thật. Không bắt buộc OCR cả 4 ảnh đúng 100%; sau sửa phải lưu/thống kê đúng. Giữ PR Draft cho đến quyết định của Quyền.
+Chưa đánh dấu nghiệm thu hai laptop hoặc đã đo thời gian máy thật khi chưa có log. Quyền và Trung thực hiện nghiệm thu trên hai laptop cùng SHA; Quyền điều phối review/tích hợp/chốt SHA chung. Không bắt buộc OCR cả 4 ảnh đúng 100%; sau sửa phải lưu/thống kê đúng. Giữ PR Draft cho đến quyết định của Quyền.
 
 ## Kết quả CI đã xác minh
 

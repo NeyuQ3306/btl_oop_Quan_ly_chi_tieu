@@ -20,4 +20,4 @@ SHA256 artifact do GitHub trả: 5196a4a89b96c78ac6a3679ff869636c75954863b885120
 Artifact có build/demo4.zip và báo cáo. Hết hạn dự kiến 25/01/2027; sau đó tái tạo bằng prepare-demo4.py với hash đã pin.
 ZIP gồm đúng 4 ảnh + 4 đáp án, manifest, hướng dẫn/ghi công/giấy phép CC BY-NC-SA 4.0.
 
-Máy thật Đại/Trung: CHƯA CHẠY. Không dùng CI thay nghiệm thu hai laptop. Quyền chốt SHA tích hợp.
+Hai laptop của Quyền và Trung: CHƯA CHẠY. Không dùng CI thay nghiệm thu hai laptop. Quyền chốt SHA tích hợp.
