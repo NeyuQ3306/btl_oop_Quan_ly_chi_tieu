@@ -1,0 +1,6 @@
+PowerShell=5.1.26100.9711
+JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.12.8-hotspot
+JAVAFX_LIB=E:\PTIT\CSDL\openjfx-21.0.12_windows-x64_bin-sdk\javafx-sdk-21.0.12\lib
+TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+TESSERACT_PSM=
+Display=1920x1080; Scale=125%

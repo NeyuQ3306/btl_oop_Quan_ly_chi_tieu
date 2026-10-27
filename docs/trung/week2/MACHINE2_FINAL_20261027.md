@@ -1,5 +1,7 @@
 # Trung — hồ sơ laptop 2, ngày 27/10/2026
 
+> Cập nhật cuối phiên: xem [kết quả thủ công và ZIP đã đối chiếu](MANUAL_RESULTS_20261027.md). Các mục chờ bên dưới mô tả thời điểm trước bổ sung; trạng thái hiện tại và giới hạn được ghi trong báo cáo mới.
+
 **Kết luận: kiểm thử tự động PASS; luồng ảnh thật → sửa → CSV → lịch sử/thống kê có minh chứng. Chưa xác nhận hoàn tất toàn bộ checklist thủ công hoặc nghiệm thu hai máy.** Hồ sơ này bổ sung kết quả máy Trung vào bản chung, không thay kết luận của Quyền/người review.
 
 Đã bổ sung [checklist hoàn tất ca thủ công và hồ sơ](MANUAL_CLOSURE_20261027.md): ca SL 0.5/hai danh mục, lệch tổng, sửa/thêm/xóa món, hủy/lỗi, mở lại và metadata. Các ca mới vẫn chờ người chạy thực hiện. Bản vá bước ghi phiên bản Java của runner được thêm sau bộ minh chứng gốc; chưa có kết quả Windows cho bản vá. Giữ nguyên 37 file gốc và manifest, không thay thế kết quả đo qua workaround bằng kết quả chưa chạy.

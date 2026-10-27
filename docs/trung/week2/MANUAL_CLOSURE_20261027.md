@@ -1,5 +1,7 @@
 # Bổ sung nghiệm thu laptop Trung — checklist thao tác
 
+> Cập nhật cuối phiên: xem [kết quả thủ công và ZIP đã đối chiếu](MANUAL_RESULTS_20261027.md). Các mục chờ bên dưới mô tả thời điểm trước bổ sung; trạng thái hiện tại và giới hạn được ghi trong báo cáo mới.
+
 Trạng thái ban đầu: **chưa chạy các ca dưới đây**. Hai ảnh tổng hợp gửi lúc 21:47 ngày 27/10 là yêu cầu công việc, không phải kết quả kiểm thử. Không chuyển checklist thành PASS nếu chưa có quan sát và file/ảnh tương ứng.
 
 ## Phạm vi và thứ tự
