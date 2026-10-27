@@ -1,30 +1,31 @@
-# Đại — khởi động tuần 3, 27/10/2026
+# Đại — tuần 3, cập nhật 27/10/2026
 
-Theo mục 5 ROADMAP: cải thiện ảnh/parser/từ khóa từ lỗi đo được; đánh giá trước/sau; ghi bố cục chưa hỗ trợ và tập vấn đáp. Yêu cầu demo 3+1 của Quyền vẫn là phạm vi bản bàn giao. Không mở rộng engine hoặc bộ ảnh lớn.
+Theo mục 5 ROADMAP: sửa lỗi OCR/parser/phân loại dựa trên lỗi đo được; ghi trước/sau, giới hạn bố cục và nội dung vấn đáp. Phạm vi giữ nguyên demo 3+1 của Quyền; không mở rộng engine hoặc bộ ảnh.
 
-## Mốc nguồn
-Nhánh xuất phát: feat/quyen-week2-integration tại ebda9eea14764686ed2e813147b11a2a807885ff.
-Source tích hợp được Quyền chốt: b3d8af893866698f485e814d4475c8c4f0df6b7b.
-Bằng chứng đo ảnh Windows gần nhất: ffcb76c, workflow40478616546, 4 ảnh demo.
-Bộ12 tại f05d16b: Tesseract4/19 món, OCR bổ sung7/19; tổng10/12→11/12. Đây là dữ liệu phát triển, không phải holdout và không gán cho source tích hợp mới.
+## Mốc nguồn và baseline
 
-## Công việc và điều kiện hoàn thành
-| Việc | Trạng thái | Điều kiện |
+Nhánh công việc: `docs/dai-week3-ocr`, xuất phát từ `feat/quyen-week2-integration` tại `ebda9eea14764686ed2e813147b11a2a807885ff`. Source tích hợp Quyền chốt: `b3d8af893866698f485e814d4475c8c4f0df6b7b`.
+
+Baseline 12 ảnh tại `f05d16b` (Windows): Tesseract đủ trường 4/19 món, tổng đúng 10/12; OCR bổ sung đủ trường 7/19 món, tổng đúng 11/12. Đây là tập phát triển, không phải holdout và không phải phép đo trên source tuần 3.
+
+## Tiến độ tuần 3
+
+| Việc | Trạng thái | Bằng chứng / việc còn lại |
 | --- | --- | --- |
-| Chốt hồ sơ lỗi, baseline và giải thích module | Đã soạn | Có liên kết bằng chứng, không trộn môi trường/SHA |
-| Điều tra thiếu dòng DASANI do bố cục tên và SL/tiền tách dòng | Chưa triển khai thay đổi | Tái hiện đầu ra; quy tắc tổng quát; không dò tên ảnh/đáp án |
-| Rà phân loại tên viết tắt như XXRedCPheo40gr | Chưa triển khai thay đổi | Không ép Food chỉ vì đó là đáp án; giữ Other khi không đủ ngữ nghĩa |
-| So sánh trước/sau nếu sửa nhận dạng | Chờ bản thử nghiệm | Cùng ảnh, đáp án, môi trường; đo thêm thời gian và trường bị giảm chất lượng |
-| Đánh giá độc lập theo ROADMAP | Chưa thực hiện | Tập nhỏ chưa dùng chỉnh thuật toán, có đáp án được người khác duyệt; không mở bộ lớn lúc này |
-| Vấn đáp OCR, dữ liệu thiếu và phân loại | Đã có bản nháp | Đại đối chiếu code và tập diễn giải |
-| Báo cáo/slide cuối | Chờ bản app cuối | Quyền ghép Word, Trung ghép UI/slide; không gắn ảnh cũ cho bản mới |
+| Chốt hồ sơ lỗi, baseline và giải thích module | Đã cập nhật | Xem [hồ sơ lỗi](ERROR_BASELINE.md), [OCR/vấn đáp](OCR_EXPLANATION.md) và [nhật ký kết quả](PROGRESS_20261027.md). |
+| Sửa lỗi rơi dòng DASANI ở ảnh 00005659 | Đã sửa và đo trên demo4 | Bản sửa nối dòng barcode với dòng số liệu kế tiếp, chấp nhận hậu tố OCR rất hẹp trong ngữ cảnh đó và giữ cảnh báo. Trên cùng ảnh: trước 0/1 dòng món, sau 1/1; SL6, thành tiền/tổng 26.400đ đúng. Tên vẫn cần chỉnh tay. |
+| Hồi quy parser và tích hợp Windows | Đã đạt CI | Run 40517891782, cả Windows 800ms và 2500ms thành công; 42 kiểm tra OCR/layout/preprocessing trên cấu hình 2500ms. Xem PR để biết log/artifact. |
+| Đo lại cả 12 ảnh với cùng baseline | Chưa hoàn thành | CI lần này đo bốn ảnh demo. Cần chạy chế độ `measure_twelve` trên Windows và lưu đủ CSV/hash/môi trường; chưa được tuyên bố mức cải thiện trên bộ12. |
+| Kiểm tra phân loại tên viết tắt XXRedCPheo40gr | Chưa sửa | Giữ nguyên hành vi an toàn; chưa đủ bằng chứng để đổi luật chung mà không ép sai danh mục. |
+| Nghiệm thu hai laptop | Chờ Quyền và Trung | CI không thay thế kiểm tra trên máy của hai bạn. |
+| Báo cáo/slide cuối | Chờ app và ảnh cuối | Quyền ghép Word, Trung ghép UI/slide; cập nhật ảnh ứng dụng từ đúng SHA cuối. |
 
-Nghiệm thu hai laptop: Quyền và Trung. Đại hỗ trợ ảnh/đáp án/môi trường và sửa lỗi OCR được báo. Không đánh dấu v1.0 hoặc hoàn tất tuần3 từ hồ sơ khởi động.
+Nghiệm thu của Quyền và Trung là bước của hai bạn. Đại phụ trách sửa OCR, ảnh/đáp án, bằng chứng đo và giải thích giới hạn. PR chưa merge; không đánh dấu xong toàn bộ tuần 3 cho tới khi hoàn thành đo 12 ảnh và nhận xét các mục nghiệm thu còn lại.
 
-## Thứ tự xử lý
-1. Giữ nguyên bản demo3+1 và các bằng chứng12 ảnh.
-2. Ưu tiên lỗi thiếu dòng hơn việc mở rộng engine; chỉ chọn sửa có thể giải thích và kiểm tra hồi quy.
-3. Bản thử nghiệm không đạt hoặc làm sai tiền/dư dòng thì không đưa vào bản nộp.
-4. Quyền review/tích hợp; không tự merge main.
+## Thứ tự hoàn tất
 
-Đọc [hồ sơ lỗi](ERROR_BASELINE.md) và [phần OCR/vấn đáp](OCR_EXPLANATION.md).
+1. Chạy lại bộ 12 ảnh hiện có trên Windows cùng toolchain, đáp án và scorer đã ghi ở baseline; lưu artifact đầy đủ.
+2. So sánh riêng độ đúng món/trường, tổng, dòng thêm/xóa và thời gian; không gộp số trường sửa thành số click.
+3. Kiểm tra lỗi rơi dòng không làm sai tổng, phát sinh dòng thừa hoặc thay đổi ảnh khác.
+4. Gửi Quyền review/tích hợp; không tự merge main.
+
