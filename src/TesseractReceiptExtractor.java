@@ -48,6 +48,18 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
 
     @Override
     public ReceiptDraft extract(Path imagePath) {
+        ReceiptDraft primary = extractTesseract(imagePath);
+        String python = System.getenv("RECEIPT_OCR_PYTHON");
+        if (!automatic || python == null || python.isBlank() || Thread.currentThread().isInterrupted()
+                || imagePath == null || !Files.isRegularFile(imagePath)) return primary;
+        try { return LocalReceiptOcr.supplement(primary, imagePath, python); }
+        catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
+        }
+    }
+
+    private ReceiptDraft extractTesseract(Path imagePath) {
         if (!automatic) return extractOnce(imagePath, pageSegmentationMode, false);
         ReceiptDraft first = extractOnce(imagePath, 4, false);
         if (Thread.currentThread().isInterrupted() || imagePath == null || !Files.isRegularFile(imagePath)) return first;

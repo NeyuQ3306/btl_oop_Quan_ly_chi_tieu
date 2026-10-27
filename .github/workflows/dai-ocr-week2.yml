@@ -57,7 +57,7 @@ jobs:
       - name: OCR regression and artificial image
         run: |
           mkdir -p build/ocr
-          javac -encoding UTF-8 -d build/ocr src/ReceiptDraft.java src/ReceiptItemDraft.java src/ReceiptExtractor.java src/KeywordClassifier.java src/MockReceiptExtractor.java src/ReceiptTextParser.java src/TesseractReceiptExtractor.java src/ReceiptImagePreparation.java tests/ReceiptOcr*Test.java tests/OcrContractCompileTest.java tests/DaiOcr*.java
+          javac -encoding UTF-8 -d build/ocr src/ReceiptDraft.java src/ReceiptItemDraft.java src/ReceiptExtractor.java src/KeywordClassifier.java src/MockReceiptExtractor.java src/ReceiptTextParser.java src/TesseractReceiptExtractor.java src/LocalReceiptOcr.java src/ReceiptImagePreparation.java tests/ReceiptOcr*Test.java tests/OcrContractCompileTest.java tests/DaiOcr*.java
           for test in ReceiptOcrWeek1Test OcrContractCompileTest ReceiptOcrLayoutTest ReceiptOcrPhotoTest ReceiptOcrCategoryTest DaiOcrSummaryTest ReceiptOcrWeek2Test DaiOcrEvaluateTest DaiOcrBatchReportTest; do java -cp build/ocr "$test"; done
           java -cp build/ocr DaiOcrSyntheticDemo build/synthetic
           java -cp build/ocr DaiOcrEvaluate build/synthetic build/accuracy.csv

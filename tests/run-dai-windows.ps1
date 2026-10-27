@@ -87,7 +87,7 @@ try {
     $files = @(
         "src/ReceiptDraft.java","src/ReceiptItemDraft.java","src/ReceiptExtractor.java",
         "src/KeywordClassifier.java","src/MockReceiptExtractor.java",
-        "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java","src/ReceiptImagePreparation.java",
+        "src/ReceiptTextParser.java","src/TesseractReceiptExtractor.java","src/LocalReceiptOcr.java","src/ReceiptImagePreparation.java",
         "tests/ReceiptOcrWeek1Test.java","tests/OcrContractCompileTest.java",
         "tests/ReceiptOcrLayoutTest.java","tests/ReceiptOcrPhotoTest.java",
         "tests/ReceiptOcrCategoryTest.java","tests/DaiOcrSummary.java","tests/DaiOcrSummaryTest.java",
@@ -139,4 +139,3 @@ try {
 } finally {
     Pop-Location
 }
-

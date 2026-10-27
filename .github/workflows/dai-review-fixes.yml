@@ -2,14 +2,14 @@ name: Dai review fixes - Windows integration and real receipts
 on:
   push:
     branches: [fix/dai-review-ocr-warnings, fix/dai-review26-followup]
-    paths: ['src/**', 'tests/**', 'tools/setup-ocr-models.ps1', '.gitattributes', '.github/workflows/dai-review-fixes.yml']
+    paths: ['src/**', 'tests/**', 'tools/**', '.gitattributes', '.github/workflows/dai-review-fixes.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -59,19 +59,22 @@ jobs:
           if ((Import-Csv build/dai-real-after/accuracy.csv).Count -ne 12) { throw 'Expected twelve results' }
           Get-Content build/dai-real-after/accuracy.csv
           Get-Content build/dai-real-after/fields.tsv
-      - name: Compare pinned language models on the same Windows engine and photos
+      - uses: actions/setup-python@v5
+        if: matrix.save_delay_ms == 800
+        with:
+          python-version: '3.11'
+      - name: Install optional local OCR and compare same photos
         if: matrix.save_delay_ms == 800
         shell: pwsh
         run: |
-          Get-FileHash 'C:\Program Files\Tesseract-OCR\tessdata\eng.traineddata'
-          Get-FileHash 'C:\Program Files\Tesseract-OCR\tessdata\vie.traineddata'
-          & ./tools/setup-ocr-models.ps1 -Destination build/pinned-models
-          $env:TESSDATA_PREFIX = (Resolve-Path build/pinned-models).Path
+          & ./tools/setup-ocr-local.ps1
+          $env:RECEIPT_OCR_PYTHON = (Resolve-Path '.venv-ocr/Scripts/python.exe').Path
           $classes = (Get-ChildItem build -Directory -Filter 'quyen-week2-*' | Select-Object -First 1).FullName + '/classes'
-          java -cp $classes DaiOcrBatchReport build/receiptvqa-12 build/dai-real-pinned
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned-model measurement failed' }
-          Get-Content build/dai-real-pinned/accuracy.csv
-          Get-Content build/dai-real-pinned/fields.tsv
+          java -cp $classes DaiOcrBatchReport build/receiptvqa-12 build/dai-real-local
+          if ($LASTEXITCODE -ne 0) { throw 'Local OCR measurement failed' }
+          Get-Content build/dai-real-local/accuracy.csv
+          Get-Content build/dai-real-local/fields.tsv
+          Get-Content build/dai-real-local/warnings.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -87,5 +90,5 @@ jobs:
             build/dai-real-after/warnings.tsv
             build/dai-real-after/image-hashes.tsv
             build/dai-real-after/COMPLETE.txt
-            build/dai-real-pinned/**
+            build/dai-real-local/**
           if-no-files-found: warn

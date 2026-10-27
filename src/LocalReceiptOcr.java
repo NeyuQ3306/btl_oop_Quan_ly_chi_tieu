@@ -1,0 +1,106 @@
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Optional local recognition; JavaFX/model/CSV contracts remain unchanged. */
+final class LocalReceiptOcr {
+    private LocalReceiptOcr() { }
+
+    static ReceiptDraft supplement(ReceiptDraft primary, Path image, String python) throws InterruptedException {
+        Process process = null;
+        try {
+            process = new ProcessBuilder(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
+                    image.toAbsolutePath().toString()).start();
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            AtomicBoolean overflow = new AtomicBoolean();
+            Process child = process;
+            Thread stdout = new Thread(() -> {
+                try (var stream = child.getInputStream()) {
+                    byte[] buffer = new byte[8192]; int count;
+                    while ((count = stream.read(buffer)) != -1) {
+                        if (output.size() + count > 2 * 1024 * 1024) { overflow.set(true); child.destroyForcibly(); break; }
+                        output.write(buffer, 0, count);
+                    }
+                } catch (IOException e) { overflow.set(true); }
+            }, "local-ocr-output");
+            Thread stderr = new Thread(() -> {
+                try (var stream = child.getErrorStream()) { stream.transferTo(java.io.OutputStream.nullOutputStream()); }
+                catch (IOException ignored) { }
+            }, "local-ocr-errors");
+            stdout.setDaemon(true); stderr.setDaemon(true); stdout.start(); stderr.start();
+            if (!process.waitFor(90, TimeUnit.SECONDS)) return warning(primary, "OCR bổ sung quá thời gian; giữ kết quả Tesseract để sửa tay.");
+            stdout.join(2000); stderr.join(2000);
+            if (stdout.isAlive() || stderr.isAlive() || overflow.get() || process.exitValue() != 0)
+                return warning(primary, "OCR bổ sung chưa sẵn sàng; chạy lại bước cài đặt. Đang giữ kết quả Tesseract.");
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            String payload=output.toString(StandardCharsets.UTF_8);
+            if (!payload.startsWith("RECEIPT_OCR_V1\n"))
+                return warning(primary,"Đầu ra OCR bổ sung không hợp lệ; giữ kết quả Tesseract.");
+            return choose(primary, new ReceiptTextParser().parse(payload.substring("RECEIPT_OCR_V1\n".length())));
+        } catch (IOException e) {
+            return warning(primary, "Không khởi chạy được OCR bổ sung; kiểm tra Python. Đang giữ kết quả Tesseract.");
+        } finally {
+            if (process != null && process.isAlive()) {
+                process.descendants().forEach(p -> p.destroyForcibly());
+                process.destroyForcibly();
+            }
+        }
+    }
+
+    static ReceiptDraft choose(ReceiptDraft primary, ReceiptDraft alternative) {
+        if (TesseractReceiptExtractor.score(alternative) <= TesseractReceiptExtractor.score(primary)) return primary;
+        List<ReceiptItemDraft> items = new ArrayList<>(alternative.getItems());
+        // The Latin recognizer can omit Vietnamese accents. Preserve existing Vietnamese
+        // spelling only for aligned, similar names with independently matching quantities/amounts.
+        boolean preserved = false;
+        if (Objects.equals(primary.getTotalVnd(), alternative.getTotalVnd())
+                && primary.getItems().size() == items.size()) {
+            for (int i=0; i<items.size(); i++) {
+                var a=primary.getItems().get(i); var b=items.get(i);
+                if (a.getQuantity()!=null && b.getQuantity()!=null && a.getQuantity().compareTo(b.getQuantity())==0
+                        && a.getLineAmountVnd()!=null && a.getLineAmountVnd().equals(b.getLineAmountVnd())
+                        && !a.getName().matches("\\p{ASCII}*") && similar(a.getName(),b.getName())) {
+                    items.set(i,a); preserved=true;
+                }
+            }
+        }
+        var warnings=new ArrayList<>(alternative.getWarnings());
+        warnings.add("Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.");
+        if (preserved) warnings.add("Giữ cách viết tiếng Việt từ Tesseract ở các dòng khớp số lượng/thành tiền; cần kiểm tra dấu và tên món.");
+        if (!Objects.equals(primary.getTotalVnd(), alternative.getTotalVnd()))
+            warnings.add("Hai bộ OCR đọc tổng khác nhau; phải đối chiếu ảnh trước khi lưu.");
+        return new ReceiptDraft(primary.getReceiptId(), alternative.getMerchant(), alternative.getPurchaseDate(),
+                alternative.getTotalVnd(),items,warnings);
+    }
+
+    private static boolean similar(String a, String b) {
+        // A wrapped modifier may be truncated by the supplemental recognizer.
+        // Match the base name only when its parenthesis is visibly unfinished.
+        if (b.contains("(") && !b.contains(")") && a.contains("(") && a.contains(")")
+                && b.indexOf('(')>4 && a.indexOf('(')>4)
+            return similar(a.substring(0,a.indexOf('(')),b.substring(0,b.indexOf('(')));
+        a=fold(a); b=fold(b);
+        if(a.length()>300 || b.length()>300) return false;
+        int[] prev=new int[b.length()+1];for(int j=0;j<prev.length;j++)prev[j]=j;
+        for(int i=1;i<=a.length();i++) {
+            int[] next=new int[b.length()+1];next[0]=i;
+            for(int j=1;j<=b.length();j++)next[j]=Math.min(Math.min(prev[j]+1,next[j-1]+1),prev[j-1]+(a.charAt(i-1)==b.charAt(j-1)?0:1));
+            prev=next;
+        }
+        return prev[b.length()]<=Math.max(a.length(),b.length())*.25;
+    }
+    private static String fold(String s) {
+        return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","")
+                .replace('đ','d').replace('Đ','D').toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+"," ").strip();
+    }
+    private static ReceiptDraft warning(ReceiptDraft d, String message) {
+        var warnings=new ArrayList<>(d.getWarnings());warnings.add(message);
+        return new ReceiptDraft(d.getReceiptId(),d.getMerchant(),d.getPurchaseDate(),d.getTotalVnd(),d.getItems(),warnings);
+    }
+}

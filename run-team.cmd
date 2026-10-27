@@ -3,6 +3,7 @@ setlocal
 chcp 65001 >nul
 title Quan ly chi tieu
 cd /d "%~dp0"
+if not defined RECEIPT_OCR_PYTHON if exist ".venv-ocr\Scripts\python.exe" if exist "runtime\receipt-ocr-models\latin_PP-OCRv5_mobile_rec\inference.pdiparams" set "RECEIPT_OCR_PYTHON=%CD%\.venv-ocr\Scripts\python.exe"
 if not defined JAVA_HOME (
   echo Hay dat JAVA_HOME den thu muc cai JDK 21.
   exit /b 1
