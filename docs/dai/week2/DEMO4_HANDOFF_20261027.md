@@ -17,7 +17,7 @@ Tất cả món dùng Food (giao diện tiếng Việt: Ăn uống). Thành ti�
 
 ## OCR hiện tại sai gì và thao tác sửa
 
-Mốc đo tham chiếu Windows f05d16b, bật OCR bổ sung; xem workflow 40439238877. Kết quả có thể khác theo môi trường, luôn đối chiếu ảnh.
+Đã đo lại 4 ảnh trên Windows ffcb76c, bật OCR bổ sung; xem workflow 40478616546. Kết quả khớp mốc f05d16b. Kết quả có thể khác theo môi trường, luôn đối chiếu ảnh.
 
 | Ảnh | Đã quan sát | Người demo thực hiện |
 | --- | --- | --- |
@@ -71,3 +71,18 @@ Tests bổ sung: tiến trình con thật bị timeout/hủy/đầu ra quá lớ
 Trên mỗi laptop, nhập sẵn một dòng thủ công rồi thử Hủy OCR, chọn ảnh hỏng, thiếu Python hoặc model trong bản sao demo; kiểm tra dữ liệu cũ còn nguyên, có thông báo, sửa tay/lưu hoạt động. Khôi phục môi trường và thử lại ảnh trước buổi demo. Timeout native được kiểm tra bằng subprocess có thời hạn ngắn trong suite, không cần đợi 90 giây mỗi buổi.
 
 Chưa đánh dấu nghiệm thu hai laptop hoặc đã đo thời gian máy thật khi chưa có log. Quyền review/tích hợp/chốt SHA chung; Đại và Trung thực hiện nghiệm thu máy thật. Không bắt buộc OCR cả 4 ảnh đúng 100%; sau sửa phải lưu/thống kê đúng. Giữ PR Draft cho đến quyết định của Quyền.
+
+## Kết quả CI đã xác minh
+
+Source ffcb76c31fb07470565ba551f50c2daa75f75a40: cả hai job Windows 800/2500 ms đạt 516 checks/assertions mỗi job; UI workflow đạt. Lệnh đo laptop đã chạy thành công trên Windows CI. [Bằng chứng và CSV](evidence/demo4-20261027/VERIFICATION.md).
+
+| Ảnh | Thời gian extract trên Windows CI |
+| --- | ---: |
+| 00003116.jpg | 42,585 giây |
+| 00002140.jpg | 26,825 giây |
+| 00005659.jpg | 73,927 giây |
+| 00002906.jpg | 25,270 giây |
+
+Đây là một lần chạy CI, không phải thời gian laptop hoặc cam kết tốc độ. Ảnh Co.op có thể chờ lâu; chuẩn bị môi trường và chạy thử trước buổi demo. Thời gian sửa tay/UI chưa nằm trong bảng.
+
+[Tải artifact chứa build/demo4.zip](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40478616546/artifacts/12722176131), cần đăng nhập GitHub có quyền repo. Giải nén artifact rồi mở demo4.zip; bên trong có photos/ và hướng dẫn. Artifact hết hạn thì dùng prepare-demo4.py tạo lại cùng 4 ảnh.
