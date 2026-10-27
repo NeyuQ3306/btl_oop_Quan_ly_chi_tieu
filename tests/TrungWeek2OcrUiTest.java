@@ -138,11 +138,47 @@ public final class TrungWeek2OcrUiTest extends Application {
             await(this::idle, this::afterFailure);
         });
     }
+    // Snapshot public control values rather than mutable row objects.
+    private List<String> draftSnapshot() {
+        List<String> values = new java.util.ArrayList<>();
+        values.add(field("#receipt-merchant").getText());
+        DatePicker picker = (DatePicker) editor().getScene().lookup("#receipt-date");
+        values.add(String.valueOf(picker.getValue()));
+        values.add(picker.getEditor().getText());
+        values.add(field("#receipt-total").getText());
+        values.add(((TextArea) editor().getScene().lookup("#receipt-warnings")).getText());
+        TableView<?> items = (TableView<?>) editor().getScene().lookup("#receipt-items");
+        values.add(String.valueOf(items.getItems().size()));
+        items.applyCss();
+        items.layout();
+        java.util.SortedMap<Integer, String> cells = new java.util.TreeMap<>();
+        for (javafx.scene.Node node : items.lookupAll(".table-cell")) {
+            if (!(node instanceof TableCell<?, ?> cell) || cell.isEmpty()
+                    || cell.getIndex() < 0 || cell.getIndex() >= items.getItems().size()) continue;
+            int column = items.getColumns().indexOf(cell.getTableColumn());
+            if (column < 0) continue;
+            javafx.scene.Node graphic = cell.getGraphic();
+            if (graphic instanceof TextField text) {
+                cells.put(cell.getIndex() * items.getColumns().size() + column, text.getText());
+            } else if (graphic instanceof ComboBox<?> combo) {
+                cells.put(cell.getIndex() * items.getColumns().size() + column, String.valueOf(combo.getValue()));
+            }
+        }
+        if (cells.size() != items.getItems().size() * items.getColumns().size())
+            throw new AssertionError("Cancel snapshot must inspect every visible item editor");
+        values.addAll(cells.values());
+        return List.copyOf(values);
+    }
     private void afterFailure() {
         check(status().contains("engine test failure"), "exception visible");
         field("#receipt-merchant").setText("After OCR error");
         check(status().contains("engine test failure"), "editing preserves OCR failure information");
         check(field("#receipt-total").getText().equals("30000"), "exception preserves edited data");
+        final List<String> beforeCancel = draftSnapshot();
+        check(!beforeCancel.get(0).isBlank() && !beforeCancel.get(1).equals("null"),
+                "cancel fixture has merchant and date");
+        check(!beforeCancel.get(4).isBlank() && beforeCancel.get(5).equals("3"),
+                "cancel fixture has warnings and three populated rows");
         mode = 3; acceptNextDialog(); window.readImage(image);
         await(() -> cancelStarted.get() && editor().getScene().lookup("#receipt-cancel-ocr").isVisible(), () -> {
             ((Button) editor().getScene().lookup("#receipt-cancel-ocr")).fire();
@@ -151,6 +187,14 @@ public final class TrungWeek2OcrUiTest extends Application {
                 check(field("#receipt-total").getText().equals("30000"), "cancellation preserves draft and ignores late output");
                 check(!save().isDisabled(), "manual save available after cancel");
                 check(!Files.exists(csv), "cancel does not auto-save");
+                List<String> afterCancel = draftSnapshot();
+                check(afterCancel.equals(beforeCancel),
+                        "cancel preserves merchant, date, date text, total, warnings and every item field");
+                check(!Files.exists(csv), "cancel never writes CSV");
+                field("#receipt-merchant").setText("Edited after cancel");
+                check(field("#receipt-merchant").getText().equals("Edited after cancel"),
+                        "draft remains editable after cancel");
+                System.out.println("PASS cancel draft snapshot: all control/item values preserved; late output ignored; no CSV");
                 checkFaultMode(5);
             });
         });
