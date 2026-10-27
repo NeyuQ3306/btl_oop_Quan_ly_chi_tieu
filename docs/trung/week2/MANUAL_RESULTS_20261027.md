@@ -34,7 +34,7 @@ Minh chứng do Trung chạy trên laptop Windows; đối chiếu ảnh thao tá
 ## Giới hạn và việc còn lại
 
 1. Chưa có ảnh trước/sau thao tác thêm rồi xóa món tạm: không đánh dấu PASS thủ công cho ca này chỉ vì form cuối có hai dòng.
-2. Khi thử ảnh hỏng, app đã đóng/mở lại và form ban đầu trống. Đã chứng minh nhập tay sau lỗi; chưa chứng minh giữ một bản nháp không rỗng qua lỗi ảnh hỏng.
+2. Đã bổ sung ảnh 153138 trước lỗi và 153156 sau lỗi: cửa hàng KIEM-TRA-NHAP, món Giữ nguyên, SL 1, thành tiền 1000 vẫn còn. Ca giữ bản nháp không rỗng qua lỗi OCR có minh chứng quan sát; xem bổ sung dưới đây.
 3. Ảnh lỗi có cảnh báo OCR bổ sung chưa sẵn sàng. Log Tesseract chứng minh executable/ngôn ngữ sẵn sàng, không chứng minh backend bổ sung; nguyên nhân cảnh báo chưa được xác minh, không kết luận cần cài lại hoặc đã sửa.
 4. Quyền/người review cần đối chiếu laptop 1 cùng SHA và duyệt PR. Hồ sơ này không tự chốt nghiệm thu hai máy, không merge main. Kết quả OCR ảnh thật và giới hạn phải sửa tay ở báo cáo gốc vẫn có hiệu lực.
 
@@ -43,3 +43,12 @@ Minh chứng do Trung chạy trên laptop Windows; đối chiếu ảnh thao tá
 ZIP nhận: Trung-manual-20261027-221649.zip. 16 file ZIP được giữ nguyên byte; 17 ảnh bổ sung giữ nguyên byte. [SHA256SUMS.txt](evidence/manual-supplement-20261027/SHA256SUMS.txt) chứa hash của 33 file này. Minh chứng đợt trước không bị thay thế.
 
 SHA-256 ZIP: `80bfb96683a71c4ca538046af7c8fccd5d227d90582ea17a2cad96b3dadd4710`.
+
+## Bổ sung ảnh lúc 22:31–22:32 ngày 27/10
+
+- [153138 — trước lỗi](evidence/manual-followup-20261027/153138.png): KIEM-TRA-NHAP, Giữ nguyên, SL 1, thành tiền 1000, tổng 1 món/1000.
+- [153156 — sau lỗi](evidence/manual-followup-20261027/153156.png): Tesseract mã 1/ảnh hỏng; các giá trị trên giữ nguyên. Ngày, tổng hóa đơn và danh mục vẫn trống như trước. Đủ minh chứng giữ nháp có dữ liệu qua lỗi OCR trong ca này.
+- [153236 — thêm món sau lỗi](evidence/manual-followup-20261027/153236.png): thêm Món tạm, SL 1, thành tiền 2000; tổng 2 món/3000. Chứng minh tiếp tục thêm món sau lỗi.
+- Chưa có ảnh xóa Món tạm sau 153236. Ảnh một món 153138/153156 có thời điểm sớm hơn nên không dùng để chứng minh xóa món. Cần bổ sung ảnh sau xóa, còn Giữ nguyên/1/1000, tổng 1 món/1000.
+- Ba ảnh mới không kèm CSV mới; kết luận hash không đổi ở mục trước chỉ áp dụng phiên ZIP trước đó. Không suy ra đã lưu hoặc CSV hiện tại không đổi từ ba ảnh này.
+- [Hash ảnh bổ sung](evidence/manual-followup-20261027/SHA256SUMS.txt); giữ nguyên manifest đợt trước.
