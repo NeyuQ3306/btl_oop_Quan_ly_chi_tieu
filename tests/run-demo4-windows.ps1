@@ -33,7 +33,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 @("utc=$([DateTime]::UtcNow.ToString('o'))", "computer=$env:COMPUTERNAME", "os=$([Environment]::OSVersion)", "supplemental=$(!$TesseractOnly)", "python=$env:RECEIPT_OCR_PYTHON") | Set-Content -Encoding utf8 (Join-Path $out 'environment.txt')
 git rev-parse HEAD | Add-Content (Join-Path $out 'environment.txt')
 git status --porcelain | Add-Content (Join-Path $out 'environment.txt')
-& $java -version 2>&1 | Add-Content (Join-Path $out 'environment.txt')
+# Java writes its version to stderr even on success. Windows PowerShell 5.1
+# turns redirected native stderr into ErrorRecord objects under Stop.
+# Capture both streams as files; preserve fail-fast behavior via ExitCode.
+$versionOut = Join-Path $out 'java-version.stdout.txt'
+$versionErr = Join-Path $out 'java-version.stderr.txt'
+$versionProcess = Start-Process -FilePath $java -ArgumentList '-version' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $versionOut -RedirectStandardError $versionErr
+foreach ($versionFile in @($versionOut, $versionErr)) {
+    if (Test-Path $versionFile) {
+        Get-Content $versionFile | Add-Content (Join-Path $out 'environment.txt')
+    }
+}
+if ($versionProcess.ExitCode -ne 0) { throw "Java version command failed with exit code $($versionProcess.ExitCode); see $out" }
 & $java -cp $classes DaiOcrBatchReport $Photos (Join-Path $out 'results')
 if ($LASTEXITCODE -ne 0) { throw 'Measurement incomplete; do not use partial results' }
 Get-Content (Join-Path $out 'results/timings.csv')
