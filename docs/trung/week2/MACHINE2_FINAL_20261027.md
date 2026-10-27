@@ -2,6 +2,8 @@
 
 **Kết luận: kiểm thử tự động PASS; luồng ảnh thật → sửa → CSV → lịch sử/thống kê có minh chứng. Chưa xác nhận hoàn tất toàn bộ checklist thủ công hoặc nghiệm thu hai máy.** Hồ sơ này bổ sung kết quả máy Trung vào bản chung, không thay kết luận của Quyền/người review.
 
+Đã bổ sung [checklist hoàn tất ca thủ công và hồ sơ](MANUAL_CLOSURE_20261027.md): ca SL 0.5/hai danh mục, lệch tổng, sửa/thêm/xóa món, hủy/lỗi, mở lại và metadata. Các ca mới vẫn chờ người chạy thực hiện. Bản vá bước ghi phiên bản Java của runner được thêm sau bộ minh chứng gốc; chưa có kết quả Windows cho bản vá. Giữ nguyên 37 file gốc và manifest, không thay thế kết quả đo qua workaround bằng kết quả chưa chạy.
+
 ## Nguồn và môi trường
 
 - SHA chạy trên laptop: `b3d8af893866698f485e814d4475c8c4f0df6b7b`.
@@ -40,7 +42,7 @@ Tổng: ngày và tổng tiền 4/4, cửa hàng 2/4, món khớp đủ trườn
 
 Runner nguyên bản dừng trước OCR tại `java -version 2>&1 | Add-Content` do stderr bị xem là NativeCommandError khi ErrorActionPreference=Stop. Bản sao [run-demo4-windows-ps5.ps1](evidence/machine2-final-20261027/raw/run-demo4-windows-ps5.ps1) thử bọc bằng cmd nhưng vẫn sai quoting ở bước ghi phiên bản (`C:\Program` không nhận dạng). Tuy vậy bước Java đo OCR phía sau đã chạy đủ 4 ảnh, có COMPLETE và exit 0 trong ảnh terminal. Phiên bản Java được ghi bổ sung bằng Start-Process; `environment.txt` và `java-version-final27.txt` trong ZIP đã có nội dung đúng.
 
-Đây là kết quả qua bản sao runner có workaround, **không phải lần chạy nguyên bản không lỗi**. Chưa sửa runner production trong hồ sơ chỉ gồm minh chứng này. Cần chủ runner xử lý bước thu phiên bản trên PS5.1, kiểm tra quoting/exit code; không cần lặp lại 521 kiểm tra để chứng minh thao tác ghi log phiên bản.
+Đây là kết quả qua bản sao runner có workaround, **không phải lần chạy nguyên bản không lỗi**. Sau khi nộp bộ minh chứng, PR này bổ sung bản vá runner production dùng Start-Process chuyển hướng hai stream và kiểm tra ExitCode. Chưa có kết quả chạy bản vá trên PS5.1; checklist kèm smoke check thu phiên bản riêng, không cần lặp lại 521 kiểm tra chỉ để chứng minh thao tác ghi log phiên bản.
 
 ## Thao tác thật và đối chiếu CSV
 
