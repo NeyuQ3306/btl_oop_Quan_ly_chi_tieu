@@ -292,8 +292,12 @@ public final class ReceiptTextParser {
                     next="1 "+one.group(1)+" "+one.group(2);
                     warnings.add("Số lượng 1 được suy ra từ đơn giá bằng thành tiền và ký tự OCR dạng nét dọc; cần xác nhận.");
                 }
-                Matcher numbers=Pattern.compile("^(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)\\s*[|¦]*$").matcher(next);
+                // On VAT-tagged rows the OCR can append one tiny artifact after the
+                // three numeric columns (e.g. "| j="). Accept it only in this
+                // barcode continuation context, where the row structure is explicit.
+                Matcher numbers=Pattern.compile("^(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)(\\s*[|¦]+\\s*[\\p{L}]{1,2}=?\\s*)?$").matcher(next);
                 if(numbers.matches()) {
+                    if(numbers.group(4)!=null) warnings.add("Bỏ qua ký tự OCR thừa sau dòng số lượng/giá tiền; cần đối chiếu ảnh.");
                     out.add(product.group(1).strip()+" "+numbers.group(1)+" "+numbers.group(2)+" "+numbers.group(3));i++;continue;
                 }
             }
@@ -505,4 +509,3 @@ public final class ReceiptTextParser {
         catch (NumberFormatException ex) { return null; }
     }
 }
-
