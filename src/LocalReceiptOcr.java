@@ -109,11 +109,15 @@ final class LocalReceiptOcr {
             return similar(a.substring(0,a.indexOf('(')),b.substring(0,b.indexOf('(')));
         a=fold(a); b=fold(b);
         if(a.length()>300 || b.length()>300) return false;
+        if (a.equals(b)) return true;
+        if (Math.abs(a.length()-b.length()) > Math.max(a.length(),b.length())*.25) return false;
+        // Reuse two rows instead of allocating one array per character.
+        int[] next=new int[b.length()+1];
         int[] prev=new int[b.length()+1];for(int j=0;j<prev.length;j++)prev[j]=j;
         for(int i=1;i<=a.length();i++) {
-            int[] next=new int[b.length()+1];next[0]=i;
+            next[0]=i;
             for(int j=1;j<=b.length();j++)next[j]=Math.min(Math.min(prev[j]+1,next[j-1]+1),prev[j-1]+(a.charAt(i-1)==b.charAt(j-1)?0:1));
-            prev=next;
+            int[] swap=prev; prev=next; next=swap;
         }
         return prev[b.length()]<=Math.max(a.length(),b.length())*.25;
     }
