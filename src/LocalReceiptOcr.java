@@ -15,8 +15,11 @@ final class LocalReceiptOcr {
     static ReceiptDraft supplement(ReceiptDraft primary, Path image, String python) throws InterruptedException {
         Process process = null;
         try {
-            process = new ProcessBuilder(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
-                    image.toAbsolutePath().toString()).start();
+            ProcessBuilder builder = new ProcessBuilder(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
+                    image.toAbsolutePath().toString());
+            builder.environment().put("PYTHONUTF8","1");
+            builder.environment().put("PYTHONIOENCODING","utf-8");
+            process = builder.start();
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             AtomicBoolean overflow = new AtomicBoolean();
             Process child = process;
@@ -54,6 +57,7 @@ final class LocalReceiptOcr {
     }
 
     static ReceiptDraft choose(ReceiptDraft primary, ReceiptDraft alternative) {
+        if (!balanced(alternative)) return primary;
         if (TesseractReceiptExtractor.score(alternative) <= TesseractReceiptExtractor.score(primary)) return primary;
         List<ReceiptItemDraft> items = new ArrayList<>(alternative.getItems());
         // The Latin recognizer can omit Vietnamese accents. Preserve existing Vietnamese
@@ -77,6 +81,18 @@ final class LocalReceiptOcr {
             warnings.add("Hai bộ OCR đọc tổng khác nhau; phải đối chiếu ảnh trước khi lưu.");
         return new ReceiptDraft(primary.getReceiptId(), alternative.getMerchant(), alternative.getPurchaseDate(),
                 alternative.getTotalVnd(),items,warnings);
+    }
+
+    private static boolean balanced(ReceiptDraft draft) {
+        if (draft.getTotalVnd()==null || draft.getItems().isEmpty()) return false;
+        long sum=0;
+        try {
+            for (var item:draft.getItems()) {
+                if (item.getQuantity()==null || item.getQuantity().signum()<=0 || item.getLineAmountVnd()==null) return false;
+                sum=Math.addExact(sum,item.getLineAmountVnd());
+            }
+        } catch (ArithmeticException ex) { return false; }
+        return sum==draft.getTotalVnd();
     }
 
     private static boolean similar(String a, String b) {

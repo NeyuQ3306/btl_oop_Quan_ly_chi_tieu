@@ -28,9 +28,28 @@ public final class LocalReceiptOcrTest {
         check(LocalReceiptOcr.choose(full,draft("Tra sen (Topping: 1",18000,List.of()))
                 .getItems().get(0).getName().equals("Trà sen (Topping: thạch)"),"retain complete modifier when alternative is visibly truncated");
         check(LocalReceiptOcr.choose(latin,new ReceiptTextParser().parse(""))==latin,"empty alternative retains primary");
+        var unbalanced=new ReceiptDraft(UUID.randomUUID(),"Shop",LocalDate.of(2024,1,1),9000L,latin.getItems(),List.of());
+        check(LocalReceiptOcr.choose(new ReceiptTextParser().parse(""),unbalanced).getItems().isEmpty(),"alternative must reconcile actual item amounts before replacing primary");
         var failed=LocalReceiptOcr.supplement(first,Path.of("missing.png"),"nonexistent-local-ocr-test-executable");
         check(failed.getItems().equals(first.getItems()) && failed.getTotalVnd().equals(first.getTotalVnd()),"missing Python preserves draft");
         check(failed.getWarnings().size()>first.getWarnings().size(),"setup failure disclosed");
+        if (!System.getProperty("os.name").toLowerCase().contains("win")) {
+            var fake=java.nio.file.Files.createTempFile("local-ocr-cancel-", ".sh");
+            try {
+                java.nio.file.Files.writeString(fake,"#!/bin/sh\nsleep 30\n");
+                fake.toFile().setExecutable(true);
+                var interrupted=new java.util.concurrent.atomic.AtomicBoolean();
+                Thread worker=new Thread(() -> {
+                    try { LocalReceiptOcr.supplement(first,Path.of("test.png"),fake.toString()); }
+                    catch (InterruptedException expected) { interrupted.set(true); }
+                });
+                worker.start();Thread.sleep(150);worker.interrupt();worker.join(3000);
+                check(!worker.isAlive() && interrupted.get(),"cancellation interrupts optional subprocess promptly");
+                java.nio.file.Files.writeString(fake,"#!/bin/sh\nhead -c 3145728 /dev/zero\n");
+                var capped=LocalReceiptOcr.supplement(first,Path.of("test.png"),fake.toString());
+                check(capped.getItems().equals(first.getItems()),"oversized output cannot replace draft");
+            } finally { java.nio.file.Files.deleteIfExists(fake); }
+        }
         System.out.println("PASS: "+count+" local OCR selection/fallback checks");
     }
 }
