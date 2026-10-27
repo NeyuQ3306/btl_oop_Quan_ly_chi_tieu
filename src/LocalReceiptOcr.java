@@ -13,10 +13,16 @@ final class LocalReceiptOcr {
     private LocalReceiptOcr() { }
 
     static ReceiptDraft supplement(ReceiptDraft primary, Path image, String python) throws InterruptedException {
+        return run(primary, List.of(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
+                image.toAbsolutePath().toString()), 90_000);
+    }
+
+    // Package-private process boundary: identical production path, short deadlines in lifecycle tests.
+    static ReceiptDraft run(ReceiptDraft primary, List<String> command, long timeoutMillis) throws InterruptedException {
+        if (timeoutMillis <= 0) throw new IllegalArgumentException("Positive timeout required");
         Process process = null;
         try {
-            ProcessBuilder builder = new ProcessBuilder(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
-                    image.toAbsolutePath().toString());
+            ProcessBuilder builder = new ProcessBuilder(command);
             builder.environment().put("PYTHONUTF8","1");
             builder.environment().put("PYTHONIOENCODING","utf-8");
             process = builder.start();
@@ -37,7 +43,7 @@ final class LocalReceiptOcr {
                 catch (IOException ignored) { }
             }, "local-ocr-errors");
             stdout.setDaemon(true); stderr.setDaemon(true); stdout.start(); stderr.start();
-            if (!process.waitFor(90, TimeUnit.SECONDS)) return warning(primary, "OCR bổ sung quá thời gian; giữ kết quả Tesseract để sửa tay.");
+            if (!process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS)) return warning(primary, "OCR bổ sung quá thời gian; giữ kết quả Tesseract để sửa tay.");
             stdout.join(2000); stderr.join(2000);
             if (stdout.isAlive() || stderr.isAlive() || overflow.get() || process.exitValue() != 0)
                 return warning(primary, "OCR bổ sung chưa sẵn sàng; chạy lại bước cài đặt. Đang giữ kết quả Tesseract.");

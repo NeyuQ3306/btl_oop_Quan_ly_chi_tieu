@@ -68,6 +68,8 @@ public final class TrungWeek2OcrUiTest extends Application {
     }
     private ReceiptDraft extract(Path path) {
         offFx.set(!Platform.isFxApplicationThread());
+        if (mode >= 5 && mode <= 8) return new ReceiptDraft(UUID.randomUUID(), null, null, null,
+                List.of(), List.of(new String[]{"OCR quá thời gian", "Ảnh hỏng", "Thiếu Python", "Thiếu model"}[mode-5]));
         if (mode == 1) return new ReceiptDraft(UUID.randomUUID(), null, null, null,
                 List.of(), List.of("Tesseract không khởi chạy được"));
         if (mode == 2) throw new IllegalStateException("engine test failure");
@@ -148,9 +150,28 @@ public final class TrungWeek2OcrUiTest extends Application {
                 check(status().contains("Đã hủy"), "cancellation visible");
                 check(field("#receipt-total").getText().equals("30000"), "cancellation preserves draft and ignores late output");
                 check(!save().isDisabled(), "manual save available after cancel");
+                check(!Files.exists(csv), "cancel does not auto-save");
+                checkFaultMode(5);
+            });
+        });
+    }
+    private void checkFaultMode(int nextMode) {
+        mode=nextMode;
+        String label=new String[]{"OCR quá thời gian", "Ảnh hỏng", "Thiếu Python", "Thiếu model"}[mode-5];
+        field("#receipt-merchant").setText("Manual before " + label);
+        acceptNextDialog(); window.readImage(image);
+        await(this::idle, () -> {
+            check(field("#receipt-merchant").getText().equals("Manual before " + label), label + " keeps edited merchant");
+            check(field("#receipt-total").getText().equals("30000"), label + " keeps edited total");
+            check(status().contains(label), label + " is visible");
+            check(!save().isDisabled(), label + " allows manual save");
+            field("#receipt-merchant").setText("Manual after " + label);
+            check(!Files.exists(csv), label + " does not auto-save");
+            if (nextMode<8) checkFaultMode(nextMode+1);
+            else {
                 mode = 4; acceptNextDialog(); window.readImage(image);
                 await(this::idle, this::afterPartial);
-            });
+            }
         });
     }
     private void afterPartial() {
@@ -183,4 +204,3 @@ public final class TrungWeek2OcrUiTest extends Application {
     }
     public static void main(String[] args) { launch(args); }
 }
-

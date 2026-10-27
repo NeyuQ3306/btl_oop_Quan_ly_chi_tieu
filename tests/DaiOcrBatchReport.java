@@ -72,10 +72,13 @@ public final class DaiOcrBatchReport {
         StringBuilder fields=new StringBuilder("image\tfield\tstatus\texpected\tactual\n");
         StringBuilder warnings=new StringBuilder("image\twarning\n");
         StringBuilder manifest=new StringBuilder("image\tsha256\n");
+        StringBuilder timings=new StringBuilder("image,elapsed_ms\n");
         ReceiptExtractor extractor=new TesseractReceiptExtractor();
         for(int i=0;i<images.size();i++) {
             String id=images.get(i).getFileName().toString();
+            long started=System.nanoTime();
             ReceiptDraft actual=extractor.extract(images.get(i));
+            timings.append(id).append(',').append((System.nanoTime()-started)/1_000_000).append('\n');
             var s=DaiOcrEvaluate.compare(actual,expected.get(i));
             scores.append(String.format(Locale.ROOT,"%s,%s,%s,%s,%d,%d,%d,%d,%d,%d%n",id,s.merchant(),s.date(),s.total(),s.expectedItems(),s.actualItems(),s.exactItems(),s.fieldCorrections(),s.addRows(),s.deleteRows()));
             fields.append(details(id,expected.get(i),actual));
@@ -84,6 +87,7 @@ public final class DaiOcrBatchReport {
         }
         // COMPLETE is written last; an interrupted/incomplete output must not be used.
         Files.createDirectories(output);
+        Files.writeString(output.resolve("timings.csv"),timings,StandardCharsets.UTF_8);
         Files.writeString(output.resolve("accuracy.csv"),scores,StandardCharsets.UTF_8);
         Files.writeString(output.resolve("fields.tsv"),fields,StandardCharsets.UTF_8);
         Files.writeString(output.resolve("warnings.tsv"),warnings,StandardCharsets.UTF_8);
