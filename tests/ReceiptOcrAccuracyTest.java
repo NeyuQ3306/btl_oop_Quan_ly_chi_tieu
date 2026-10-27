@@ -12,6 +12,19 @@ public final class ReceiptOcrAccuracyTest {
     private static void check(boolean value,String message){checks++;if(!value)throw new AssertionError(message);}
     public static void main(String[] args)throws Exception {
         var p=new ReceiptTextParser();
+        var cash=p.parse("SHOP\nCà phê 18,000\nTIỀN MẶT 18,000");
+        check(cash.getItems().size()==1,"inline cash is not a purchased item");
+        check(cash.getTotalVnd()==18000,"cash supports total only when actual items agree");
+        check(cash.getWarnings().stream().anyMatch(w->w.contains("suy ra")),"cash-derived total disclosed");
+        check(p.parse("SHOP\nCà phê 18,000\nTIỀN MẶT 50,000").getTotalVnd()==null,"cash tender is not necessarily total");
+        check(p.parse("SHOP\nTIEN MAT 18,000").getItems().isEmpty(),"cash alone cannot manufacture purchase");
+        check(p.parse("SHOP\nTIEN MAT 18,000").getTotalVnd()==null,"cash alone cannot manufacture total");
+        String badImage=TesseractReceiptExtractor.failureMessage(1,"Error in pixRead: image file not found /private/path\n".repeat(50));
+        check(badImage.contains("PNG/JPG"),"corrupt image has actionable guidance");
+        check(badImage.length()<220 && !badImage.contains("/private") && !badImage.contains("\n"),"engine stderr never overflows public feedback");
+        check(TesseractReceiptExtractor.failureMessage(1,"Error opening data file vie.traineddata").contains("vie/eng"),"missing models have distinct guidance");
+        check(!TesseractReceiptExtractor.failureMessage(2,"arbitrary diagnostic").contains("arbitrary"),"unknown diagnostic not echoed");
+        check(TesseractReceiptExtractor.failureMessage(2,null).contains("mã 2"),"unknown failure retains exit code");
         var d=p.parse("Cửa hàng mới\nNgày: 02/06/2024\nMặt hàng Đơn giá SL T.Tiền\nBàn chải mềm\n1234567890123 12,000 2 24,000\nTổng tiền phải T.toán 24,000\nTổng tiền đã giảm 0\nTổng số lượng hàng 2");
         check(d.getItems().size()==1,"barcode is not a purchase");
         check(d.getItems().get(0).getQuantity().compareTo(new BigDecimal("2"))==0,"price before quantity");

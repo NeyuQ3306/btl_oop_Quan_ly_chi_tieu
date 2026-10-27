@@ -26,3 +26,7 @@ Thumbs.db
 
 # Local backup before migrating the expense CSV
 *.pre-week1.bak
+
+# Optional local OCR dependencies/models
+.venv-ocr/
+runtime/
