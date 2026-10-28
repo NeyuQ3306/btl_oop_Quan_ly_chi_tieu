@@ -1,0 +1,13 @@
+PASS: 42 OCR assertions
+PASS: Quyen OCR model contract
+PASS: 23 layout assertions
+PASS: 30 user-photo OCR assertions
+PASS: 20 category assertions
+PASS: 10 evidence-output assertions
+PASS: 24 week2 OCR assertions
+UTF8_CHECK=Cà phê, số lượng, thành tiền
+PASS: 4 evaluation scenarios
+PASS: artificial image -> native Tesseract -> draft (not real-photo accuracy)
+EVALUATED_IMAGES=1; accuracy is in CSV, not a PASS claim.
+image_index,merchant_correct,date_correct,total_correct,expected_items,actual_items,exact_items,field_corrections,add_rows,delete_rows
+1,true,true,true,2,2,2,0,0,0

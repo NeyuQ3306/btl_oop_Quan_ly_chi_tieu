@@ -1,0 +1,268 @@
+﻿2026-10-26T17:33:39.1116357Z Current runner version: '2.338.0'
+2026-10-26T17:33:39.1158241Z ##[group]Runner Image Provisioner
+2026-10-26T17:33:39.1159632Z Hosted Compute Agent
+2026-10-26T17:33:39.1161030Z Version: 20261021.618
+2026-10-26T17:33:39.1162144Z Commit: 21505ad2541d5be6135ed84fc33697146cf75b8e
+2026-10-26T17:33:39.1163421Z Build Date: 2026-10-21T00:45:21Z
+2026-10-26T17:33:39.1164613Z Worker ID: {7279fb5f-b856-420b-8a5b-c8668def6bb0}
+2026-10-26T17:33:39.1165980Z Region: eastus
+2026-10-26T17:33:39.1166924Z Cloud: Azure
+2026-10-26T17:33:39.1167993Z ##[endgroup]
+2026-10-26T17:33:39.1170196Z ##[group]Operating System
+2026-10-26T17:33:39.1171277Z Microsoft Windows Server 2025
+2026-10-26T17:33:39.1172406Z 10.0.26100
+2026-10-26T17:33:39.1173668Z Datacenter
+2026-10-26T17:33:39.1174539Z ##[endgroup]
+2026-10-26T17:33:39.1175425Z ##[group]Runner Image
+2026-10-26T17:33:39.1176476Z Image: windows-2025-vs2026
+2026-10-26T17:33:39.1177518Z Version: 20261021.278.1
+2026-10-26T17:33:39.1180195Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261021.278/images/windows/Windows2025-VS2026-Readme.md
+2026-10-26T17:33:39.1183665Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261021.278
+2026-10-26T17:33:39.1185641Z ##[endgroup]
+2026-10-26T17:33:39.1187792Z ##[group]GITHUB_TOKEN Permissions
+2026-10-26T17:33:39.1190463Z Contents: read
+2026-10-26T17:33:39.1191574Z Metadata: read
+2026-10-26T17:33:39.1192470Z ##[endgroup]
+2026-10-26T17:33:39.1195550Z Secret source: Actions
+2026-10-26T17:33:39.1196940Z Cache mode: write
+2026-10-26T17:33:39.1198167Z Prepare workflow directory
+2026-10-26T17:33:39.2035035Z Prepare all required actions
+2026-10-26T17:33:39.2109173Z Getting action download info
+2026-10-26T17:33:39.4048857Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-10-26T17:33:39.5514396Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-10-26T17:33:39.9601271Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-10-26T17:33:40.3442139Z Complete job name: windows-suite (800)
+2026-10-26T17:33:40.5210514Z ##[group]Run actions/checkout@v4
+2026-10-26T17:33:40.5211695Z with:
+2026-10-26T17:33:40.5212210Z   repository: NeyuQ3306/expense-tracker-oop
+2026-10-26T17:33:40.5216532Z   token: ***
+2026-10-26T17:33:40.5216982Z   ssh-strict: true
+2026-10-26T17:33:40.5217444Z   ssh-user: git
+2026-10-26T17:33:40.5217895Z   persist-credentials: true
+2026-10-26T17:33:40.5218391Z   clean: true
+2026-10-26T17:33:40.5218836Z   sparse-checkout-cone-mode: true
+2026-10-26T17:33:40.5219704Z   fetch-depth: 1
+2026-10-26T17:33:40.5220381Z   fetch-tags: false
+2026-10-26T17:33:40.5220883Z   show-progress: true
+2026-10-26T17:33:40.5221335Z   lfs: false
+2026-10-26T17:33:40.5221742Z   submodules: false
+2026-10-26T17:33:40.5222208Z   set-safe-directory: true
+2026-10-26T17:33:40.5222725Z   allow-unsafe-pr-checkout: false
+2026-10-26T17:33:40.5223572Z env:
+2026-10-26T17:33:40.5224114Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:33:40.5224741Z ##[endgroup]
+2026-10-26T17:33:41.2283004Z Syncing repository: NeyuQ3306/expense-tracker-oop
+2026-10-26T17:33:41.2300541Z ##[group]Getting Git version info
+2026-10-26T17:33:41.2302698Z Working directory is 'D:\a\expense-tracker-oop\expense-tracker-oop'
+2026-10-26T17:33:41.2318428Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-10-26T17:33:41.2325146Z git version 2.56.0.windows.2
+2026-10-26T17:33:41.2386230Z ##[endgroup]
+2026-10-26T17:33:41.2409896Z Temporarily overriding HOME='D:\a\_temp\e517abdd-ab47-4fd7-8ab7-f8ff6d844100' before making global git config changes
+2026-10-26T17:33:41.2415447Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-26T17:33:41.2428515Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\expense-tracker-oop\expense-tracker-oop
+2026-10-26T17:33:41.3399466Z Deleting the contents of 'D:\a\expense-tracker-oop\expense-tracker-oop'
+2026-10-26T17:33:41.3409567Z ##[group]Initializing the repository
+2026-10-26T17:33:41.3417041Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\expense-tracker-oop\expense-tracker-oop
+2026-10-26T17:33:41.4784067Z Initialized empty Git repository in D:/a/expense-tracker-oop/expense-tracker-oop/.git/
+2026-10-26T17:33:41.4841119Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/NeyuQ3306/expense-tracker-oop
+2026-10-26T17:33:41.5870042Z ##[endgroup]
+2026-10-26T17:33:41.5874643Z ##[group]Disabling automatic garbage collection
+2026-10-26T17:33:41.5878731Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-10-26T17:33:42.2098026Z ##[endgroup]
+2026-10-26T17:33:42.2098650Z ##[group]Setting up auth
+2026-10-26T17:33:42.2099386Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-10-26T17:33:42.2101807Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-10-26T17:33:43.3597529Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-26T17:33:43.4039421Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-10-26T17:33:44.0869813Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-26T17:33:44.1303304Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-10-26T17:33:44.8038044Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-10-26T17:33:44.8466045Z ##[endgroup]
+2026-10-26T17:33:44.8467100Z ##[group]Fetching the repository
+2026-10-26T17:33:44.8484219Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e10ce8d3fa730048244bb6e0b5d03c5032be386a:refs/remotes/pull/11/merge
+2026-10-26T17:33:46.5332318Z From https://github.com/NeyuQ3306/expense-tracker-oop
+2026-10-26T17:33:46.5333924Z  * [new ref]         e10ce8d3fa730048244bb6e0b5d03c5032be386a -> pull/11/merge
+2026-10-26T17:33:46.5435049Z ##[endgroup]
+2026-10-26T17:33:46.5442957Z ##[group]Determining the checkout info
+2026-10-26T17:33:46.5464850Z ##[endgroup]
+2026-10-26T17:33:46.5465638Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-10-26T17:33:46.6096733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-10-26T17:33:46.6599509Z ##[group]Checking out the ref
+2026-10-26T17:33:46.6610274Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/11/merge
+2026-10-26T17:33:46.9066434Z Note: switching to 'refs/remotes/pull/11/merge'.
+2026-10-26T17:33:46.9067394Z 
+2026-10-26T17:33:46.9067830Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-10-26T17:33:46.9068722Z changes and commit them, and you can discard any commits you make in this
+2026-10-26T17:33:46.9069646Z state without impacting any branches by switching back to a branch.
+2026-10-26T17:33:46.9070139Z 
+2026-10-26T17:33:46.9070571Z If you want to create a new branch to retain commits you create, you may
+2026-10-26T17:33:46.9071281Z do so (now or later) by using -c with the switch command. Example:
+2026-10-26T17:33:46.9071740Z 
+2026-10-26T17:33:46.9071924Z   git switch -c <new-branch-name>
+2026-10-26T17:33:46.9072262Z 
+2026-10-26T17:33:46.9072428Z Or undo this operation with:
+2026-10-26T17:33:46.9072707Z 
+2026-10-26T17:33:46.9073996Z   git switch -
+2026-10-26T17:33:46.9074273Z 
+2026-10-26T17:33:46.9074674Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-10-26T17:33:46.9075301Z 
+2026-10-26T17:33:46.9075927Z HEAD is now at e10ce8d Merge 93c1596dba4703c11d71c125613bcd701900d38b into daed5d2256ef500e4ada8a0f153a229fb9c1df0c
+2026-10-26T17:33:46.9162815Z ##[endgroup]
+2026-10-26T17:33:46.9675244Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-10-26T17:33:47.0048962Z e10ce8d3fa730048244bb6e0b5d03c5032be386a
+2026-10-26T17:33:47.0696129Z ##[group]Run actions/setup-java@v4
+2026-10-26T17:33:47.0696649Z with:
+2026-10-26T17:33:47.0696951Z   distribution: temurin
+2026-10-26T17:33:47.0697300Z   java-version: 21
+2026-10-26T17:33:47.0697618Z   java-package: jdk
+2026-10-26T17:33:47.0697943Z   check-latest: false
+2026-10-26T17:33:47.0698264Z   server-id: github
+2026-10-26T17:33:47.0698595Z   server-username: GITHUB_ACTOR
+2026-10-26T17:33:47.0699010Z   server-password: GITHUB_TOKEN
+2026-10-26T17:33:47.0699427Z   overwrite-settings: true
+2026-10-26T17:33:47.0699861Z   job-status: success
+2026-10-26T17:33:47.0705137Z   token: ***
+2026-10-26T17:33:47.0705420Z env:
+2026-10-26T17:33:47.0705775Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:33:47.0706267Z ##[endgroup]
+2026-10-26T17:33:47.3504699Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-10-26T17:33:47.3519729Z ##[group]Installed distributions
+2026-10-26T17:33:47.3858141Z Resolved Java 21.0.12+101.0 from tool-cache
+2026-10-26T17:33:47.3859031Z Setting Java 21.0.12+101.0 as the default
+2026-10-26T17:33:47.3882972Z (node:4612) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-10-26T17:33:47.3884443Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-10-26T17:33:47.3889350Z Creating toolchains.xml for JDK version 21 from temurin
+2026-10-26T17:33:47.3995560Z Writing to C:\Users\runneradmin\.m2\toolchains.xml
+2026-10-26T17:33:47.4001091Z 
+2026-10-26T17:33:47.4001488Z Java configuration:
+2026-10-26T17:33:47.4002084Z   Distribution: temurin
+2026-10-26T17:33:47.4002707Z   Version: 21.0.12+101.0
+2026-10-26T17:33:47.4003510Z   Path: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:47.4004275Z 
+2026-10-26T17:33:47.4004986Z ##[endgroup]
+2026-10-26T17:33:47.4061350Z Creating settings.xml with server-id: github
+2026-10-26T17:33:47.4065008Z Writing to C:\Users\runneradmin\.m2\settings.xml
+2026-10-26T17:33:47.4406099Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-10-26T17:33:47.4406611Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-10-26T17:33:47.4406990Z [36;1m$archive = Join-Path $env:RUNNER_TEMP 'javafx.zip'[0m
+2026-10-26T17:33:47.4408130Z [36;1mInvoke-WebRequest -Uri 'https://download2.gluonhq.com/openjfx/21.0.2/openjfx-21.0.2_windows-x64_bin-sdk.zip' -OutFile $archive -TimeoutSec 180[0m
+2026-10-26T17:33:47.4408879Z [36;1m$folder = Join-Path $env:RUNNER_TEMP 'javafx'[0m
+2026-10-26T17:33:47.4409285Z [36;1mExpand-Archive -Path $archive -DestinationPath $folder -Force[0m
+2026-10-26T17:33:47.4409854Z [36;1m$jar = Get-ChildItem $folder -Filter javafx.controls.jar -Recurse | Select-Object -First 1[0m
+2026-10-26T17:33:47.4410367Z [36;1mif (-not $jar) { throw 'Missing JavaFX controls JAR' }[0m
+2026-10-26T17:33:47.4410846Z [36;1m"JAVAFX_LIB=$($jar.DirectoryName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV[0m
+2026-10-26T17:33:47.5689992Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-10-26T17:33:47.5690612Z env:
+2026-10-26T17:33:47.5691001Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:33:47.5691822Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:47.5692805Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:47.5693564Z ##[endgroup]
+2026-10-26T17:33:51.9389494Z ##[group]Run git rev-parse HEAD
+2026-10-26T17:33:51.9390054Z [36;1mgit rev-parse HEAD[0m
+2026-10-26T17:33:51.9390684Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot identify source commit' }[0m
+2026-10-26T17:33:51.9391504Z [36;1m$dirty = git status --porcelain --untracked-files=no[0m
+2026-10-26T17:33:51.9392181Z [36;1mif ($dirty) { $dirty; git diff --stat; throw 'Tracked files dirty' }[0m
+2026-10-26T17:33:51.9471181Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-10-26T17:33:51.9471550Z env:
+2026-10-26T17:33:51.9471775Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:33:51.9472190Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:51.9473026Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:51.9473491Z   JAVAFX_LIB: D:\a\_temp\javafx\javafx-sdk-21.0.2\lib
+2026-10-26T17:33:51.9473766Z ##[endgroup]
+2026-10-26T17:33:52.4649241Z e10ce8d3fa730048244bb6e0b5d03c5032be386a
+2026-10-26T17:33:52.8346152Z ##[group]Run call tests\run-trung-week2.cmd
+2026-10-26T17:33:52.8346772Z [36;1mcall tests\run-trung-week2.cmd[0m
+2026-10-26T17:33:52.8404188Z shell: C:\Windows\system32\cmd.EXE /D /E:ON /V:OFF /S /C "CALL "{0}""
+2026-10-26T17:33:52.8404786Z env:
+2026-10-26T17:33:52.8405153Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:33:52.8405895Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:52.8406864Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:33:52.8407687Z   JAVAFX_LIB: D:\a\_temp\javafx\javafx-sdk-21.0.2\lib
+2026-10-26T17:33:52.8408178Z ##[endgroup]
+2026-10-26T17:33:52.9968641Z Evidence folder: D:\a\expense-tracker-oop\expense-tracker-oop\build\trung-windows-20099-30235
+2026-10-26T17:35:10.2999801Z Running all checks. Do not interact with test windows.
+2026-10-26T17:35:26.9525552Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9526289Z PASS 31 checks
+2026-10-26T17:35:26.9526743Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9527340Z PASS 26 week-1 integration checks
+2026-10-26T17:35:26.9527878Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9528576Z PASS: 30 checks; test data isolated in temporary folder.
+2026-10-26T17:35:26.9529236Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9529747Z PASS 43 week-1 JavaFX UI checks
+2026-10-26T17:35:26.9530286Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9530843Z PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+2026-10-26T17:35:26.9531871Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:26.9532400Z PASS 26 week-1 regression checks
+2026-10-26T17:35:26.9532856Z PASS complete suite: 156 assertions and JVM restart. 
+2026-10-26T17:35:26.9535465Z Evidence folder: D:\a\expense-tracker-oop\expense-tracker-oop\build\trung-windows-20099-30235
+2026-10-26T17:35:34.9085035Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9085686Z PASS: 38 OCR assertions
+2026-10-26T17:35:34.9086188Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9086803Z PASS: Quyen OCR model contract
+2026-10-26T17:35:34.9087356Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9087920Z PASS: 23 layout assertions
+2026-10-26T17:35:34.9088702Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9089296Z PASS: 30 user-photo OCR assertions
+2026-10-26T17:35:34.9089857Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9090440Z PASS: 20 category assertions
+2026-10-26T17:35:34.9092140Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9092770Z PASS 16 Quyen OCR UI CSV contract checks
+2026-10-26T17:35:34.9093442Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:34.9094426Z PASS: 10 evidence-output assertions
+2026-10-26T17:35:34.9095069Z PASS Quyen week-1 verification. Keep BOTH evidence folders printed by the runners.
+2026-10-26T17:35:34.9096147Z Contract evidence folder: D:\a\expense-tracker-oop\expense-tracker-oop\build\quyen-contract-12790-10225
+2026-10-26T17:35:34.9098963Z OCR Java tests are not evidence of recognizing real receipt images.
+2026-10-26T17:35:48.8432895Z Picked up JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:48.8433941Z PASS cancel draft snapshot: all control/item values preserved; late output ignored; no CSV
+2026-10-26T17:35:48.8434903Z PASS 39 week-2 OCR UI checks (injected engine, real parser and CSV)
+2026-10-26T17:35:48.8436160Z Week2 evidence: D:\a\expense-tracker-oop\expense-tracker-oop\build\trung-week2-17678-15739
+2026-10-26T17:35:48.8714187Z ##[group]Run actions/upload-artifact@v4
+2026-10-26T17:35:48.8714538Z with:
+2026-10-26T17:35:48.8714889Z   name: trung-week2-save-delay-800-e10ce8d3fa730048244bb6e0b5d03c5032be386a
+2026-10-26T17:35:48.8715521Z   path: build/trung-windows-*/**/*.txt
+build/quyen-contract-*/**/*.txt
+build/trung-week2-*/**/*.txt
+
+2026-10-26T17:35:48.8715996Z   if-no-files-found: warn
+2026-10-26T17:35:48.8716216Z   compression-level: 6
+2026-10-26T17:35:48.8716422Z   overwrite: false
+2026-10-26T17:35:48.8716621Z   include-hidden-files: false
+2026-10-26T17:35:48.8716850Z env:
+2026-10-26T17:35:48.8717064Z   JAVA_TOOL_OPTIONS: -Dui.test.saveDelayMillis=800
+2026-10-26T17:35:48.8717495Z   JAVA_HOME: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:35:48.8718280Z   JAVA_HOME_21_X64: C:\hostedtoolcache\windows\Java_Temurin-Hotspot_jdk\21.0.12-101.0\x64
+2026-10-26T17:35:48.8718743Z   JAVAFX_LIB: D:\a\_temp\javafx\javafx-sdk-21.0.2\lib
+2026-10-26T17:35:48.8719062Z ##[endgroup]
+2026-10-26T17:35:49.1091665Z (node:4336) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-10-26T17:35:49.1094912Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-10-26T17:35:49.1740017Z With the provided path, there will be 15 files uploaded
+2026-10-26T17:35:49.1748358Z Artifact name is valid!
+2026-10-26T17:35:49.1749024Z Root directory input is valid!
+2026-10-26T17:35:49.4446137Z Beginning upload of artifact content to blob storage
+2026-10-26T17:35:49.5030516Z (node:4336) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-10-26T17:35:49.5298568Z Uploaded bytes 5924
+2026-10-26T17:35:49.5463600Z Finished uploading artifact content to blob storage!
+2026-10-26T17:35:49.5465540Z SHA256 digest of uploaded artifact zip is 9218512c2d0dd71892db067f30f2f2587a50aad3939993345612907cadef743e
+2026-10-26T17:35:49.5466828Z Finalizing artifact upload
+2026-10-26T17:35:49.9701418Z Artifact trung-week2-save-delay-800-e10ce8d3fa730048244bb6e0b5d03c5032be386a.zip successfully finalized. Artifact ID 12672101792
+2026-10-26T17:35:49.9703983Z Artifact trung-week2-save-delay-800-e10ce8d3fa730048244bb6e0b5d03c5032be386a has been successfully uploaded! Final size is 5924 bytes. Artifact ID is 12672101792
+2026-10-26T17:35:49.9716650Z Artifact download URL: https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40369741880/artifacts/12672101792
+2026-10-26T17:35:50.0147357Z Post job cleanup.
+2026-10-26T17:35:50.2139681Z (node:3388) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-10-26T17:35:50.2205046Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-10-26T17:35:50.2662203Z Post job cleanup.
+2026-10-26T17:35:50.5188240Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-10-26T17:35:50.5605633Z git version 2.56.0.windows.2
+2026-10-26T17:35:50.5698323Z Temporarily overriding HOME='D:\a\_temp\4db84247-f347-4945-8c5f-4919c518928f' before making global git config changes
+2026-10-26T17:35:50.5701341Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-26T17:35:50.5712028Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\expense-tracker-oop\expense-tracker-oop
+2026-10-26T17:35:50.6160733Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-10-26T17:35:50.6598622Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-10-26T17:35:51.4035391Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-26T17:35:51.4419835Z http.https://github.com/.extraheader
+2026-10-26T17:35:51.4476637Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-10-26T17:35:51.4914333Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-10-26T17:35:52.1972869Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-26T17:35:52.2400371Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-10-26T17:35:52.9016504Z Cleaning up orphan processes
+2026-10-26T17:35:52.9481187Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

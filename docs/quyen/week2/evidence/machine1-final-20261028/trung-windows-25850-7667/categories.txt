@@ -1,0 +1,11 @@
+Food
+Transportation
+Entertainment
+Shopping
+Bills
+Healthcare
+Education
+Other
+
+
+Đồ ăn, thức uống

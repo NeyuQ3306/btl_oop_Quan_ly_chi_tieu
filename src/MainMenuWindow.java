@@ -20,13 +20,14 @@ public class MainMenuWindow extends Application {
 
     public void start(Stage primaryStage) { 
 
-        primaryStage.setTitle("Personal Financial Manager"); 
+        VietnameseControls.useVietnameseLocale();
+        primaryStage.setTitle(VietnameseText.APP_NAME); 
 
   
 
         // Welcome message 
 
-        Label welcomeLabel = new Label("Welcome to Your Personal Finance Manager!"); 
+        Label welcomeLabel = new Label("QUẢN LÝ CHI TIÊU"); 
 
          
 
@@ -44,19 +45,19 @@ public class MainMenuWindow extends Application {
 
         // Buttons for different actions with uniform width 
 
-        Button addEntryButton = new Button("Add Entry"); 
-        Button receiptButton = new Button("Hóa đơn (nhập tay/lưu)");
+        Button addEntryButton = new Button("Thêm khoản chi"); 
+        Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
         receiptButton.setOnAction(e -> {
             try {
-                new ReceiptConfirmationWindow(primaryStage, ReceiptStorageAdapter.forStorage(
+                new ReceiptConfirmationWindow(primaryStage, ReceiptOcrBindings.forStorage(
                         java.nio.file.Path.of("spendings.csv"),
                         ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
             } catch (Exception ex) {
                 AlertError.showError("Không mở được hóa đơn", ex.getMessage());
             }
         });
-        Button receiptSampleButton = new Button("Mẫu Quyền (không lưu)");
+        Button receiptSampleButton = new Button("Hóa đơn mẫu (không lưu)");
         receiptSampleButton.setMinWidth(200);
         receiptSampleButton.setOnAction(e -> {
             ReceiptEditorState sample = ReceiptStorageAdapter.toEditor(ReceiptSamples.threeItems());
@@ -68,15 +69,15 @@ public class MainMenuWindow extends Application {
                     new ReceiptUiPorts.Bindings(null, null, categories, null), sample);
         });
 
-        Button setGoalButton = new Button("Set Savings Goal"); 
+        Button setGoalButton = new Button("Đặt ngưỡng cảnh báo"); 
 
-        Button transactionHistoryButton = new Button("Transaction History"); 
+        Button transactionHistoryButton = new Button("Lịch sử chi tiêu"); 
 
-        Button financialReportButton = new Button("Financial Report"); 
+        Button financialReportButton = new Button("Thống kê chi tiêu"); 
 
-        Button myAlertsButton = new Button("My Alerts"); 
+        Button myAlertsButton = new Button("Cảnh báo chi tiêu"); 
 
-        Button myCategoriesButton = new Button("My Categories"); 
+        Button myCategoriesButton = new Button("Quản lý danh mục"); 
 
   
 
@@ -124,7 +125,7 @@ public class MainMenuWindow extends Application {
 
         // Scene setup 
 
-        Scene scene = new Scene(layout, 400, 530); 
+        Scene scene = new Scene(layout, 460, 570); 
 
         primaryStage.setScene(scene); 
 

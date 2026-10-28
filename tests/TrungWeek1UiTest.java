@@ -71,7 +71,7 @@ public class TrungWeek1UiTest extends Application {
             if (window instanceof Stage notice && "Đã lưu".equals(notice.getTitle())) {
                 check(notice.getOwner() == owner, "saved notice retains a visible owner");
                 check(Window.getWindows().stream().noneMatch(w -> w instanceof Stage
-                        && "Add Entry".equals(((Stage) w).getTitle())), "manual form closed without a nested saved-dialog wait");
+                        && "Thêm khoản chi".equals(((Stage) w).getTitle())), "manual form closed without a nested saved-dialog wait");
             }
             DialogPane pane = (DialogPane) window.getScene().getRoot();
             ((Button) pane.lookupButton(ButtonType.OK)).fire();
@@ -114,7 +114,7 @@ public class TrungWeek1UiTest extends Application {
             amount.setText("40000");
             acceptDialog();
             ((Button)stage.getScene().lookup("#receipt-save")).fire();
-            check(status(stage).contains("CHƯA lưu CSV"), "preview never claims disk persistence");
+            check(status(stage).contains("CHƯA lưu dữ liệu"), "preview never claims disk persistence");
             check(!stage.getScene().lookup("#receipt-editor").isDisabled(), "preview remains editable");
             check(!new File("spendings.csv").exists(), "preview creates no spending file");
             stage.hide();
@@ -182,7 +182,7 @@ public class TrungWeek1UiTest extends Application {
             }
             button(stage, "Lọc / Làm mới").fire();
             TextArea breakdown = (TextArea)stage.getScene().lookup(".text-area");
-            check(breakdown.getText().contains("Food: 65000 VND") && breakdown.getText().contains("Education: 30000 VND"), "report agrees with receipt allocation");
+            check(breakdown.getText().contains("Ăn uống: 65000 VND") && breakdown.getText().contains("Học tập: 30000 VND"), "report agrees with receipt allocation");
             capture(stage, "04-report-october.png");
             stage.hide();
             later(this::manualEntry);
@@ -195,7 +195,7 @@ public class TrungWeek1UiTest extends Application {
             java.nio.file.Files.writeString(java.nio.file.Path.of("categories.txt"), "\nĐồ ăn, thức uống\n", java.nio.file.StandardOpenOption.APPEND);
         } catch (Exception ex) { throw new RuntimeException(ex); }
         later(() -> {
-            Stage stage = find("Add Entry");
+            Stage stage = find("Thêm khoản chi");
             ((DatePicker)stage.getScene().lookup("#entry-date")).setValue(java.time.LocalDate.of(2026,10,8));
             @SuppressWarnings("unchecked") ComboBox<String> category = (ComboBox<String>)stage.getScene().lookup("#entry-category");
             category.setValue("Đồ ăn, thức uống");

@@ -13,12 +13,13 @@ public class AddEntryWindow {
         Stage stage = new Stage();
         stage.initOwner(parentStage);
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Add Entry");
+        stage.setTitle("Thêm khoản chi");
         DatePicker date = new DatePicker();
         date.setId("entry-date");
         UiDateFormat.apply(date);
         ComboBox<String> category = new ComboBox<>();
         category.setId("entry-category");
+        VietnameseControls.categories(category);
         TextField amount = new TextField();
         amount.setId("entry-amount");
         amount.setPromptText("Ví dụ 25000; hỗ trợ số thập phân của dữ liệu cũ");
@@ -98,6 +99,7 @@ public class AddEntryWindow {
                     notice.setTitle("Đã lưu");
                     notice.setHeaderText(null);
                     notice.setContentText(message);
+                    VietnameseControls.buttons(notice);
                     notice.show();
                     stage.hide();
                 });

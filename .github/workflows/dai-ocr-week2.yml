@@ -1,0 +1,63 @@
+name: Dai week2 OCR regression and Windows UTF8
+on:
+  push:
+    branches: [feat/dai-ocr-week2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Tesseract and Vietnamese data
+        shell: pwsh
+        run: |
+          choco install tesseract -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $install = 'C:\Program Files\Tesseract-OCR'
+          "TESSERACT_CMD=$install\tesseract.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          if (!(Test-Path "$install\tessdata\vie.traineddata")) {
+            Invoke-WebRequest 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/vie.traineddata' -OutFile "$install\tessdata\vie.traineddata"
+          }
+      - name: Run actual Windows PowerShell 5.1 runner
+        shell: powershell
+        run: |
+          .\tests\run-dai-windows.ps1
+          javac -encoding UTF-8 -cp build/dai-windows/classes -d build/dai-windows/classes tests/DaiOcrSyntheticDemo.java
+          if ($LASTEXITCODE -ne 0) { throw 'Compile synthetic smoke failed' }
+          java -cp build/dai-windows/classes DaiOcrSyntheticDemo 'build/synthetic photos'
+          if ($LASTEXITCODE -ne 0) { throw 'Native OCR smoke failed' }
+          .\tests\run-dai-windows.ps1 -PhotoFolder 'build/synthetic photos' -IncludeDetails
+          $text = Get-Content build/dai-windows/test-results.txt -Raw -Encoding UTF8
+          $expected = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('VVRGOF9DSEVDSz1Dw6AgcGjDqiwgc+G7kSBsxrDhu6NuZywgdGjDoG5oIHRp4buBbg=='))
+          if (!$text.Contains($expected)) { throw 'Vietnamese log encoding failed' }
+          java -cp build/dai-windows/classes DaiOcrEvaluate 'build/synthetic photos' build/dai-windows/accuracy.csv
+          if ($LASTEXITCODE -ne 0) { throw 'Evaluation failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dai-week2-windows-${{ github.sha }}
+          path: build/dai-windows/*.*
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sudo apt-get update -qq && sudo apt-get install -y tesseract-ocr tesseract-ocr-vie
+      - name: OCR regression and artificial image
+        run: |
+          mkdir -p build/ocr
+          javac -encoding UTF-8 -d build/ocr src/ReceiptDraft.java src/ReceiptItemDraft.java src/ReceiptExtractor.java src/KeywordClassifier.java src/MockReceiptExtractor.java src/ReceiptTextParser.java src/TesseractReceiptExtractor.java src/LocalReceiptOcr.java src/ReceiptImagePreparation.java tests/ReceiptOcr*Test.java tests/OcrContractCompileTest.java tests/DaiOcr*.java
+          for test in ReceiptOcrWeek1Test OcrContractCompileTest ReceiptOcrLayoutTest ReceiptOcrPhotoTest ReceiptOcrCategoryTest DaiOcrSummaryTest ReceiptOcrWeek2Test DaiOcrEvaluateTest DaiOcrBatchReportTest; do java -cp build/ocr "$test"; done
+          java -cp build/ocr DaiOcrSyntheticDemo build/synthetic
+          java -cp build/ocr DaiOcrEvaluate build/synthetic build/accuracy.csv

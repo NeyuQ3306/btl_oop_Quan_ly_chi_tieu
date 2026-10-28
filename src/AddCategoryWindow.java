@@ -14,12 +14,12 @@ public class AddCategoryWindow {
     public AddCategoryWindow(Stage parentStage){
         Stage addStage = new Stage();
         addStage.initModality(Modality.APPLICATION_MODAL);
-        addStage.setTitle("Add New Category");
+        addStage.setTitle("Thêm danh mục");
 
         TextField inputField = new TextField();
-        inputField.setPromptText("Enter new category");
+        inputField.setPromptText("Nhập tên danh mục");
 
-        Button saveButton = new Button("Save");
+        Button saveButton = new Button("Lưu");
         saveButton.setOnAction(e -> {
             String newCategory = inputField.getText().trim();
             try {
@@ -31,7 +31,7 @@ public class AddCategoryWindow {
             }
         }); 
 
-        VBox layout = new VBox(10, new Label("New Category:"), inputField, saveButton);
+        VBox layout = new VBox(10, new Label("Tên danh mục:"), inputField, saveButton);
         layout.setAlignment(Pos.CENTER);
         Scene scene = new Scene(layout, 250, 150);
         addStage.setScene(scene);

@@ -1,3 +1,19 @@
+## Điều chỉnh tuần 3 — 28/10/2026
+
+Minh Quyền chủ trì **hoàn thiện thẩm mỹ giao diện**: màu sắc/font/khoảng cách, nút/bảng/biểu đồ, tiêu đề chức năng chung và cách trình bày cảnh báo. Trung hỗ trợ review UI/kiểm tra máy 2; Đại đối chiếu nội dung cảnh báo OCR. Xem [nhiệm vụ chi tiết của Quyền](quyen/week3/TASKS.md).
+
+Triển khai sau khi Trung và Đại review/xác nhận chốt tuần 2. Hiện PR #8 giữ Draft, chưa merge main; chưa bắt đầu sửa UI. Kết quả kỹ thuật tuần 2 và giới hạn được giữ theo [biên bản hai máy](quyen/week2/TWO_MACHINE_REVIEW_20261028.md). Word/slide và ảnh cuối đợi giao diện tuần 3 được chốt. Điều chỉnh này bổ sung nhiệm vụ Quyền, không giao thêm chức năng lớn hoặc thay người làm các phần còn lại.
+
+## Điều chỉnh thống nhất ngày 24/10/2026
+
+Nghiệm thu chung tuần 2 trên laptop **Minh Quyền (máy 1)** và **Trọng Trung (máy 2)**, cùng SHA tích hợp sau review; Văn Đại cung cấp ảnh/đáp án và đánh giá OCR. Quy trình và biên bản tại [nghiệm thu hai máy](quyen/week2/TWO_MACHINE_ACCEPTANCE.md).
+
+**Word và slide bản cuối thực hiện sau khi app hoàn thiện chức năng và giao diện**, dùng ảnh của bản cuối. Trong lúc phát triển giữ ghi chú và minh chứng kiểm thử. Điều chỉnh này thay thế lịch làm báo cáo/slide cuối trong kế hoạch bên dưới; không bỏ trách nhiệm hồ sơ nộp. Nghiệm thu kỹ thuật và hoàn thiện bộ hồ sơ nộp là hai mốc riêng.
+
+Phần dưới giữ kế hoạch gốc ngày 06/10 để tham chiếu; các mô tả “chưa tạo repo/chưa chạy” thuộc thời điểm lập kế hoạch, không phải trạng thái hiện tại.
+
+---
+
 KẾ HOẠCH & PHÂN CÔNG
 THỰC HIỆN TRONG 3 TUẦN
 
@@ -88,7 +104,7 @@ Tuần 3 chỉ triển khai nếu lịch nộp cho phép. Bản v0.2 được gi
 
 | Người | Ngày 15–18 | Ngày 19–21 / bàn giao |
 | --- | --- | --- |
-| Minh Quyền | Sửa lỗi lưu/đọc phát hiện muộn; làm rõ thiết kế OOP; bổ sung kiểm thử hồi quy cho tiền và dữ liệu. | Rà soát báo cáo-code; chốt phiên bản v1.0; hướng dẫn đóng gói và phục hồi dữ liệu demo. |
+| Minh Quyền | Chủ trì làm đẹp giao diện theo [phân công cập nhật](quyen/week3/TASKS.md); sửa lỗi lưu/đọc phát hiện muộn, làm rõ OOP và kiểm thử tiền/dữ liệu. | Kiểm tra UI trên hai máy cùng Trung; chốt giao diện, rà báo cáo-code; chốt v1.0, hướng dẫn đóng gói/phục hồi demo. |
 | Trọng Trung | Cải thiện bộ lọc/giao diện; nếu app ổn, thêm ngân sách tháng theo danh mục và cảnh báo 80%/100%. | Thử ngưỡng, tháng và danh mục; hoàn thiện slide, ảnh; tập demo và chuyển phần trình bày. |
 | Văn Đại | Cải thiện ảnh/parser và từ khóa dựa trên lỗi đo được; thử bộ ảnh chưa dùng chỉnh thuật toán. | Chốt bảng đánh giá trước/sau; ghi bố cục chưa hỗ trợ; tập vấn đáp về OCR, dữ liệu thiếu và phân loại. |
 

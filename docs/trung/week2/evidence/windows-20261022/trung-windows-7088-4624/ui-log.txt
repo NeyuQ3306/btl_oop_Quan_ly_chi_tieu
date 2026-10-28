@@ -1,0 +1,7 @@
+PASS 31 checks
+PASS 26 week-1 integration checks
+PASS: 30 checks; test data isolated in temporary folder.
+PASS 43 week-1 JavaFX UI checks
+PASS restart: 10 rows, 307530.50 VND, read in a new JVM
+PASS 26 week-1 regression checks
+PASS complete suite: 156 assertions and JVM restart. 

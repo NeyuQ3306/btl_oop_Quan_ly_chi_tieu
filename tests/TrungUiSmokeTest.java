@@ -85,7 +85,7 @@ public class TrungUiSmokeTest extends Application {
             amount.setText("40000");
             acceptDialog();
             ((Button)stage.getScene().lookup("#receipt-save")).fire();
-            check(status(stage).contains("CHƯA lưu CSV"), "preview never claims disk persistence");
+            check(status(stage).contains("CHƯA lưu dữ liệu"), "preview never claims disk persistence");
             check(!stage.getScene().lookup("#receipt-editor").isDisabled(), "preview remains editable");
             check(!new File("spendings.csv").exists(), "preview creates no spending file");
             stage.hide();
@@ -152,7 +152,7 @@ public class TrungUiSmokeTest extends Application {
             }
             button(stage, "Lọc / Làm mới").fire();
             TextArea breakdown = (TextArea)stage.getScene().lookup(".text-area");
-            check(breakdown.getText().contains("Food: 65000 VND") && breakdown.getText().contains("Education: 30000 VND"), "report agrees with receipt allocation");
+            check(breakdown.getText().contains("Ăn uống: 65000 VND") && breakdown.getText().contains("Học tập: 30000 VND"), "report agrees with receipt allocation");
             capture(stage, "04-report-october.png");
             System.out.println("PASS " + checks + " JavaFX UI checks");
             stage.hide();

@@ -11,13 +11,13 @@ public class MyAlertsWindow {
         Stage alertsStage = new Stage();
         alertsStage.initOwner(parentStage);
         alertsStage.initModality(Modality.APPLICATION_MODAL);
-        alertsStage.setTitle("My Alerts");
+        alertsStage.setTitle("Cảnh báo chi tiêu");
         
         VBox layout = new VBox(20);
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(20));
         
-        Label titleLabel = new Label("Spending Alerts");
+        Label titleLabel = new Label("Cảnh báo chi tiêu");
         titleLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         
         // Check current spending status
@@ -71,13 +71,13 @@ public class MyAlertsWindow {
         progressBar.setId("alerts-progress");
         progressBar.setPrefWidth(300);
         
-        Button refreshButton = new Button("Refresh");
+        Button refreshButton = new Button("Làm mới");
         refreshButton.setOnAction(e -> {
             alertsStage.close();
             new MyAlertsWindow(parentStage); // Reload with fresh data
         });
         
-        Button closeButton = new Button("Close");
+        Button closeButton = new Button("Đóng");
         closeButton.setOnAction(e -> alertsStage.close());
         
         layout.getChildren().addAll(titleLabel, statusLabel, spendingLabel, goalLabel, progressBar, refreshButton, closeButton);

@@ -49,7 +49,7 @@ public class TrungWeek1RegressionTest extends Application {
     }
     private void categories() {
         later(() -> {
-            Stage stage = window("My Categories");
+            Stage stage = window("Quản lý danh mục");
             ListView<?> list = (ListView<?>) stage.getScene().lookup("#categories-list");
             Button remove = (Button) stage.getScene().lookup("#category-remove");
             check(remove.isDisabled(), "cannot delete without selecting a whole category");
@@ -65,7 +65,7 @@ public class TrungWeek1RegressionTest extends Application {
         });
         new MyCategoriesWindow(owner);
         later(() -> {
-            Stage stage = window("My Categories");
+            Stage stage = window("Quản lý danh mục");
             ListView<?> list = (ListView<?>) stage.getScene().lookup("#categories-list");
             check(list.getItems().equals(List.of("Fast Food", "Đồ ăn, thức uống")), "reopened window reads persisted categories");
             try {
@@ -97,7 +97,7 @@ public class TrungWeek1RegressionTest extends Application {
     private void alerts(double goal, String color, double progress, boolean exceeded, String expectedTotal) {
         new Writing("savingsGoal.txt").saveSavingsGoal(goal);
         later(() -> {
-            Stage stage = window("My Alerts");
+            Stage stage = window("Cảnh báo chi tiêu");
             Label spending = (Label) stage.getScene().lookup("#alerts-spending");
             Label threshold = (Label) stage.getScene().lookup("#alerts-goal");
             Label status = (Label) stage.getScene().lookup("#alerts-status");

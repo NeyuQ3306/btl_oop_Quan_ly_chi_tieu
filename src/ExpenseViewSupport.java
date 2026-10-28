@@ -50,7 +50,7 @@ public final class ExpenseViewSupport {
         return entries.stream().filter(e -> (from == null || !e.date().isBefore(from))
                 && (to == null || !e.date().isAfter(to))
                 && (category == null || e.category().equals(category))
-                && (e.notes() + " " + e.category()).toLowerCase(Locale.ROOT).contains(needle)).toList();
+                && (e.notes() + " " + e.category() + " " + VietnameseText.category(e.category())).toLowerCase(Locale.ROOT).contains(needle)).toList();
     }
 
     public static BigDecimal total(List<Entry> entries) {

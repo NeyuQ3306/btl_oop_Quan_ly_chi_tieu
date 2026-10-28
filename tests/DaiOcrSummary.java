@@ -9,7 +9,7 @@ public final class DaiOcrSummary {
             throw new IllegalArgumentException("Usage: DaiOcrSummary <image> [--details]");
         }
         ReceiptDraft draft = new TesseractReceiptExtractor().extract(Path.of(args[0]));
-        printDraft(draft, System.out, details);
+        printDraft(draft, new PrintStream(System.out, true, java.nio.charset.StandardCharsets.UTF_8), details);
     }
 
     static void printDraft(ReceiptDraft draft, PrintStream out, boolean details) {
@@ -42,3 +42,4 @@ public final class DaiOcrSummary {
         return result.append('"').toString();
     }
 }
+

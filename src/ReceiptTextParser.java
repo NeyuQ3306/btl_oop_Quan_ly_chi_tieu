@@ -17,7 +17,7 @@ public final class ReceiptTextParser {
     private static final Pattern DATE_DMY = Pattern.compile("(?<!\\d)(\\d{1,2})[./-](\\d{1,2})[./-](\\d{2}|\\d{4})(?!\\d)");
     private static final Pattern DATE_ISO = Pattern.compile("(?<!\\d)(\\d{4})-(\\d{1,2})-(\\d{1,2})(?!\\d)");
     private static final Pattern CURRENCY_DECLARATION = Pattern.compile("(?im)^\\s*(?:currency|loai tien|don vi tien te|tien te)\\s*[:：-]?\\s*(?:rm|myr|usd|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)\\b");
-    private static final Pattern DATE_WORDS = Pattern.compile("(?iu)ngày\\s*(\\d{1,2})\\s*tháng\\s*(\\d{1,2})\\s*năm\\s*(\\d{4})");
+    private static final Pattern DATE_WORDS = Pattern.compile("(?iu)(?:ngày|ngay)\\s*[:：]?\\s*(\\d{1,2})\\s*(?:tháng|thang|thg)\\s*(\\d{1,2})\\s*,?\\s*(?:năm\\s*|nam\\s*)?(\\d{4})(?!\\d)");
     private static final Pattern FOREIGN = Pattern.compile("(?iu)(?<!\\p{L})(?:rm|myr|usd|sgd|eur|gbp|aud|cad|jpy|krw|cny|thb|idr|hkd|php|inr)(?!\\p{L})|[$€£¥₹]");
     private static final Pattern MONEY = Pattern.compile("(?<![\\d.,])(?:\\d{1,3}(?:[.,]\\d{3})+|\\d+)(?:\\s*(?:đ|₫|vnd))?(?![\\d.,])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern MONEY_TAIL = Pattern.compile("(?i)(?:^|\\s|[-−–—])(\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|VND))?)\\s*$");
@@ -26,7 +26,7 @@ public final class ReceiptTextParser {
     private static final Pattern FOREIGN_DECIMAL = Pattern.compile("(?<![\\d.,])\\d+[.,]\\d{1,2}(?!\\d)");
     private static final Pattern PERCENT = Pattern.compile("(?<!\\d)\\d+(?:[.,]\\d+)?\\s*%");
     private static final Pattern BUYER_METADATA = Pattern.compile(
-            "^(?:nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
+            "^(?:pg|saletype|quay|nv|phu thu|tien khach tra|tien tra lai|tong so luong|tong tien giam|tong tien a giam|spt|so bien lai|phuc vu boi|thoi gian|ma hd|ma hb|so hb|nhan vien|thu ngan|powered by|nguoi mua|ten nguoi mua|ho ten nguoi mua|khach hang|ten khach hang|don vi mua|ten don vi mua|buyer|customer|account|account number|so tai khoan|tai khoan|stk|ngan hang|bank|ma so thue|mst|tax code|tax id|ma khach hang|ma don hang|ma giao dich|so hoa don|so hd|ma hoa don|invoice no|so tham chieu|dia chi|dien thoai|so dien thoai|sdt|hotline|website|email|mau so|ky hieu|so seri|qr|ma qr|dt|reg|ban so|banso|nguoi nhan|so thue|currency|loai tien|don vi tien te)\\b");
     private static final Pattern SELLER_LABEL = Pattern.compile(
             "^(?:ten don vi ban|don vi ban|nguoi ban|ten nguoi ban|seller|merchant)\\s*[:：-]\\s*(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern VAT_LABEL = Pattern.compile("^(?:thue(?: suat| gtgt| gia tri gia tang)?|tien thue(?: gtgt)?|vat(?:\\s*(?:\\d+(?:[.,]\\d+)?%|amount|gtgt|[:：]))?|tax amount|sales tax)\\b");
@@ -41,7 +41,7 @@ public final class ReceiptTextParser {
             "^\\d{1,3}\\s+\\p{L}.*\\s+\\d+(?:[.,]\\d{3})*(?:\\s*(?:đ|₫|vnd))?$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern CASH_LABEL = Pattern.compile(
-            "^(?:tien mat|cash|tra bang tien mat|thanh toan tien mat)\\s*[:：]?$");
+            "^(?:tien mat|cash|tra bang tien mat|thanh toan tien mat)\\s*[:：]?(?:\\s+([\\d.,]+(?:\\s*(?:vnd|đ|₫))?))?$");
     private final KeywordClassifier classifier = new KeywordClassifier();
 
     public ReceiptDraft parse(String text) {
@@ -51,8 +51,10 @@ public final class ReceiptTextParser {
         if (text == null || text.isBlank()) {
             return new ReceiptDraft(id, null, null, null, items, List.of("OCR không đọc được chữ; hãy nhập thủ công."));
         }
+        text = normalizeLayouts(text, warnings);
         String merchant = null;
         LocalDate date = null;
+        int datePriority = -1;
         Long subtotal = null;
         Long vat = null;
         Long total = null;
@@ -62,17 +64,21 @@ public final class ReceiptTextParser {
         boolean table = false;
         boolean tableQuantity = false;
         boolean tablePrice = false;
+        boolean tableDiscount = false;
+        String pendingName = null;
         boolean afterSummary = false;
         boolean sawExplicitTotal = false;
         boolean cashNextLine = false;
         Long cashCandidate = null;
         final boolean quantityFirstLayout = hasQuantityFirstLayout(text);
+        final boolean hasTable = text.lines().anyMatch(l -> isTableHeader(fold(normalizeLine(l))) || fold(l).contains("#saletype"));
         int candidatePosition = 0;
         boolean foreignReceipt = CURRENCY_DECLARATION.matcher(fold(text)).find();
         if (foreignReceipt) warnings.add("Hóa đơn khai báo ngoại tệ, không trích xuất số tiền thành VND khi chưa quy đổi xác minh.");
         for (String raw : text.split("\\R")) {
-            String line = collapseGroupedAmounts(raw.strip());
+            String line = normalizeLine(raw);
             if (line.isEmpty()) continue;
+            line = line.replaceAll("(?<=\\d)\\s*[|¦]+\\s*$", "").strip();
             String n = fold(line);
             if (cashNextLine) {
                 cashNextLine = false;
@@ -83,7 +89,9 @@ public final class ReceiptTextParser {
                 warnings.add("Sau nhãn TIỀN MẶT không có số tiền rõ ràng; cần đối chiếu ảnh.");
             }
             boolean metadata = isMetadata(n);
-            if (date == null) date = parseDate(line, warnings);
+            LocalDate parsedDate=parseDate(line,warnings);
+            int dp=n.matches(".*(?:ngay|thoi gian|date).*" )?3:(line.matches(".*\\d{1,2}:\\d{2}.*")?2:1);
+            if(parsedDate!=null && dp>datePriority){date=parsedDate;datePriority=dp;}
             if (!afterSummary && merchant == null && !metadata && candidatePosition < 12) {
                 Matcher seller = SELLER_LABEL.matcher(n);
                 if (seller.matches()) {
@@ -93,16 +101,21 @@ public final class ReceiptTextParser {
                     merchant = line;
                 }
             }
-            if (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*"))) {
+            if (n.startsWith("#saletype")) { table=true; tableQuantity=true; tablePrice=false; continue; }
+            if (isTableHeader(n)) {
                 table = true;
-                tableQuantity = n.contains("so luong") || n.matches(".*\\bsl\\b.*") || n.contains("qty");
-                tablePrice = n.contains("don gia") || n.contains("price");
+                tableQuantity = n.contains("s.luong") || n.contains("§l") || n.contains("so luong") || n.matches(".*\\bsl\\b.*") || n.contains("qty");
+                tablePrice = n.contains("dongia") || n.contains("don gia") || n.contains("price") || n.contains("dgia");
+                tableDiscount = n.matches(".*\\bck\\b.*");
+                pendingName = null;
                 continue;
             }
-            if (metadata || isHeader(n)) { candidatePosition++; continue; }
-            if (CASH_LABEL.matcher(n).matches()) {
+            if (metadata || isHeader(n) || DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find()) { pendingName = null; candidatePosition++; continue; }
+            Matcher cashLabel = CASH_LABEL.matcher(n);
+            if (cashLabel.matches()) {
                 afterSummary = true;
-                cashNextLine = true;
+                cashNextLine = cashLabel.group(1) == null;
+                if (!cashNextLine) cashCandidate = parseVnd(cashLabel.group(1));
                 continue;
             }
             if (foreignReceipt) { candidatePosition++; continue; }
@@ -132,10 +145,46 @@ public final class ReceiptTextParser {
                 afterSummary = true;
                 continue;
             }
-            if (afterSummary || isNonItem(n)) continue;
+            if (afterSummary || (hasTable && !table) || isNonItem(n)) { pendingName = null; continue; }
+            // Only join adjacent name + numeric row inside a recognized table.
+            if (table && tableQuantity && tablePrice) {
+                String numbers = "\\d+(?:[.,]\\d+)?\\s+\\d+(?:[.,]\\d{3})*\\s+"
+                        + (tableDiscount ? "\\d+(?:[.,]\\d{3})*\\s+" : "") + "\\d+(?:[.,]\\d{3})*";
+                if (pendingName != null && line.matches(numbers)) {
+                    line = pendingName + " " + line;
+                } else if (pendingName != null && line.matches("[\\d\\s.,]+")) {
+                    // Preserve the recognized name for correction, never guess omitted columns.
+                    items.add(new ReceiptItemDraft(pendingName, null, null, classifier.classify(pendingName)));
+                    warnings.add("Thiếu hoặc sai cột số của món; giữ trống số lượng/thành tiền: " + pendingName);
+                    pendingName = null;
+                    continue;
+                } else if (line.matches(".*\\p{L}.*") && !MONEY_TAIL.matcher(line).find()) {
+                    pendingName = INDEX.matcher(line).replaceFirst("");
+                    continue;
+                }
+                pendingName = null;
+            }
+            if (tableDiscount) {
+                Matcher discounted = Pattern.compile("^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(line);
+                if (discounted.matches()) {
+                    Long discount = parseVnd(discounted.group(4));
+                    if (discount == null || discount != 0L) {
+                        warnings.add("Chưa hỗ trợ phân bổ chiết khấu của món; cần nhập tay: " + line);
+                        continue;
+                    }
+                    line = discounted.group(1) + " " + discounted.group(2) + " " + discounted.group(3) + " " + discounted.group(5);
+                } else {
+                    warnings.add("Không tách được đủ cột SL/đơn giá/CK/thành tiền; cần nhập tay: " + line);
+                    continue;
+                }
+            }
             ReceiptItemDraft item = parseItem(line, table, tableQuantity, tablePrice, quantityFirstLayout, warnings);
             if (item != null) items.add(item);
             candidatePosition++;
+        }
+        if (!sawExplicitTotal && total == null && subtotal != null && !sawVat) {
+            total = subtotal;
+            warnings.add("Dùng dòng cộng tiền hàng làm tổng khi không có tổng thanh toán/VAT; cần xác nhận.");
         }
         if (totalConflict) total = null;
         if (!sawExplicitTotal && total == null && cashCandidate != null && !sawVat
@@ -188,6 +237,85 @@ public final class ReceiptTextParser {
             } catch (ArithmeticException ex) { warnings.add("Cộng thành tiền món vượt giới hạn long."); }
         }
         return new ReceiptDraft(id, merchant, date, total, items, warnings);
+    }
+
+    private static boolean isTableHeader(String n) {
+        n = n.replace("§l", "sl").replace("s.luong", "so luong").replace("d on", "don").replace("dongia", "don gia");
+        return (n.matches(".*\\bsl\\b.*\\bso tien\\b.*"))
+                || (TABLE_HEADER.matcher(n).find() && (countTableHints(n) >= 2 || n.matches(".*(?:stt|so luong|qty).*")))
+                || n.matches(".*\\bsl\\b.*\\bdgia\\b.*\\bttien\\b.*");
+    }
+
+    private static String normalizeLine(String raw) {
+        String line = collapseGroupedAmounts(raw.strip().replaceAll("(?<=\\d)([.,])\\s+(?=\\d{2}(?:\\D|$))", "$1")).replaceAll("^[|¦:;‘’'\"`~_]+\\s*", "");
+        // Printed zero cents are valid integral VND; nonzero cents remain unsupported.
+        line = line.replaceAll("(?<![\\d.,])(\\d{1,3}(?:,\\d{3})+)\\.00(?!\\d)", "$1");
+        line = line.replaceAll("(?<![\\d.,])(\\d{1,3}(?:\\.\\d{3})+),00(?!\\d)", "$1");
+        line = line.replaceAll("(?<=\\d)\\s*[|¦*]+\\s*$", "");
+        return line.replaceAll("(\\d{1,3}(?:[.,]\\d{3})+)[.]$", "$1");
+    }
+
+    /** Recognize column order and multiline supermarket rows using layout, never image IDs. */
+    private static String normalizeLayouts(String text, List<String> warnings) {
+        String[] lines = text.split("\\R");
+        List<String> out = new ArrayList<>();
+        boolean priceBeforeQuantity = false;
+        boolean itemTable = false;
+        boolean sawDate = false;
+        for (int i=0;i<lines.length;i++) {
+            String line=normalizeLine(lines[i]);
+            String n=fold(line);
+            sawDate |= DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find();
+            Matcher numericRow = Pattern.compile("^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d{1,3}(?:[.,]\\d{3})+)\\s+(\\d{1,3}(?:[.,]\\d{3})+)[%*]?\\s*$").matcher(line);
+            if (sawDate && !itemTable && numericRow.matches() && !isNonItem(n) && !isVat(n)) {
+                BigDecimal q=parseQuantity(numericRow.group(2));Long unit=parseVnd(numericRow.group(3)),amount=parseVnd(numericRow.group(4));
+                if(q!=null && q.signum()>0 && unit!=null && amount!=null && q.multiply(BigDecimal.valueOf(unit)).compareTo(BigDecimal.valueOf(amount))==0) {
+                    out.add("Tên hàng SL Đơn giá Thành tiền"); itemTable=true;
+                    line=numericRow.group(1)+" "+numericRow.group(2)+" "+numericRow.group(3)+" "+numericRow.group(4);
+                }
+            }
+            if (n.matches(".*\\bsl\\b.*") && (n.contains("so tien") || (n.contains("mat hang") && n.contains("gia")))) {
+                priceBeforeQuantity=n.indexOf("gia")>=0 && n.indexOf("gia")<n.indexOf("sl");
+                itemTable=true;
+                out.add(priceBeforeQuantity ? "Tên hàng SL Đơn giá Thành tiền" : "Mặt hàng SL Số tiền");
+                continue;
+            }
+            if(isTableHeader(n)) itemTable=true;
+            // Barcode + name on one line, VAT-rate + qty/unit/amount on the next.
+            Matcher product=Pattern.compile("^[\\p{Punct}\\s]*\\d{8,14}\\s+(.+)$").matcher(line);
+            if(itemTable && product.matches() && i+1<lines.length) {
+                String next=normalizeLine(lines[i+1]).replaceFirst("(?iu)^VAT\\s*\\d+(?:[.,]\\d+)?%\\s*", "");
+                // OCR often confuses the printed quantity 1 with a vertical stroke.
+                // Recover only where an explicit table and exact unit/amount equality support it.
+                Matcher one=Pattern.compile("^[|Il\\]]\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(next);
+                if(one.matches() && parseVnd(one.group(1))!=null && parseVnd(one.group(1)).equals(parseVnd(one.group(2)))) {
+                    next="1 "+one.group(1)+" "+one.group(2);
+                    warnings.add("Số lượng 1 được suy ra từ đơn giá bằng thành tiền và ký tự OCR dạng nét dọc; cần xác nhận.");
+                }
+                Matcher numbers=Pattern.compile("^(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)\\s*[|¦]*$").matcher(next);
+                if(numbers.matches()) {
+                    out.add(product.group(1).strip()+" "+numbers.group(1)+" "+numbers.group(2)+" "+numbers.group(3));i++;continue;
+                }
+            }
+            if(priceBeforeQuantity && i+1<lines.length && line.matches(".*\\p{L}.*") && !isNonItem(n)) {
+                String next=normalizeLine(lines[i+1]);
+                Matcher numbers=Pattern.compile("^(?:\\d[ ]?){8,14}\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(next);
+                if(numbers.matches()) {
+                    out.add(line+" "+numbers.group(2)+" "+numbers.group(1)+" "+numbers.group(3));i++;continue;
+                }
+            }
+            // Append wrapped modifiers to the immediately preceding item name.
+            if(itemTable && !out.isEmpty() && line.matches(".*\\p{L}.*") && !MONEY_TAIL.matcher(line).find()
+                    && !isNonItem(n) && !isHeader(n)) {
+                String prev=out.get(out.size()-1);
+                Matcher row=Pattern.compile("^(.+\\(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(prev);
+                if(row.matches() && !row.group(1).contains(")") && line.contains(")")) {
+                    out.set(out.size()-1,row.group(1)+" "+line+" "+row.group(2)+" "+row.group(3));continue;
+                }
+            }
+            out.add(line);
+        }
+        return String.join("\n",out);
     }
 
     private static int countTableHints(String n) {
@@ -288,7 +416,10 @@ public final class ReceiptTextParser {
         try { return new BigDecimal(s.replace(',', '.')); } catch (NumberFormatException ex) { return null; }
     }
     private static boolean isMetadata(String n) {
-        return BUYER_METADATA.matcher(n).find() || n.matches("^ca\\s+\\d+.*")
+        return BUYER_METADATA.matcher(n).find() || n.matches("^ban\\s*[:：]?\\s*\\d+.*") || n.matches("^ca\\s+\\d+.*")
+                || n.matches("^(?:so\\s+)?\\d+[a-z]?(?:/\\d+)*\\s*.*(?:quan|phuong|duong|street|district|tp[. ]|q[. ]).*" )
+                || n.matches("^(?:dc|d/c|dia chi|tel|phone)\\s*[:：.].*")
+                || n.contains("www.") || n.contains("http") || n.contains("@")
                 || n.matches("^(?:ma so thue|ten khach hang|ma so thue nguoi mua)\\s*[:：].*");
     }
     private static boolean isHeader(String n) {
@@ -297,11 +428,11 @@ public final class ReceiptTextParser {
                 || n.matches("^(?:so|no)\\s*[:：]\\s*\\d+.*");
     }
     private static boolean isNonItem(String n) {
-        return (EXCLUDED_LINE.matcher(n).find() && !n.startsWith("vat ")) || isMetadata(n) || n.matches("^\\d+[.)]?$" )
+        return CASH_LABEL.matcher(n).matches() || (EXCLUDED_LINE.matcher(n).find() && !n.startsWith("vat ")) || isMetadata(n) || n.matches("^\\d+[.)]?$" )
                 || n.matches("^(?:ma hang|ma sp|barcode|qr code)\\b.*");
     }
     private static boolean isPossibleMerchant(String line, String n) {
-        if (isHeader(n) || isMetadata(n) || isNonItem(n) || TOTAL_LABEL.matcher(n).find()
+        if (isTableHeader(n) || isHeader(n) || isMetadata(n) || isNonItem(n) || TOTAL_LABEL.matcher(n).find()
                 || SUBTOTAL_LABEL.matcher(n).find() || VAT_LABEL.matcher(n).find()
                 || FOREIGN.matcher(line).find()) return false;
         if (!line.matches(".*\\p{L}.*") || line.length() > 85) return false;
@@ -315,6 +446,7 @@ public final class ReceiptTextParser {
     }
     private static boolean isSubtotal(String n) { return SUBTOTAL_LABEL.matcher(n).find(); }
     private static int totalPriority(String n) {
+        if (n.matches(".*(?:giam|chiet khau|so luong|tra lai).*")) return -1;
         if (!TOTAL_LABEL.matcher(n).find() || isSubtotal(n)) return -1;
         return n.matches(".*(?:thanh toan|phai tra|grand total|amount due|total payment).*" ) ? 2 : 1;
     }
@@ -340,6 +472,8 @@ public final class ReceiptTextParser {
     private static Long readOneAmount(String line, List<String> warnings, String label, boolean skipPercent) {
         if (FOREIGN.matcher(line).find()) { warnings.add("Tiền tệ không phải VND trong " + label + ": " + line); return null; }
         if (FOREIGN_DECIMAL.matcher(line).find()) { warnings.add("Dòng " + label + " chưa có số VND nguyên hợp lệ: dạng thập phân/ngoại tệ không được hỗ trợ: " + line); return null; }
+        int colon=Math.max(line.lastIndexOf(':'),line.lastIndexOf('：'));
+        if(colon>=0 && line.substring(0,colon).matches(".*[a-zA-Z\\p{L}].*"))line=line.substring(colon+1).strip();
         Matcher m = MONEY.matcher(line);
         Long found = null; int count = 0;
         while (m.find()) {
@@ -371,3 +505,4 @@ public final class ReceiptTextParser {
         catch (NumberFormatException ex) { return null; }
     }
 }
+

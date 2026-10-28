@@ -21,6 +21,7 @@ public final class ExpenseFilterBar extends FlowPane {
         from.setPrefWidth(170);
         to.setPrefWidth(170);
         category.setPromptText("Tất cả danh mục");
+        VietnameseControls.categories(category);
         category.setPrefWidth(205);
         search.setPromptText("Tìm ghi chú / danh mục");
         search.setPrefWidth(235);

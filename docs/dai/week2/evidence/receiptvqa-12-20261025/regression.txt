@@ -1,0 +1,10 @@
+PASS: 42 OCR assertions
+PASS: Quyen OCR model contract
+PASS: 23 layout assertions
+PASS: 30 user-photo OCR assertions
+PASS: 20 category assertions
+PASS: 10 evidence-output assertions
+PASS: 29 week2 OCR assertions
+UTF8_CHECK=Cà phê, số lượng, thành tiền
+PASS: 4 evaluation scenarios
+PASS: 5 batch detail assertions

@@ -21,14 +21,15 @@ public class MyCategoriesWindow {
         Stage stage = new Stage();
         stage.initOwner(parentStage);
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("My Categories");
+        stage.setTitle("Quản lý danh mục");
         categories.setId("categories-list");
-        categories.setPlaceholder(new Label("Chưa có danh mục. Bấm Add để thêm."));
+        categories.setCellFactory(list -> VietnameseControls.categoryCell());
+        categories.setPlaceholder(new Label("Chưa có danh mục. Bấm Thêm để tạo danh mục."));
         status.setId("categories-status");
         status.setWrapText(true);
-        Button add = new Button("Add");
+        Button add = new Button("Thêm");
         add.setOnAction(e -> { new AddCategoryWindow(stage); reload(); });
-        Button remove = new Button("Remove");
+        Button remove = new Button("Xóa");
         remove.setId("category-remove");
         remove.disableProperty().bind(categories.getSelectionModel().selectedItemProperty().isNull());
         remove.setOnAction(e -> removeSelected());
@@ -62,7 +63,7 @@ public class MyCategoriesWindow {
             lines.removeIf(line -> line.trim().equals(selected));
             AtomicFiles.writeUtf8(file, lines.isEmpty() ? "" : String.join("\n", lines) + "\n");
             reload();
-            status.setText("Đã xóa danh mục: " + selected + ". Giao dịch cũ được giữ nguyên.");
+            status.setText("Đã xóa danh mục: " + VietnameseText.category(selected) + ". Giao dịch cũ được giữ nguyên.");
         } catch (IOException ex) {
             status.setText("Không xóa được danh mục: " + ex.getMessage());
         }
