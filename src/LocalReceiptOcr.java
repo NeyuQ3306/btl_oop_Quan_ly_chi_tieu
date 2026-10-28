@@ -76,7 +76,10 @@ final class LocalReceiptOcr {
                 if (a.getQuantity()!=null && b.getQuantity()!=null && a.getQuantity().compareTo(b.getQuantity())==0
                         && a.getLineAmountVnd()!=null && a.getLineAmountVnd().equals(b.getLineAmountVnd())
                         && !a.getName().matches("\\p{ASCII}*") && similar(a.getName(),b.getName())) {
-                    items.set(i,a); preserved=true;
+                    // Preserve spelling only, not the primary engine's category.
+                    items.set(i, new ReceiptItemDraft(a.getName(), b.getQuantity(),
+                            b.getLineAmountVnd(), b.getCategory()));
+                    preserved=true;
                 }
             }
         }
