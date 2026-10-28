@@ -1,8 +1,14 @@
+## Phân công hồ sơ tuần 3 — quyết định mới nhất ngày 28/10/2026
+
+**Trọng Trung chủ trì slide/kịch bản demo; Văn Đại chủ trì soạn và ghép báo cáo đầy đủ; Minh Quyền cung cấp nội dung dữ liệu/OOP, review và chốt bộ nộp.** Cả slide và báo cáo đi theo tuần 1 → tuần 2 → tuần 3, mỗi tuần nêu mục tiêu, việc thực hiện, kết quả/minh chứng và mục tiêu chốt đạt/chưa đạt. Báo cáo giải thích kỹ thuật đầy đủ hơn slide.
+
+Xem [phân công, đề cương, sản phẩm bàn giao và tiêu chí hoàn thành](WEEK3_REPORT_SLIDES_ASSIGNMENT.md). Phân công này thay thế các dòng “Quyền ghép/tổng hợp báo cáo” ở kế hoạch cũ và tài liệu nhiệm vụ trước đó; mỗi thành viên vẫn cung cấp và review phần chuyên môn của mình. Viết nháp ngay, ảnh và bản cuối sau chốt UI/source.
+
 ## Điều chỉnh tuần 3 — 28/10/2026
 
 Minh Quyền chủ trì **hoàn thiện thẩm mỹ giao diện**: màu sắc/font/khoảng cách, nút/bảng/biểu đồ, tiêu đề chức năng chung và cách trình bày cảnh báo. Trung hỗ trợ review UI/kiểm tra máy 2; Đại đối chiếu nội dung cảnh báo OCR. Xem [nhiệm vụ chi tiết của Quyền](quyen/week3/TASKS.md).
 
-Triển khai sau khi Trung và Đại review/xác nhận chốt tuần 2. Hiện PR #8 giữ Draft, chưa merge main; chưa bắt đầu sửa UI. Kết quả kỹ thuật tuần 2 và giới hạn được giữ theo [biên bản hai máy](quyen/week2/TWO_MACHINE_REVIEW_20261028.md). Word/slide và ảnh cuối đợi giao diện tuần 3 được chốt. Điều chỉnh này bổ sung nhiệm vụ Quyền, không giao thêm chức năng lớn hoặc thay người làm các phần còn lại.
+Tuần 2 đã được chốt qua PR #8 đã merge main. Bản giao diện tuần 3 đầu tiên đang ở PR #15 (Draft), chờ review/kiểm tra trên laptop trước chốt giao diện. Kết quả kỹ thuật tuần 2 và giới hạn được giữ theo [biên bản hai máy](quyen/week2/TWO_MACHINE_REVIEW_20261028.md). Word/slide và ảnh cuối đợi giao diện tuần 3 được chốt. Điều chỉnh này bổ sung nhiệm vụ Quyền, không giao thêm chức năng lớn hoặc thay người làm các phần còn lại.
 
 ## Điều chỉnh thống nhất ngày 24/10/2026
 
