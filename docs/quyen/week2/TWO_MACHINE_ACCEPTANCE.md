@@ -1,5 +1,10 @@
 # Nghiệm thu tuần 2 trên hai máy
 
+## Kết quả mới nhất — 28/10/2026
+
+Đã nhận/đối chiếu hai hồ sơ laptop. Xem [biên bản mới nhất](TWO_MACHINE_REVIEW_20261028.md), gồm ngoại lệ HEAD khác nhau nhưng code app/test tương đương và runner PS5.1 được Quyền xác minh. Các mục “chờ laptop” bên dưới là lịch sử; chưa được dùng để thay kết quả mới. PR #8 vẫn Draft/chờ review chốt, chưa merge main. Không ghép PR #13 vào code đang nghiệm thu.
+
+
 ## Bản chung hiện hành — 27/10/2026
 
 SHA nghiệm thu: **b3d8af893866698f485e814d4475c8c4f0df6b7b**. Đã tích hợp PR #10 và lịch sử PR #11; giữ kiểm thử bảo toàn toàn bộ draft của Trung cùng các tình huống lỗi của Đại. CI tích hợp [40481980486](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40481980486) và UI [40481988230](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40481988230) PASS cả 800/2500 ms. Đọc log hai job tích hợp: 521 kiểm tra có số đếm mỗi job, thêm model contract/JVM restart; 60 kiểm tra UI tuần 2.

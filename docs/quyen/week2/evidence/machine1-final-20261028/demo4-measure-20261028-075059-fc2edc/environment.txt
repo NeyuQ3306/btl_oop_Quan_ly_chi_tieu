@@ -1,0 +1,10 @@
+﻿utc=2026-10-28T00:51:03.6749424Z
+computer=DESKTOP-QUYEN
+os=Microsoft Windows NT 10.0.22631.0
+supplemental=True
+python=C:\Users\LENOVO\expense-tracker-week2-machine1\.venv-ocr\Scripts\python.exe
+c32120e9482580fa9b67a94cfb20569dfc9dc7e2
+?? tests/__pycache__/
+java version "21.0.11" 2026-04-21 LTS
+Java(TM) SE Runtime Environment (build 21.0.11+9-LTS-211)
+Java HotSpot(TM) 64-Bit Server VM (build 21.0.11+9-LTS-211, mixed mode, sharing)
