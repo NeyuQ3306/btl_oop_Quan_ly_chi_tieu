@@ -12,6 +12,18 @@ public final class LocalReceiptOcrTest {
                 List.of(new ReceiptItemDraft(name,BigDecimal.ONE,amount,"Food")),warnings);
     }
     public static void main(String[] args) throws Exception {
+        for (String warning : List.of(
+                TesseractReceiptExtractor.failureMessage(1, "pixRead: unknown format"),
+                "Ảnh rỗng; hãy chọn ảnh khác.", "Ảnh vượt giới hạn 20 MB.",
+                "OCR quá thời gian 20000 ms; hãy nhập thủ công.",
+                "Không đọc được đầy đủ đầu ra OCR.")) {
+            check(TesseractReceiptExtractor.hasTerminalFailure(draft("Test",1,List.of(warning))),
+                    "terminal failure stops all fallback attempts: " + warning);
+        }
+        check(!TesseractReceiptExtractor.hasTerminalFailure(new ReceiptTextParser().parse("")),
+                "uncertain recognition may still use supplemental OCR");
+        check(!TesseractReceiptExtractor.hasTerminalFailure(draft("Test",1,List.of())),
+                "valid receipt remains eligible for supplemental OCR");
         var first=draft("Trà sen",18000,List.of("Warning"));
         var latin=draft("Tra sen",18000,List.of());
         var chosen=LocalReceiptOcr.choose(first,latin);
