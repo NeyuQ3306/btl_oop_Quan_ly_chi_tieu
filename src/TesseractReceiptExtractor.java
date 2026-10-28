@@ -51,7 +51,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         ReceiptDraft primary = extractTesseract(imagePath);
         String python = System.getenv("RECEIPT_OCR_PYTHON");
         if (!automatic || python == null || python.isBlank() || Thread.currentThread().isInterrupted()
-                || imagePath == null || !Files.isRegularFile(imagePath)) return primary;
+                || imagePath == null || !Files.isRegularFile(imagePath) || hasTerminalFailure(primary)) return primary;
         try { return LocalReceiptOcr.supplement(primary, imagePath, python); }
         catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -66,8 +66,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         Path prepared = null;
         try {
             // Do not multiply resource/engine failures into additional attempts.
-            if (first.getWarnings().stream().anyMatch(w -> w.startsWith("OCR quá") || w.startsWith("Không khởi chạy")
-                    || w.startsWith("Tesseract thất bại") || w.startsWith("Đầu ra OCR") || w.startsWith("Ảnh vượt"))) return first;
+            if (hasTerminalFailure(first)) return first;
             prepared = ReceiptImagePreparation.prepare(imagePath);
             ReceiptDraft second = extractOnce(prepared, 6, true);
             if (Thread.currentThread().isInterrupted()) return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
@@ -84,6 +83,19 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         } catch (IOException ex) { return first; }
         catch (InterruptedException ex) { Thread.currentThread().interrupt();return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại."); }
         finally { if(prepared!=null)try{Files.deleteIfExists(prepared);}catch(IOException ignored){} }
+    }
+
+    // Share the stop condition across retries and the optional engine.
+    // Recognition uncertainty may use the fallback; input/process failures must not.
+    static boolean hasTerminalFailure(ReceiptDraft draft) {
+        return draft.getWarnings().stream().anyMatch(w ->
+                w.startsWith("OCR quá") || w.startsWith("OCR bị hủy")
+                || w.startsWith("Không khởi chạy") || w.startsWith("Tesseract thất bại")
+                || w.startsWith("Đầu ra OCR") || w.startsWith("Ảnh vượt")
+                || w.startsWith("Ảnh rỗng") || w.startsWith("Không tìm thấy hoặc không đọc được ảnh")
+                || w.startsWith("Không đọc được thông tin ảnh")
+                || w.startsWith("Không thu được đầy đủ đầu ra OCR")
+                || w.startsWith("Không đọc được đầy đủ đầu ra OCR"));
     }
 
     static boolean preferPrepared(ReceiptDraft candidate, ReceiptDraft original) {
