@@ -14,3 +14,4 @@ public final class ReceiptSamples {
                 List.of("Dữ liệu mẫu, không phải kết quả OCR"));
     }
 }
+

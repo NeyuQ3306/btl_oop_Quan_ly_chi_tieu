@@ -88,7 +88,7 @@ public class ReceiptConfirmationWindow {
         editor.setId("receipt-editor");
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Xác nhận hóa đơn — Trọng Trung");
+        stage.setTitle("Xác nhận hóa đơn");
 
         Label mode = new Label(bindings.saver() == null
                 ? "CHẾ ĐỘ MẪU — chỉ xem/sửa, không lưu dữ liệu."
@@ -97,7 +97,7 @@ public class ReceiptConfirmationWindow {
                     : "OCR đã kết nối. Kiểm tra và sửa ngày, tổng, từng món trước khi xác nhận lưu.");
         mode.setId("receipt-mode");
         mode.setWrapText(true);
-        mode.setStyle("-fx-font-weight: bold; -fx-text-fill: #9a5100;");
+        mode.getStyleClass().add("notice");
         Button choose = new Button("Chọn ảnh hóa đơn");
         choose.setId("receipt-choose-image");
         choose.setOnAction(e -> chooseImage());
@@ -126,7 +126,8 @@ public class ReceiptConfirmationWindow {
         table.getColumns().add(categoryColumn());
         table.setPlaceholder(new Label("Thêm món hoặc nạp dữ liệu mẫu để bắt đầu."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.setPrefHeight(260);
+        table.setPrefHeight(220);
+        table.setMinHeight(160);
         Button add = new Button("+ Thêm món");
         add.setOnAction(e -> {
             Row row = row("", "1", "", "");
@@ -161,10 +162,24 @@ public class ReceiptConfirmationWindow {
         cancelOcr.setManaged(false);
         cancelOcr.setOnAction(e -> { if (activeTask != null && !saving) activeTask.cancel(true); });
         status.setWrapText(true);
-        VBox root = new VBox(12, mode, editor, status, new HBox(10, save, close, cancelOcr, progress));
+        UiTheme.primary(choose);
+        UiTheme.primary(save);
+        remove.getStyleClass().add("danger");
+        amountHelp.getStyleClass().add("muted");
+        javafx.scene.control.ScrollPane editorScroll = new javafx.scene.control.ScrollPane(editor);
+        editorScroll.setFitToWidth(true);
+        editorScroll.setFitToHeight(true);
+        editorScroll.setMinHeight(160);
+        javafx.scene.control.ScrollPane statusScroll = new javafx.scene.control.ScrollPane(status);
+        statusScroll.setFitToWidth(true);
+        statusScroll.setPrefHeight(40);
+        statusScroll.setMinHeight(30);
+        statusScroll.setMaxHeight(64);
+        VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
+                mode, editorScroll, statusScroll, new HBox(10, save, close, cancelOcr, progress));
         root.setPadding(new Insets(18));
-        VBox.setVgrow(editor, Priority.ALWAYS);
-        stage.setScene(new Scene(root, 940, 670));
+        VBox.setVgrow(editorScroll, Priority.ALWAYS);
+        stage.setScene(UiTheme.scene(root, 940, 670));
         stage.setMinWidth(760);
         stage.setMinHeight(580);
         stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
@@ -476,4 +491,5 @@ public class ReceiptConfirmationWindow {
         return ex == null || ex.getMessage() == null ? "Lỗi không xác định" : ex.getMessage();
     }
 }
+
 

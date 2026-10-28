@@ -38,7 +38,7 @@ public class MyCategoriesWindow {
         VBox root = new VBox(10, categories, status, add, remove, close);
         root.setPadding(new Insets(16));
         VBox.setVgrow(categories, Priority.ALWAYS);
-        stage.setScene(new Scene(root, 400, 450));
+        stage.setScene(UiTheme.scene(root, 400, 450));
         reload();
         stage.showAndWait();
     }
@@ -69,3 +69,4 @@ public class MyCategoriesWindow {
         }
     }
 }
+

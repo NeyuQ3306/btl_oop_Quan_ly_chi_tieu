@@ -27,3 +27,4 @@ public final class ReceiptDraft {
     public List<ReceiptItemDraft> getItems() { return items; }
     public List<String> getWarnings() { return warnings; }
 }
+

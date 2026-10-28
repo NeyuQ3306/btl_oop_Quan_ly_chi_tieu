@@ -19,3 +19,4 @@ public final class ReceiptOcrBindings {
         }, storage.saver(), storage.categories(), storage.afterSaved());
     }
 }
+

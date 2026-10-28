@@ -67,3 +67,4 @@ public final class ExpenseViewSupport {
         return amount.stripTrailingZeros().toPlainString() + " VND";
     }
 }
+

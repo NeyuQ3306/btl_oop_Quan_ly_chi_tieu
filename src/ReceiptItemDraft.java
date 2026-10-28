@@ -18,3 +18,4 @@ public final class ReceiptItemDraft {
     public Long getLineAmountVnd() { return lineAmountVnd; }
     public String getCategory() { return category; }
 }
+

@@ -31,3 +31,4 @@ public final class ReceiptStorageAdapter {
                 .filter(value -> !value.isEmpty()).distinct().toList();
     }
 }
+

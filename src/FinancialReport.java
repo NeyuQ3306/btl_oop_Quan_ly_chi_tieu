@@ -22,21 +22,22 @@ public class FinancialReport {
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle("Thống kê chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
+        filters.getStyleClass().add("filter-panel");
         chart.setTitle("Chi tiêu theo danh mục — kết quả đang lọc");
         chart.setAnimated(false);
         // Tránh nhãn quanh lát cắt chồng chữ khi cửa sổ/DPI thay đổi.
         // Chú giải và bảng bên dưới vẫn giữ tên danh mục, số tiền chính xác.
         chart.setLabelsVisible(false);
         total.setWrapText(true);
-        total.setStyle("-fx-font-size: 17px; -fx-font-weight: bold;");
+        total.getStyleClass().add("summary-card");
         breakdown.setEditable(false);
-        breakdown.setPrefRowCount(5);
+        breakdown.setPrefRowCount(3);
         Button close = new Button("Đóng");
         close.setOnAction(e -> stage.close());
-        VBox root = new VBox(12, filters, total, chart, breakdown, close);
+        VBox root = new VBox(12, UiTheme.heading("Thống kê chi tiêu", "Xem tổng chi và phân bổ theo danh mục trong khoảng đã chọn."), filters, total, chart, breakdown, close);
         root.setPadding(new Insets(16));
         VBox.setVgrow(chart, Priority.ALWAYS);
-        stage.setScene(new Scene(root, 940, 680));
+        stage.setScene(UiTheme.scene(root, 940, 680));
         reload();
         stage.showAndWait();
     }
@@ -65,3 +66,4 @@ public class FinancialReport {
         }
     }
 }
+
