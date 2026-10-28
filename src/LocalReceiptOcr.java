@@ -88,7 +88,19 @@ final class LocalReceiptOcr {
         if (preserved) warnings.add("Giữ cách viết tiếng Việt từ Tesseract ở các dòng khớp số lượng/thành tiền; cần kiểm tra dấu và tên món.");
         if (!Objects.equals(primary.getTotalVnd(), alternative.getTotalVnd()))
             warnings.add("Hai bộ OCR đọc tổng khác nhau; phải đối chiếu ảnh trước khi lưu.");
-        return new ReceiptDraft(primary.getReceiptId(), alternative.getMerchant(), alternative.getPurchaseDate(),
+        String merchant = alternative.getMerchant();
+        var date = alternative.getPurchaseDate();
+        if ((merchant == null || merchant.isBlank()) && primary.getMerchant() != null && !primary.getMerchant().isBlank()) {
+            merchant = primary.getMerchant();
+            warnings.add("Giữ cửa hàng từ Tesseract vì OCR bổ sung chưa đọc được; cần đối chiếu ảnh.");
+        }
+        if (date == null && primary.getPurchaseDate() != null) {
+            date = primary.getPurchaseDate();
+            warnings.add("Giữ ngày từ Tesseract vì OCR bổ sung chưa đọc được; cần đối chiếu ảnh.");
+        } else if (date != null && primary.getPurchaseDate() != null && !date.equals(primary.getPurchaseDate())) {
+            warnings.add("Hai bộ OCR đọc ngày khác nhau; phải đối chiếu ảnh trước khi lưu.");
+        }
+        return new ReceiptDraft(primary.getReceiptId(), merchant, date,
                 alternative.getTotalVnd(),items,warnings);
     }
 
