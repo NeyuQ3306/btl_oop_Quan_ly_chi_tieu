@@ -30,6 +30,16 @@ public final class LocalReceiptOcrTest {
         check(chosen.getItems().get(0).getName().equals("Trà sen"),"preserve accented name only with matching row");
         check(chosen.getReceiptId().equals(first.getReceiptId()),"same request identity");
         check(chosen.getWarnings().stream().anyMatch(w->w.contains("tiếng Việt")),"combined spelling disclosed");
+        var uncertainCategory = new ReceiptDraft(UUID.randomUUID(), "Shop", LocalDate.of(2024,1,1),18000L,
+                List.of(new ReceiptItemDraft("Trà sen", BigDecimal.ONE,18000L,"Other")), List.of("Warning"));
+        var restored = LocalReceiptOcr.choose(uncertainCategory, latin);
+        check(restored.getItems().get(0).getName().equals("Trà sen"),
+                "restore Vietnamese spelling when categories differ");
+        check(restored.getItems().get(0).getCategory().equals("Food"),
+                "spelling restoration must not overwrite selected category");
+        check(restored.getItems().get(0).getQuantity().equals(latin.getItems().get(0).getQuantity())
+                && restored.getItems().get(0).getLineAmountVnd().equals(latin.getItems().get(0).getLineAmountVnd()),
+                "spelling restoration preserves selected numeric fields");
         var different=draft("Banh mi",18000,List.of());
         check(LocalReceiptOcr.choose(first,different).getItems().get(0).getName().equals("Banh mi"),"do not transfer unrelated name at same price");
         var otherAmount=draft("Tra sen",25000,List.of());
