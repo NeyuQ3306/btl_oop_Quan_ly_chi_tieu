@@ -31,4 +31,3 @@ public final class ReceiptService {
     }
     private static void fail(String message) { throw new IllegalArgumentException(message); }
 }
-

@@ -53,4 +53,3 @@ public final class ExpenseFilterBar extends FlowPane {
         return ExpenseViewSupport.filter(all, from.getValue(), to.getValue(), selected, search.getText());
     }
 }
-

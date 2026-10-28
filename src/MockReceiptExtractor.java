@@ -19,4 +19,3 @@ public final class MockReceiptExtractor implements ReceiptExtractor {
                 List.of("MOCK: Dữ liệu thử, không đọc ảnh hoặc hóa đơn thực tế."));
     }
 }
-

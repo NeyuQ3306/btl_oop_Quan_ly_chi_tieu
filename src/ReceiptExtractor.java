@@ -9,4 +9,3 @@ public interface ReceiptExtractor {
         return extract(imagePath == null || imagePath.isBlank() ? null : Path.of(imagePath));
     }
 }
-

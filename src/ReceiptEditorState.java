@@ -92,4 +92,3 @@ public record ReceiptEditorState(UUID requestId, String merchant, LocalDate purc
                 List.of("Dữ liệu mẫu: 3 món, 2 danh mục. Thành tiền đã gồm số lượng."));
     }
 }
-

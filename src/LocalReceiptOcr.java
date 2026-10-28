@@ -126,4 +126,3 @@ final class LocalReceiptOcr {
         return new ReceiptDraft(d.getReceiptId(),d.getMerchant(),d.getPurchaseDate(),d.getTotalVnd(),d.getItems(),warnings);
     }
 }
-

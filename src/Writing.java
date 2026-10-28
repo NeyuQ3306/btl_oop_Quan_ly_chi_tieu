@@ -46,4 +46,3 @@ public class Writing {
         } catch (IOException e) { throw new UncheckedIOException(e); }
     }
 }
-

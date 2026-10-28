@@ -98,4 +98,3 @@ public final class ReceiptImagePreparation {
     }
     private static void check() throws InterruptedException {if(Thread.currentThread().isInterrupted())throw new InterruptedException();}
 }
-

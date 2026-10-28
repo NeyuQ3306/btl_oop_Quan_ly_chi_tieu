@@ -10,4 +10,3 @@ public final class ReceiptWarningPolicy {
         return original.stream().filter(w -> !ITEM_TOTAL_MISMATCH.equals(w)).toList();
     }
 }
-

@@ -22,4 +22,3 @@ public final class VietnameseText {
                 .collect(Collectors.joining(", "));
     }
 }
-

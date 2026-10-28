@@ -20,4 +20,3 @@ public final class ReceiptSaveAttempt {
     public boolean isSaved() { return saved; }
     public ReceiptEditorState snapshot() { return snapshot; }
 }
-

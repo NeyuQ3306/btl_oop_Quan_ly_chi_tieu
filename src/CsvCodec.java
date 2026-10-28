@@ -74,4 +74,3 @@ public final class CsvCodec {
         return out.toString();
     }
 }
-
