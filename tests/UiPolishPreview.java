@@ -54,6 +54,11 @@ public final class UiPolishPreview extends Application {
                 capture(receipt, "02-receipt.png");
                 check(receipt.getScene().lookup("#receipt-items") != null, "receipt controls preserve identifiers");
                 receipt.setWidth(760); receipt.setHeight(580);
+                javafx.animation.PauseTransition pulse = new javafx.animation.PauseTransition(javafx.util.Duration.millis(300));
+                pulse.setOnFinished(event -> {
+                    try {
+                        check(receipt.getScene().getWidth() < 800 && receipt.getScene().getHeight() < 580,
+                                "native resize reaches the scene before viewport checks");
                 capture(receipt, "03-receipt-small.png");
                 Button save = (Button)receipt.getScene().lookup("#receipt-save");
                 var bounds = save.localToScene(save.getBoundsInLocal());
@@ -73,6 +78,9 @@ public final class UiPolishPreview extends Application {
                 new FinancialReport(owner);
                 System.out.println("PASS " + checks + " UI polish viewport checks; preview photos are synthetic UI, not laptop acceptance");
                 owner.hide(); Platform.exit();
+                    } catch (Throwable e) { e.printStackTrace(); System.exit(1); }
+                });
+                pulse.play();
             } catch (Throwable e) { e.printStackTrace(); System.exit(1); }
         });
     }

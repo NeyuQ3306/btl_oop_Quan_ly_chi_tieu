@@ -127,7 +127,7 @@ public class ReceiptConfirmationWindow {
         table.setPlaceholder(new Label("Thêm món hoặc nạp dữ liệu mẫu để bắt đầu."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPrefHeight(220);
-        table.setMinHeight(160);
+        table.setMinHeight(210);
         Button add = new Button("+ Thêm món");
         add.setOnAction(e -> {
             Row row = row("", "1", "", "");
