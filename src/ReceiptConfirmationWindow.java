@@ -150,7 +150,7 @@ public class ReceiptConfirmationWindow {
         Label amountHelp = new Label("Thành tiền là tiền cả dòng đã gồm số lượng; ứng dụng không nhân thêm lần nữa.");
         amountHelp.setWrapText(true);
         editor.getChildren().addAll(new HBox(10, choose, sample, clear), header, table,
-                new HBox(10, add, remove), amountHelp, totals, new Label("Cảnh báo"), warnings);
+                new HBox(10, add, remove), amountHelp, new Label("Cảnh báo"), warnings);
         VBox.setVgrow(table, Priority.ALWAYS);
         save.setText(bindings.saver() == null ? "Xác nhận bản mẫu" : "Xác nhận và lưu");
         save.setOnAction(e -> confirm());
@@ -176,10 +176,10 @@ public class ReceiptConfirmationWindow {
         statusScroll.setMinHeight(30);
         statusScroll.setMaxHeight(64);
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
-                mode, editorScroll, statusScroll, new HBox(10, save, close, cancelOcr, progress));
+                mode, editorScroll, totals, statusScroll, new HBox(10, save, close, cancelOcr, progress));
         root.setPadding(new Insets(18));
         VBox.setVgrow(editorScroll, Priority.ALWAYS);
-        stage.setScene(UiTheme.scene(root, 940, 670));
+        stage.setScene(UiTheme.scene(root, 940, 720));
         stage.setMinWidth(760);
         stage.setMinHeight(580);
         stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
