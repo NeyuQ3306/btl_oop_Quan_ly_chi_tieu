@@ -40,6 +40,21 @@ public final class LocalReceiptOcrTest {
         check(restored.getItems().get(0).getQuantity().equals(latin.getItems().get(0).getQuantity())
                 && restored.getItems().get(0).getLineAmountVnd().equals(latin.getItems().get(0).getLineAmountVnd()),
                 "spelling restoration preserves selected numeric fields");
+        var metadataSource = draft("Trà sen",18000,List.of("w1","w2","w3","w4"));
+        var missingMetadata = new ReceiptDraft(UUID.randomUUID(),null,null,18000L,latin.getItems(),List.of());
+        var combinedMetadata = LocalReceiptOcr.choose(metadataSource, missingMetadata);
+        check(combinedMetadata != metadataSource, "metadata case exercises alternative selection");
+        check("Shop".equals(combinedMetadata.getMerchant()), "missing alternative merchant keeps observed primary");
+        check(metadataSource.getPurchaseDate().equals(combinedMetadata.getPurchaseDate()), "missing alternative date keeps observed primary");
+        check(combinedMetadata.getWarnings().stream().anyMatch(w -> w.contains("Giữ ngày từ Tesseract"))
+                && combinedMetadata.getWarnings().stream().anyMatch(w -> w.contains("Giữ cửa hàng từ Tesseract")),
+                "retained metadata provenance disclosed");
+        var conflictingDate = new ReceiptDraft(UUID.randomUUID(),"Other shop",LocalDate.of(2024,1,2),
+                18000L,latin.getItems(),List.of());
+        var dateChoice = LocalReceiptOcr.choose(metadataSource,conflictingDate);
+        check(dateChoice.getPurchaseDate().equals(LocalDate.of(2024,1,2)), "selected nonmissing date retained");
+        check(dateChoice.getWarnings().stream().anyMatch(w -> w.contains("đọc ngày khác nhau")), "date disagreement disclosed");
+        check("Other shop".equals(dateChoice.getMerchant()), "nonmissing selected merchant not overwritten");
         var different=draft("Banh mi",18000,List.of());
         check(LocalReceiptOcr.choose(first,different).getItems().get(0).getName().equals("Banh mi"),"do not transfer unrelated name at same price");
         var otherAmount=draft("Tra sen",25000,List.of());
