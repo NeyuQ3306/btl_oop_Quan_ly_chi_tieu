@@ -1,4 +1,8 @@
-# Đại — tuần 3, cập nhật 27/10/2026
+# Đại — tuần 3: hồ sơ OCR
+
+Cập nhật tích hợp ngày 29/10/2026: PR #13 đã merge vào main sau CI trên bản có UI mới. SHA app dùng chung: `1d35c3fb6c8e01fc773db794862cba99b5daacf8`. Xem [mốc chốt và kết quả đo mới](../../quyen/week3/APP_FREEZE_20261029.md). Các số liệu/mốc ngày 27/10 bên dưới là lịch sử, không thay kết quả mới.
+
+Đại chủ trì báo cáo đầy đủ theo phân công ngày 28/10; PR #16 còn chờ cập nhật ảnh/SHA và review. Trung phụ trách slide/demo; Quyền review và đóng gói.
 
 Theo mục 5 ROADMAP: sửa lỗi OCR/parser/phân loại dựa trên lỗi đo được; ghi trước/sau, giới hạn bố cục và nội dung vấn đáp. Phạm vi giữ nguyên demo 3+1 của Quyền; không mở rộng engine hoặc bộ ảnh.
 
@@ -18,11 +22,11 @@ Baseline cũ 12 ảnh tại `f05d16b` (Windows): Tesseract đủ trường 4/19 
 | Đo lại bộ 12 ảnh với cùng toolchain/scorer | Đã hoàn thành | Run 40522490143, SHA `d5e7f7c55f7a5e558949318e5474ca7ec566fc50`: OCR bổ sung 8/19 món, tổng đúng 11/12. Baseline cũ 7/19 và 11/12: tăng một món khớp đủ trường, không tăng tỷ lệ tổng. Tesseract thuần trên SHA mới: 4/19, 10/12. |
 | Hồi quy và tích hợp Windows | Đã đạt CI | Run 40522490143: hai job 800ms/2500ms xanh; 42 assertion OCR/layout/preprocessing và 23 assertion category ở job 2500ms. Artifact CSV/hash/timing được đính kèm trong run. |
 | Nghiệm thu hai laptop | Chờ Quyền và Trung | CI không thay thế nghiệm thu trên máy của hai bạn. |
-| Báo cáo/slide cuối | Chờ app và ảnh cuối | Quyền ghép Word, Trung ghép UI/slide; dùng ảnh ứng dụng từ SHA cuối đã được chốt. |
+| Báo cáo/slide cuối | Chờ app và ảnh cuối | Đại ghép báo cáo, Trung ghép slide/demo; dùng ảnh ứng dụng từ SHA cuối đã được chốt. |
 
 Bộ 12 ảnh vẫn là tập phát triển, không phải ảnh holdout. Còn lỗi 00001878 sai tổng và dư một dòng; nhiều tên cửa hàng/món cần sửa, ảnh 00006284 thiếu ngày/cửa hàng. Toàn bộ kết quả và giới hạn ở [hồ sơ lỗi](ERROR_BASELINE.md).
 
-Phần mã, hồi quy, đo trước/sau và tài liệu của Đại đã hoàn tất trên PR. Chờ Quyền review/tích hợp và Quyền + Trung nghiệm thu máy thật; không tự merge main hoặc tuyên bố app đã được hai laptop nghiệm thu.
+Phần mã, hồi quy, đo trước/sau và tài liệu của Đại đã hoàn tất trên PR. PR #13 đã được Quyền tích hợp ngày 29/10 sau CI; Quyền + Trung còn xác nhận demo ngắn trên SHA app cuối. Không tuyên bố CI là nghiệm thu hai laptop.
 
 ## Bàn giao
 

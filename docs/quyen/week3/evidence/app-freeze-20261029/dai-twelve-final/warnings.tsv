@@ -1,0 +1,24 @@
+image	warning
+00000131.jpg	Thiếu hoặc sai cột số của món; giữ trống số lượng/thành tiền: Chao Tổ Yến TN 50g
+00000131.jpg	Không tách được số lượng/đơn giá của món: HÀ | 7,500 7,300 \\ 4
+00000131.jpg	Dùng dòng cộng tiền hàng làm tổng khi không có tổng thanh toán/VAT; cần xác nhận.
+00000131.jpg	Có món chưa xác định thành tiền; kiểm tra trước khi lưu.
+00000131.jpg	Các lượt OCR đọc tổng tiền khác nhau; đã chọn theo cấu trúc và tổng món, cần đối chiếu ảnh trước khi lưu.
+00001878.jpg	Không tách được số lượng/đơn giá của món: N TONG TIEN PHAI T.TOAN 7.000
+00001878.jpg	Tiền mặt không khớp tổng món; không dùng làm tổng thanh toán.
+00001878.jpg	Không xác định được tổng thanh toán; giữ trống để người dùng sửa.
+00002099.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00002140.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00002140.jpg	Hai bộ OCR đọc tổng khác nhau; phải đối chiếu ảnh trước khi lưu.
+00002546.jpg	Số lượng 1 được suy ra từ đơn giá bằng thành tiền và ký tự OCR dạng nét dọc; cần xác nhận.
+00002546.jpg	Các lượt OCR đọc tổng tiền khác nhau; đã chọn theo cấu trúc và tổng món, cần đối chiếu ảnh trước khi lưu.
+00002906.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00003116.jpg	Không xác định được một số tiền tổng thanh toán duy nhất; giữ thiếu: Tong 1 15,000 Ỉ
+00004895.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00004895.jpg	Giữ cách viết tiếng Việt từ Tesseract ở các dòng khớp số lượng/thành tiền; cần kiểm tra dấu và tên món.
+00004895.jpg	Hai bộ OCR đọc ngày khác nhau; phải đối chiếu ảnh trước khi lưu.
+00005659.jpg	Bỏ qua ký tự OCR thừa sau dòng số lượng/giá tiền; cần đối chiếu ảnh.
+00005659.jpg	Các lượt OCR đọc tổng tiền khác nhau; đã chọn theo cấu trúc và tổng món, cần đối chiếu ảnh trước khi lưu.
+00006284.jpg	Không tách được số lượng/đơn giá của món: Thành tiàn: 25,002
+00006284.jpg	Không xác định được ngày mua.
+00006284.jpg	Tổng thành tiền món lệch tổng thanh toán; cần đối chiếu và sửa trước khi lưu.
