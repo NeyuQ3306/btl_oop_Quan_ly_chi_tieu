@@ -76,7 +76,10 @@ final class LocalReceiptOcr {
                 if (a.getQuantity()!=null && b.getQuantity()!=null && a.getQuantity().compareTo(b.getQuantity())==0
                         && a.getLineAmountVnd()!=null && a.getLineAmountVnd().equals(b.getLineAmountVnd())
                         && !a.getName().matches("\\p{ASCII}*") && similar(a.getName(),b.getName())) {
-                    items.set(i,a); preserved=true;
+                    // Preserve spelling only, not the primary engine's category.
+                    items.set(i, new ReceiptItemDraft(a.getName(), b.getQuantity(),
+                            b.getLineAmountVnd(), b.getCategory()));
+                    preserved=true;
                 }
             }
         }
@@ -85,7 +88,19 @@ final class LocalReceiptOcr {
         if (preserved) warnings.add("Giữ cách viết tiếng Việt từ Tesseract ở các dòng khớp số lượng/thành tiền; cần kiểm tra dấu và tên món.");
         if (!Objects.equals(primary.getTotalVnd(), alternative.getTotalVnd()))
             warnings.add("Hai bộ OCR đọc tổng khác nhau; phải đối chiếu ảnh trước khi lưu.");
-        return new ReceiptDraft(primary.getReceiptId(), alternative.getMerchant(), alternative.getPurchaseDate(),
+        String merchant = alternative.getMerchant();
+        var date = alternative.getPurchaseDate();
+        if ((merchant == null || merchant.isBlank()) && primary.getMerchant() != null && !primary.getMerchant().isBlank()) {
+            merchant = primary.getMerchant();
+            warnings.add("Giữ cửa hàng từ Tesseract vì OCR bổ sung chưa đọc được; cần đối chiếu ảnh.");
+        }
+        if (date == null && primary.getPurchaseDate() != null) {
+            date = primary.getPurchaseDate();
+            warnings.add("Giữ ngày từ Tesseract vì OCR bổ sung chưa đọc được; cần đối chiếu ảnh.");
+        } else if (date != null && primary.getPurchaseDate() != null && !date.equals(primary.getPurchaseDate())) {
+            warnings.add("Hai bộ OCR đọc ngày khác nhau; phải đối chiếu ảnh trước khi lưu.");
+        }
+        return new ReceiptDraft(primary.getReceiptId(), merchant, date,
                 alternative.getTotalVnd(),items,warnings);
     }
 
@@ -109,11 +124,15 @@ final class LocalReceiptOcr {
             return similar(a.substring(0,a.indexOf('(')),b.substring(0,b.indexOf('(')));
         a=fold(a); b=fold(b);
         if(a.length()>300 || b.length()>300) return false;
+        if (a.equals(b)) return true;
+        if (Math.abs(a.length()-b.length()) > Math.max(a.length(),b.length())*.25) return false;
+        // Reuse two rows instead of allocating one array per character.
+        int[] next=new int[b.length()+1];
         int[] prev=new int[b.length()+1];for(int j=0;j<prev.length;j++)prev[j]=j;
         for(int i=1;i<=a.length();i++) {
-            int[] next=new int[b.length()+1];next[0]=i;
+            next[0]=i;
             for(int j=1;j<=b.length();j++)next[j]=Math.min(Math.min(prev[j]+1,next[j-1]+1),prev[j-1]+(a.charAt(i-1)==b.charAt(j-1)?0:1));
-            prev=next;
+            int[] swap=prev; prev=next; next=swap;
         }
         return prev[b.length()]<=Math.max(a.length(),b.length())*.25;
     }

@@ -48,9 +48,17 @@ public final class KeywordClassifier {
         if (matches(value, EDUCATION)) return "Education";
         if (matches(value, BILLS)) return "Bills";
         if (matches(value, TRANSPORT)) return "Transportation";
-        if (matches(value, FOOD)) return "Food";
+        // Store receipts often collapse the CP pork brand/product into a SKU like
+        // "XXRedCPheo40gr". Match this explicit compound, not the broad substring
+        // "heo", which could misclassify unrelated words.
+        if (matches(value, FOOD) || matches(value, new String[]{"cp heo"}) || isCompactCpPorkSku(value)) return "Food";
         if (matches(value, SHOPPING)) return "Shopping";
         return "Other";
+    }
+
+    private static boolean isCompactCpPorkSku(String value) {
+        String compact = value.replace(" ", "");
+        return compact.matches(".*cpheo(?:\\d+(?:gr|g)?|$).*");
     }
 
     private static boolean matches(String value, String[] keywords) {
