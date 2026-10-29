@@ -50,7 +50,7 @@ public final class TrungWeek2OcrUiTest extends Application {
     }
     private Stage editor() {
         return (Stage) Window.getWindows().stream().filter(w -> w instanceof Stage
-                && "Xác nhận hóa đơn — Trọng Trung".equals(((Stage) w).getTitle()))
+                && "Xác nhận hóa đơn".equals(((Stage) w).getTitle()))
                 .findFirst().orElseThrow();
     }
     private TextField field(String id) { return (TextField) editor().getScene().lookup(id); }

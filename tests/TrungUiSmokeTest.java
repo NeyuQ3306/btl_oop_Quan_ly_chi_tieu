@@ -66,7 +66,7 @@ public class TrungUiSmokeTest extends Application {
         new ReceiptConfirmationWindow(owner);
     }
     private void preview() {
-        Stage stage = find("Xác nhận hóa đơn — Trọng Trung");
+        Stage stage = find("Xác nhận hóa đơn");
         button(stage, "Nạp 3 món mẫu").fire();
         later(() -> {
             capture(stage, "01-receipt-sample.png");
@@ -101,7 +101,7 @@ public class TrungUiSmokeTest extends Application {
         }, List.of("Food", "Education", "Other"), () -> callbacks.incrementAndGet()));
     }
     private void saveFirst() {
-        Stage stage = find("Xác nhận hóa đơn — Trọng Trung");
+        Stage stage = find("Xác nhận hóa đơn");
         button(stage, "Nạp 3 món mẫu").fire();
         acceptDialog();
         Button save = (Button)stage.getScene().lookup("#receipt-save");

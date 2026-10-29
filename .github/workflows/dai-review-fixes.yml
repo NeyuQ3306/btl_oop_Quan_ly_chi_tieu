@@ -1,7 +1,7 @@
 name: Dai review fixes - Windows integration and real receipts
 on:
   push:
-    branches: [fix/dai-review-ocr-warnings, fix/dai-review26-followup]
+    branches: [fix/dai-review-ocr-warnings, fix/dai-review26-followup, docs/dai-week3-ocr]
     paths: ['src/**', 'tests/**', 'tools/**', '.gitattributes', '.github/workflows/dai-review-fixes.yml']
   workflow_dispatch:
     inputs:
@@ -53,7 +53,7 @@ jobs:
         shell: cmd
         run: call tests\run-quyen-week2.cmd
       - name: Measure the fixed twelve real receipts (accuracy is reported, not asserted)
-        if: matrix.save_delay_ms == 800 && github.event_name == 'workflow_dispatch' && inputs.measure_twelve
+        if: matrix.save_delay_ms == 800 && ((github.event_name == 'workflow_dispatch' && inputs.measure_twelve) || (github.event_name == 'push' && github.ref_name == 'docs/dai-week3-ocr'))
         shell: pwsh
         run: |
           python tests/prepare-receiptvqa.py build/receiptvqa-12
@@ -91,7 +91,7 @@ jobs:
           Get-Content build/dai-real-local/fields.tsv
           Get-Content build/dai-real-local/warnings.tsv
           Get-Content build/dai-real-local/timings.csv
-          if ('${{ inputs.measure_twelve }}' -eq 'true') {
+          if ('${{ (github.event_name == 'workflow_dispatch' && inputs.measure_twelve) || (github.event_name == 'push' && github.ref_name == 'docs/dai-week3-ocr') }}' -eq 'true') {
             java -cp $classes DaiOcrBatchReport build/receiptvqa-12 build/dai-twelve-final
             if ($LASTEXITCODE -ne 0) { throw 'Final twelve measurement failed' }
           }

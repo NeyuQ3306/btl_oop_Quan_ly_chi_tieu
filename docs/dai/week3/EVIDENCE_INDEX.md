@@ -90,3 +90,27 @@ Phiên bản 1.0-review, ngày 28/10/2026. SHA trong URL là phiên bản tài l
 
 CI không thay cho nghiệm thu laptop. Bản báo cáo không chạy lại các phép đo lịch sử và không suy 8/19 thành kết quả của mọi commit tiếp theo.
 
+
+# Bổ sung phiên bản 1.1 — 30/10/2026
+
+Các nguồn S1–S16 phía trên giữ mốc lịch sử. Trạng thái mới: PR13 và PR15 đã merge; ứng dụng đối chiếu tại main1d35c3fb6c8e01fc773db794862cba99b5daacf8.
+
+## S17 — Nghiệm thu giao diện
+
+[UI_ACCEPTANCE_20261029.md](https://github.com/NeyuQ3306/expense-tracker-oop/blob/1d35c3fb6c8e01fc773db794862cba99b5daacf8/docs/quyen/week3/UI_ACCEPTANCE_20261029.md). Quyền có log SHA; Trung review COMMENTED, chưa có log SHA riêng lượt cuối. Không thay demo OCR mới/restart.
+
+## S18 — Đo OCR bản tích hợp
+
+[Run40888891538](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40888891538), [artifact12904284052](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40888891538/artifacts/12904284052). Mã thực chạy1a0db46a700cd90cd6c7483b7d5c2911ece6e3c4. Đã đọc CSV/fields/timing/COMPLETE, không chỉ trạng thái success. [Bản trích lưu trong repo](evidence/final-20261030/README.md).
+
+## S19 — Ảnh giao diện cùng cây nguồn
+
+[Run40888904487](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40888904487), [artifact12903592957](https://github.com/NeyuQ3306/expense-tracker-oop/actions/runs/40888904487/artifacts/12903592957). SHA checkout thực b09edb8417716d67de18c122e9272207147f61ef. Ảnh dữ liệu mẫu/sổ trống trong CI; không gọi là ảnh laptop hoặc kết quả OCR thật.
+
+## S20 — Đối chiếu phiên bản ứng dụng
+
+- [Main1d35c3f](https://github.com/NeyuQ3306/expense-tracker-oop/commit/1d35c3fb6c8e01fc773db794862cba99b5daacf8)
+- [OCR1a0db46](https://github.com/NeyuQ3306/expense-tracker-oop/commit/1a0db46a700cd90cd6c7483b7d5c2911ece6e3c4)
+- [UIb09edb8](https://github.com/NeyuQ3306/expense-tracker-oop/commit/b09edb8417716d67de18c122e9272207147f61ef)
+
+Ba commit cùng tree a5d0eab44c8f9538975e73273c18600a0cb24928. Giữ SHA thực chạy, không đổi nhãn thành đã chạy trên merge SHA.

@@ -35,6 +35,12 @@ public final class ReceiptOcrAccuracyTest {
         check(d.getItems().get(0).getQuantity().compareTo(new BigDecimal("4"))==0,"VAT-prefixed qty");
         check(d.getItems().get(0).getLineAmountVnd()==12800,"zero cents integral VND");
         check(d.getTotalVnd()==12800,"grouped zero cents total");
+        d=p.parse("Saigon Co.op\n07/01/2023 08:57\nTên S.Lượng Đơn Giá Thành Tiền\n8935049510864 Nuoc khiet DASANI pet 5\nVAT10% 6 4,400.00 26,400.00 | j=\nTổng tiền 26,400.00");
+        check(d.getItems().size()==1,"barcode product survives a bounded trailing OCR artifact");
+        check(d.getItems().get(0).getQuantity().compareTo(new BigDecimal("6"))==0,"quantity recovered from structured continuation");
+        check(d.getItems().get(0).getLineAmountVnd()==26400,"item amount remains the full line amount");
+        check(d.getTotalVnd()==26400,"receipt total remains correct");
+        check(d.getWarnings().stream().anyMatch(w->w.contains("ký tự OCR thừa")),"ignored artifact is disclosed");
         check(p.parse("SHOP\nTotal 12.50").getTotalVnd()==null,"nonzero cents not VND");
         check(p.parse("SHOP\nTotal 12.00").getTotalVnd()==null,"ambiguous ungrouped decimal remains missing");
         check(p.parse("SHOP\nCurrency USD\nTotal 1,200.00").getTotalVnd()==null,"foreign currency remains unsupported");

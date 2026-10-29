@@ -13,6 +13,9 @@ public final class ReceiptOcrCategoryTest {
         }) eq("Food", c.classify(item), item);
         eq("Food", c.classify("Cà phê sữa"), "accent folding");
         eq("Food", c.classify("GrabFood"), "food delivery");
+        eq("Food", c.classify("XXRedCPheo40gr"), "compact CP pork SKU");
+        eq("Food", c.classify("Thịt CP heo"), "spaced CP pork product");
+        eq("Other", c.classify("Theo dõi chi tiêu"), "do not classify generic heo substring");
         eq("Transportation", c.classify("Grab xe"), "grab ride");
         eq("Transportation", c.classify("Vé xe buýt"), "bus");
         eq("Entertainment", c.classify("Vé xem phim"), "film ticket");

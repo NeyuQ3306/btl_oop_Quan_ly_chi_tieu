@@ -6,13 +6,13 @@ Nhóm thực hiện: Minh Quyền · Trọng Trung · Văn Đại
 
 Chủ trì biên soạn và tổng hợp: Văn Đại
 
-Phiên bản báo cáo 1.0 · Ngày 29 tháng 10 năm 2026
+Phiên bản báo cáo 1.1 · Ngày 30 tháng 10 năm 2026
 
 Báo cáo trình bày quá trình xây dựng ứng dụng JavaFX qua ba tuần: tạo nền tích hợp, hoàn thiện luồng nhập hóa đơn và nghiệm thu, sau đó cải thiện giao diện và chuẩn bị bộ nộp. Ứng dụng sử dụng OCR để tạo bản nháp; người dùng đối chiếu, sửa và xác nhận trước khi các món được ghi vào sổ chi tiêu CSV.
 
-Kết quả chính: tuần 1 đã có nền model, lưu dữ liệu, giao diện mẫu và OCR độc lập; tuần 2 đã nghiệm thu luồng đầu cuối trên hai laptop và tích hợp qua PR #8. Tuần 3 có bản giao diện và các cải tiến OCR trên nhánh riêng; trạng thái tích hợp và kiểm chứng của từng phần được trình bày riêng.
+Kết quả chính: tuần 1 tạo nền model, lưu dữ liệu, giao diện mẫu và OCR độc lập; tuần 2 nghiệm thu luồng đầu cuối trên hai laptop qua PR #8. Tuần 3 đã tích hợp giao diện PR #15 và cải tiến OCR PR #13. Bản tích hợp được đo lại trên Windows CI: 8/19 món đúng đủ trường ở bộ 12 ảnh phát triển; bộ demo 3+1 đạt 5/6 món và 4/4 tổng trước sửa tay.
 
-Mốc mã nguồn dùng đối chiếu báo cáo: main feeeee328dbbebe2e43fb0c8661d9ddb36ae1768. PR #13 chưa merge; PR #15 còn Draft tại thời điểm đối chiếu. Việc chốt ảnh giao diện, SHA trình diễn và bộ nộp cuối thuộc bước review của nhóm.
+Mốc ứng dụng đối chiếu: main 1d35c3fb6c8e01fc773db794862cba99b5daacf8. Cây nguồn khớp bản đo OCR 1a0db46 và bản chụp giao diện b09edb8. Báo cáo có ảnh giao diện thật chạy bằng dữ liệu mẫu trong CI; ảnh không thay nghiệm thu laptop. Nhóm tiếp tục đối chiếu slide/demo và duyệt bộ nộp.
 
 Phạm vi nghiệm thu tuần 2 là ba ảnh chính và một ảnh dự phòng, có sửa tay. Kết quả kiểm thử chức năng không được dùng thay độ chính xác OCR trên ảnh thật; tập ảnh phát triển không phải tập đánh giá độc lập.
 
@@ -22,7 +22,7 @@ Phạm vi nghiệm thu tuần 2 là ba ảnh chính và một ảnh dự phòng,
 
 Chương 1 giới thiệu bài toán, phạm vi và kế hoạch. Chương 2 mô tả nền tích hợp tuần 1, thiết kế đối tượng và lưu dữ liệu. Chương 3 giải thích luồng đầu cuối tuần 2, thuật toán OCR, giao diện, dữ liệu demo và nghiệm thu hai máy. Chương 4 ghi nhận các cải tiến tuần 3 và điều kiện chốt. Chương 5 tổng kết đóng góp, giới hạn và hướng phát triển. Các phụ lục cung cấp hướng dẫn vận hành, bảng kiểm và danh mục minh chứng.
 
-Các ký hiệu [S1] đến [S16] dẫn tới danh mục nguồn ở cuối báo cáo. Nguồn mã được ghim theo commit; số liệu giữ nguyên mốc chạy được ghi trong biên bản. Khi tài liệu cũ còn dòng “đang chờ tích hợp”, trạng thái PR hiện tại và phân công mới được dùng để xác định tiến độ, còn dữ liệu chạy cũ vẫn giữ SHA gốc.
+Các ký hiệu [S1] đến [S20] dẫn tới danh mục nguồn ở cuối báo cáo. Nguồn mã được ghim theo commit; số liệu giữ nguyên mốc chạy được ghi trong biên bản. Khi tài liệu cũ còn dòng “đang chờ tích hợp”, trạng thái PR hiện tại và phân công mới được dùng để xác định tiến độ, còn dữ liệu chạy cũ vẫn giữ SHA gốc.
 
 Ba loại kết quả được phân biệt: độ đúng trước sửa của OCR; kết quả lưu và thống kê sau người dùng sửa; thời gian thực thi OCR. Ví dụ một hóa đơn lưu đúng sau sửa không chứng minh OCR đã nhận đúng ban đầu.
 
@@ -32,10 +32,11 @@ Không dùng số lượng commit để suy ra nhiệm vụ đã đạt. Mỗi t
 | Chương 1 Bài toán và kế hoạch | 3 |
 | Chương 2 Tuần 1 và thiết kế OOP | 4–6 |
 | Chương 3 Tuần 2 và đánh giá | 7–10 |
-| Chương 4 Tuần 3 | 11 |
-| Chương 5 Tổng kết | 12 |
-| Phụ lục A Hướng dẫn chạy và demo | 13 |
-| Phụ lục B Minh chứng và nguồn | 14–15 |
+| Chương 4 Tuần 3 và ảnh giao diện | 11–14 |
+| Chương 5 Tổng kết | 15 |
+| Phụ lục A Hướng dẫn chạy và demo | 16 |
+| Phụ lục B Danh mục minh chứng | 17–18 |
+| Phụ lục C Nguồn và chốt phiên bản | 19 |
 
 # 1 Bài toán và kế hoạch thực hiện
 
@@ -152,9 +153,9 @@ ReceiptEditorState kiểm tra ngay trạng thái form trước xác nhận. Số
 
 Ở luồng lưu, trạng thái xử lý và khóa form giúp hạn chế thao tác lặp. ID được giữ cho cùng yêu cầu để retry không thêm lại dữ liệu. Sau lưu, lịch sử và thống kê đọc nguồn CSV chung. Khi kiểm tra hóa đơn năm 2022, phải chọn bộ lọc phù hợp thay vì mặc định tháng hiện tại rồi kết luận mất dữ liệu.
 
-ReceiptWarningPolicy chỉ loại cảnh báo lệch tổng cụ thể khi phép tính hiện tại đã khớp. Cảnh báo nguồn, VAT hoặc OCR có thể còn sau người dùng sửa. Điều này bảo toàn thông tin nhận dạng ban đầu nhưng có thể gây nhầm với lỗi dữ liệu hiện tại; tuần 3 cần làm rõ cách trình bày.
+ReceiptWarningPolicy chỉ loại cảnh báo lệch tổng cụ thể khi phép tính hiện tại đã khớp. Cảnh báo nguồn, VAT hoặc OCR có thể còn sau người dùng sửa. Điều này bảo toàn thông tin nhận dạng ban đầu nhưng có thể gây nhầm với lỗi dữ liệu hiện tại; tuần 3 cần làm rõ cách trình bày. Sau đó PR #15 đã cải thiện bố cục; cảnh báo nguồn vẫn cần người dùng đối chiếu, không được coi là lỗi dữ liệu hiện tại chỉ vì còn hiển thị.
 
-Biên bản hai máy ghi nhận hủy OCR và chọn ảnh lỗi không làm thay đổi CSV, bản đang nhập vẫn có thể chỉnh sửa. Thông báo “OCR bổ sung chưa sẵn sàng; chạy lại cài đặt” còn quá chung: không đủ căn cứ để kết luận model hỏng. Cần phân biệt đầu vào hỏng, thiếu môi trường, timeout và lỗi đọc đầu ra. [S8]
+Biên bản hai máy ghi nhận hủy OCR và chọn ảnh lỗi không làm thay đổi CSV, bản đang nhập vẫn có thể chỉnh sửa. Thông báo “OCR bổ sung chưa sẵn sàng; chạy lại cài đặt” còn quá chung: không đủ căn cứ để kết luận model hỏng. Cần phân biệt đầu vào hỏng, thiếu môi trường, timeout và lỗi đọc đầu ra. [S8] Bản tích hợp tuần 3 dừng OCR bổ sung khi có lỗi đầu vào/tiến trình đã xác định; một số lỗi tiến trình bổ sung vẫn dùng thông báo chung, nên giới hạn chẩn đoán chưa được loại bỏ hoàn toàn.
 | Tình huống | Cách xử lý/giới hạn |
 | --- | --- |
 | Tổng món lệch tổng bill | Chặn lưu và yêu cầu sửa |
@@ -216,24 +217,79 @@ Mốc tuần 2 đạt trong phạm vi nghiệm thu có sửa tay: luồng đầu
 
 Việc chuyển tiếp: review các cải tiến OCR riêng, hoàn thiện UI ở hai cấu hình DPI, cập nhật minh chứng theo SHA mới nếu hành vi thay đổi, rồi đồng bộ bộ nộp.
 
-# 4 Tuần 3 cải thiện và hoàn thiện bộ nộp
+# 4 Tuần 3 hoàn thiện giao diện và tích hợp OCR
 
 
 
-Mục tiêu tuần 3 là hoàn thiện chất lượng sử dụng và hồ sơ, giữ bản đã nghiệm thu ổn định. Theo phân công mới, Quyền chủ trì hình thức UI, Trung review bố cục và làm slide/demo, Đại review nội dung cảnh báo OCR và ghép báo cáo đầy đủ. [S3]
+Mục tiêu tuần 3 là hoàn thiện trải nghiệm và bộ nộp dựa trên bản đã nghiệm thu. Quyền chủ trì UI và tích hợp; Trung review UI, slide/demo; Đại review OCR và tổng hợp báo cáo. PR #15 đã merge tại 7ffb670 ngày 29/10; PR #13 đã merge tại 1d35c3f. Đây là mốc ứng dụng dùng cho báo cáo 1.1. [S17–S20]
 
-PR #15 thống nhất UiTheme, màu xanh/nền sáng, Segoe UI, nút/bảng/biểu đồ và nhóm menu. Vùng nhập cùng cảnh báo của hóa đơn có cuộn; tổng và nút lưu/đóng/hủy ở ngoài vùng nhập. CSS nhúng trong Java để launcher không cần sao chép tài nguyên. Hồ sơ xác nhận không thay OCR/model/CSV/service. [S12]
+Giao diện thống nhất UiTheme, màu xanh/nền sáng, Segoe UI và nhóm menu. Form hóa đơn có vùng cuộn, giữ tổng và nút hành động bên ngoài. Bản 03a6acd sửa prompt Tất cả danh mục sau Bỏ lọc; đặt kích thước tối thiểu cửa sổ lịch sử/thống kê, thêm cuộn và tăng vùng chi tiết danh mục. Không đổi cơ chế tính tiền hoặc lưu CSV.
 
-Source UI c8cfcd5 có CI nhánh 40725225488 và merge thử 40725236385 đạt hai cấu hình 800/2500 ms: mỗi job 521 kiểm tra hồi quy, 8 viewport checks; model contract/JVM restart báo riêng. Ảnh CI là dữ liệu thử, không phải ảnh nghiệm thu laptop. PR #15 vẫn Draft; còn kiểm tra DPI và thao tác ngắn trên máy Quyền/Trung. Không đưa ảnh CI này thành ảnh bản cuối.
+Biên bản UI ghi Quyền chạy đúng 03a6acd với log source sạch; lưu hóa đơn ba món 95000 VND, lọc Học tập 30000 rồi Bỏ lọc trở lại 95000. Trung xác nhận thử lại lỗi trên laptop qua review COMMENTED; chưa có log SHA riêng cho lượt cuối. Ảnh laptop nằm trong hội thoại của người chạy. Không nâng phạm vi này thành nghiệm thu mọi DPI hoặc OCR/restart mới. [S17]
 
-PR #13 của Đại sửa rơi dòng DASANI, phân loại CP heo và các vấn đề chọn kết quả OCR: dừng bổ sung sau lỗi đầu vào/tiến trình, giữ danh mục khi khôi phục tên, giữ ngày/cửa hàng còn thiếu kèm cảnh báo nguồn. Các thay đổi vẫn ở nhánh riêng, chưa thuộc main đã nghiệm thu. [S13]
-| Phép đo được ghi nhận | Trước | Sau | Mốc |
-| --- | --- | --- | --- |
-| Món đủ trường trên 12 ảnh | 7/19 | 8/19 | f05d16b → d5e7f7c |
-| Tổng đúng trên 12 ảnh | 11/12 | 11/12 | Cùng bộ phát triển |
-| Dòng DASANI tạo được | 0/1 | 1/1 | Tên vẫn cần sửa |
+OCR sửa nhánh nối barcode/tên với dòng lượng–đơn giá–thành tiền để phục hồi DASANI; chỉ bỏ hậu tố nhiễu hẹp và vẫn cảnh báo. Quy tắc CP heo nhận cụm sản phẩm viết liền/tách, không dùng ID ảnh. Khi khôi phục tên tiếng Việt, chỉ giữ tên và giữ danh mục của bản đã chọn. Ngày/cửa hàng còn thiếu được lấy từ bản chính kèm nguồn; hai ngày bất đồng có cảnh báo.
 
-Số 8/19 không tự áp cho các commit tiếp theo chỉ vì CI xanh. Chưa khẳng định cải tiến tổng quát hoặc vượt 8/19 ở bản cuối. Tuần 3 chưa đạt điều kiện chốt toàn bộ: còn review/tích hợp thay đổi, ảnh/SHA cuối, đối chiếu slide và diễn tập. Báo cáo này hoàn thành phần nội dung có căn cứ; việc cập nhật ảnh và kết luận bản cuối được theo dõi trong README bàn giao.
+Tesseract dừng lượt bổ sung khi đã nhận lỗi đầu vào/tiến trình. Bộ so tên tái sử dụng hai hàng khoảng cách chỉnh sửa, không thay ngưỡng 25%; không có benchmark để kết luận tăng tốc bao nhiêu. Tổng cân bằng chỉ hỗ trợ chọn bản nháp, không chứng minh nhận dạng đúng. Thông báo lỗi OCR bổ sung vẫn có trường hợp quá chung.
+| Kiểm tra bản tích hợp | Minh chứng |
+| --- | --- |
+| Windows hồi quy và OCR thật | Run 40888891538; hai job 800/2500 ms success |
+| Chọn kết quả và tiến trình | 29 kiểm tra chọn/fallback; 16 kiểm tra vòng đời tiến trình |
+| Lưu dữ liệu demo sau sửa | 26 kiểm tra; 6 dòng, 90400 VND Food |
+| UI và viewport | Run 40888904487; 18 kiểm tra viewport/prompt |
+| Luồng UI của Trung | Run 40888904785 success |
+
+Các kết quả trên lấy từ hồ sơ CI đã đọc, không phải lượt chạy mới trên máy Đại. Model contract/restart và phép đo độ đúng ảnh là các loại bằng chứng riêng. Cây Git của 1a0db46, b09edb8 và main 1d35c3f đều là a5d0eab44c8f9538975e73273c18600a0cb24928; đối chiếu này nối bằng chứng với bản tích hợp mà không đổi SHA thực chạy.
+
+# 4.1 Kết quả OCR trên bản tích hợp
+
+
+
+Kết quả đọc trực tiếp từ artifact 12904284052, run 40888891538, SHA 1a0db46 cùng cây nguồn main 1d35c3f. Đây là phép đo bản tích hợp có OCR bổ sung. [S18, S20]
+| Chỉ tiêu bộ 12 ảnh | Baseline f05d16b | Tích hợp 1a0db46 |
+| --- | --- | --- |
+| Món đúng đủ trường | 7/19 | 8/19 |
+| Tổng đúng | 11/12 | 11/12 |
+| Ngày đúng | 11/12 | 11/12 |
+| Cửa hàng đúng | 3/12 | 3/12 |
+| Trường cần sửa | 30 | 30 |
+| Dòng cần thêm / xóa | 1 / 1 | 0 / 1 |
+
+Hai cột dùng OCR bổ sung. Bộ 12 ảnh đã dùng phát triển; chưa phải holdout. Tăng một món đúng đủ trường do sửa phân loại CP heo. DASANI đã có dòng đúng SL6 và 26400 VND nhưng tên còn sai, vì vậy không được tính thành món đúng đủ trường. Ảnh 00001878 vẫn sai tổng và dư một dòng.
+| Ảnh demo 3+1 | Món đúng | Trường cần sửa |
+| --- | --- | --- |
+| 00002140 MINISTOP | 3/3 | Cửa hàng |
+| 00002906 dự phòng | 1/1 | Cửa hàng |
+| 00003116 Hako | 1/1 | Không |
+| 00005659 Co.op | 0/1 | Tên DASANI |
+| Tổng bộ demo | 5/6 | 3 trường; thêm/xóa 0/0 |
+
+Bộ demo có ngày và tổng đúng 4/4, cửa hàng đúng 2/4. Thời gian bốn ảnh lần lượt theo bảng là 28,166; 25,717; 37,623; 47,845 giây trên Windows CI, không phải tốc độ laptop nhóm. Số đo 5/6 không so trực tiếp với 8/19 vì khác tập ảnh.
+
+Demo bản mới cần sửa hai tên MINISTOP và tên DASANI theo ảnh. Sau sửa: ba ảnh chính 5 dòng/64400 VND; cả bốn ảnh 6 dòng/90400 VND Food. Đây là tiền sau xác nhận, không phải độ đúng OCR.
+
+# 4.2 Giao diện xác nhận hóa đơn
+
+
+
+Ảnh chụp JavaFX từ run 40888904487, artifact 12903592957, SHA chạy b09edb8. Cây nguồn khớp main 1d35c3f. Đây là ảnh ứng dụng chạy trong CI với dữ liệu mẫu, không phải ảnh hóa đơn thật được OCR hay ảnh nghiệm thu laptop. [S19]
+
+![Hình 1 Form ba món mẫu 95000 VND. Chế độ mẫu chỉ xem/sửa, không lưu vào sổ chi tiêu.](evidence/final-20261030/02-receipt.png)
+
+Form tách cửa hàng/ngày/tổng khỏi bảng món, cho sửa lượng, thành tiền và danh mục. Dòng hướng dẫn nhấn mạnh thành tiền đã gồm số lượng; ứng dụng không nhân thêm lần nữa. Tổng và nút xác nhận nằm ngoài vùng cuộn để tiếp cận khi cửa sổ thấp.
+
+Đối với luồng hóa đơn thật, OCR trả bản nháp; người dùng đối chiếu, sửa và xác nhận. Hình này minh họa bố cục và quy tắc hiển thị, không được dùng làm bằng chứng rằng ảnh thật đã nhận dạng đúng hoặc CSV đã được ghi.
+
+# 4.3 Giao diện lịch sử và thống kê
+
+
+
+Hai ảnh cùng artifact và SHA ở Hình 1. Phiên CI chụp trên sổ trống nên hiển thị 0 giao dịch; không dùng số 0 làm kết quả demo 3+1 hay kết quả nghiệm thu 95000 VND.
+
+![Hình 2 Lịch sử với bộ lọc ngày, danh mục và ghi chú.](evidence/final-20261030/05-history.png)
+
+![Hình 3 Thống kê và vùng chi tiết khi không có dữ liệu.](evidence/final-20261030/06-statistics.png)
+
+Bộ kiểm tra UI xác nhận Bỏ lọc khôi phục prompt, cửa sổ không thu nhỏ dưới giới hạn và nút Đóng tiếp cận được. Ảnh thực tế trên laptop để trình chiếu/video do Trung chuẩn bị; cần đối chiếu cùng mốc ứng dụng trước chốt bộ nộp.
 
 # 5 Tổng kết đóng góp và giới hạn
 
@@ -241,7 +297,7 @@ Số 8/19 không tự áp cho các commit tiếp theo chỉ vì CI xanh. Chưa k
 
 Nhóm đã đưa một ứng dụng quản lý chi tiêu nền thành luồng nhập hóa đơn có kiểm tra của người dùng. Điểm thiết kế quan trọng là tách nhận dạng không chắc chắn khỏi dữ liệu được xác nhận: OCR có thể trả thiếu hoặc sai, nhưng điểm vào lưu vẫn kiểm tra đủ thông tin và tổng tiền. Hợp đồng rõ giúp ba thành viên làm song song rồi tích hợp qua adapter.
 
-Tuần 1 tạo nền kỹ thuật và ghi nhận OCR còn yếu trên ảnh thật. Tuần 2 hoàn thiện luồng đầu cuối và nghiệm thu hai máy trong phạm vi demo. Tuần 3 đã có các thay đổi riêng và hồ sơ review; trạng thái bản cuối cần theo quyết định chốt giao diện và source, không suy từ việc đã viết báo cáo.
+Tuần 1 tạo nền kỹ thuật; tuần 2 nghiệm thu luồng đầu cuối trên hai máy trong phạm vi demo. Tuần 3 đã tích hợp UI và OCR, có hồi quy Windows, phép đo ảnh thật và ảnh giao diện trên cùng cây nguồn. Bước còn lại của nhóm là demo bản tích hợp trên laptop, đồng bộ slide/video/báo cáo và Quyền duyệt bộ nộp.
 | Thành viên | Đóng góp chính |
 | --- | --- |
 | Minh Quyền | Model, CSV, validation, ghi an toàn, tích hợp, máy 1, UI tuần 3 và chốt |
@@ -252,7 +308,7 @@ Các giới hạn thực tế gồm độ đúng tên/món thấp trên ảnh kh
 
 Hướng phát triển phù hợp là chốt một tập ảnh mới trước khi chỉnh thuật toán, rà nhãn độc lập và đo theo từng trường; cải thiện chẩn đoán lỗi OCR; nghiên cứu quy tắc phân bổ phí/giảm giá có kiểm chứng; hoàn thiện trải nghiệm cảnh báo và tính nhất quán bộ lọc. Chỉ đưa chức năng mới vào bản nộp khi có thời gian review và kiểm thử ảnh hưởng.
 
-Điều kiện hoàn thành bộ nộp là source, ảnh giao diện, báo cáo, slide và video dùng cùng mốc đã chốt; nhóm diễn tập và Quyền review tổng thể. Chưa coi tài liệu này thay cho xác nhận UI trên laptop hoặc quyết định tích hợp PR #13/#15.
+Báo cáo 1.1 đã cập nhật trạng thái merge, số đo OCR bản tích hợp, ảnh giao diện và nguồn truy xuất. Việc tích hợp mã đã hoàn thành không tự chứng minh cả nhóm đã diễn tập hoặc bộ nộp đã được duyệt. Chưa có hồ sơ demo laptop sau tích hợp OCR mới trong các nguồn đã đối chiếu.
 
 # Phụ lục A Hướng dẫn chạy và kịch bản demo
 
@@ -268,7 +324,7 @@ Dùng Python 3.11 64-bit. Chạy tools/setup-ocr-local.ps1 để tạo .venv-ocr
 
 ## A3 Trình tự demo
 
-Dùng bản sao ứng dụng với CSV thử riêng. Ghi SHA, số dòng và tổng ban đầu. Chạy run-team.cmd; mở hóa đơn, đọc Hako, MINISTOP rồi Co.op. Đối chiếu cửa hàng/ngày/tổng/món, sửa danh mục và thêm dòng thiếu theo bản chạy thực tế. Xác nhận rồi kiểm tra lịch sử/thống kê cùng bộ lọc. Sau ba ảnh chính, mức tăng kỳ vọng là 5 dòng/64400 VND nếu bắt đầu từ trạng thái đã ghi. Đóng toàn bộ app, mở lại và đối chiếu mà không nhập lại ảnh.
+Dùng bản sao ứng dụng với CSV thử riêng. Ghi SHA, số dòng và tổng ban đầu. Chạy run-team.cmd; mở hóa đơn, đọc Hako, MINISTOP rồi Co.op. Đối chiếu cửa hàng/ngày/tổng/món, sửa danh mục và thêm dòng thiếu theo bản chạy thực tế. Xác nhận rồi kiểm tra lịch sử/thống kê cùng bộ lọc. Sau ba ảnh chính, mức tăng kỳ vọng là 5 dòng/64400 VND nếu bắt đầu từ trạng thái đã ghi. Đóng toàn bộ app, mở lại và đối chiếu mà không nhập lại ảnh. Với bản 1d35c3f có OCR bổ sung, lượt đo CI chỉ cần sửa hai tên cửa hàng MINISTOP và tên DASANI; dòng DASANI và danh mục CP heo đã có. Nếu đầu ra trên máy khác, sửa theo ảnh, không ép theo kịch bản.
 
 ## A4 Xử lý sự cố
 
@@ -284,7 +340,7 @@ Các lệnh tham khảo từ gốc repo: python tests/prepare-demo4.py build/dem
 
 
 
-Danh mục sau giúp truy ngược kết luận và tránh trộn kết quả khác phiên bản. Các tài liệu lịch sử được đọc tại main feeeee3; mỗi tài liệu vẫn ghi SHA của lượt chạy thật.
+Nguồn S1–S16 giữ mốc lịch sử của bản báo cáo đầu. Nguồn S17–S20 bổ sung nghiệm thu UI, phép đo và ảnh của bản tích hợp; các URL đầy đủ nằm trong EVIDENCE_INDEX.md.
 | Mã | Nguồn và nội dung sử dụng |
 | --- | --- |
 | S1 | README.md và README_TEAM.md: môi trường, tệp dữ liệu, nguồn kế thừa |
@@ -298,11 +354,29 @@ Danh mục sau giúp truy ngược kết luận và tránh trộn kết quả kh
 | S9 | docs/dai/week2/OCR_LOCAL_20261027.md: bảng 12 ảnh tại f05d16b |
 | S10 | docs/dai/week2/DEMO4_HANDOFF_20261027.md: đáp án 3+1, hash và giấy phép |
 | S11 | PR #8: trạng thái merge bản tuần 2 |
-| S12 | PR #15 và docs/quyen/week3/UI_POLISH_20261028.md tại 0788fcc: UI và CI |
-| S13 | PR #13 và docs/dai/week3/PROGRESS_20261027.md: thay đổi OCR và số 8/19 |
+| S12 | PR #15 và UI_POLISH_20261028.md tại 0788fcc: lịch sử triển khai UI; trạng thái mới xem S17 |
+| S13 | PR #13 và PROGRESS_20261027.md: phép đo lịch sử d5e7f7c; phép đo tích hợp mới xem S18 |
 | S14 | docs/DAI_WEEK1_CURRENT_STATUS.md: lỗi OCR tuần 1, giới hạn SROIE |
 | S15 | docs/dai/week2/PR8_OCR_REVIEW_20261028.md tại c9746d4: review phần OCR |
 | S16 | tests/fixtures/receiptvqa-12/manifest.json: định danh ảnh/đáp án |
+
+# Phụ lục B Minh chứng bản tích hợp
+
+
+
+Các tệp kết quả được trích nguyên byte từ artifact CI và lưu kèm trong evidence/final-20261030 để còn tra cứu khi artifact hết hạn. SHA256 của ZIP tải về khớp digest GitHub. Nhật ký nguồn ảnh ghi rõ môi trường CI và chế độ mẫu.
+| Mã | Nguồn bổ sung |
+| --- | --- |
+| S17 | docs/quyen/week3/UI_ACCEPTANCE_20261029.md tại main 1d35c3f; phạm vi xác nhận UI hai laptop và giới hạn SHA máy Trung |
+| S18 | Run 40888891538, artifact 12904284052; mã 1a0db46; dai-real-local và dai-twelve-final gồm CSV, trường lỗi, cảnh báo, thời gian và COMPLETE |
+| S19 | Run 40888904487, artifact 12903592957; SHA b09edb8; ảnh ui-polish và PASS 18 viewport/prompt |
+| S20 | Đối chiếu Git tree của 1a0db46, b09edb8 và main 1d35c3f; cả ba cùng tree a5d0eab44c8f9538975e73273c18600a0cb24928 |
+
+Review OCR đối chiếu các lớp TesseractReceiptExtractor, LocalReceiptOcr, ReceiptTextParser và KeywordClassifier. Thay đổi đã tích hợp giữ mô hình bản nháp, yêu cầu xác nhận, không sửa tiền theo đáp án hoặc theo ID ảnh. Các lỗi thiếu dữ liệu, tên và cảnh báo vẫn được ghi trong hồ sơ; không dùng CI success thay bảng độ đúng.
+
+Bản đo demo có environment.txt ghi source 1a0db46, Windows 10.0.26100, Temurin 21.0.12.1 và OCR bổ sung bật. Git status chỉ có tests/__pycache__/ chưa theo dõi; không ghi nhầm thành toàn bộ working tree sạch.
+
+Bộ 12 ảnh: 19 món kỳ vọng, 20 dòng nhận được, 8 món khớp đủ trường; một dòng thừa. Bộ 4 ảnh: 6 món kỳ vọng và 6 dòng nhận được, 5 món đúng đủ trường. Scorer và ảnh phải giữ nguyên khi đối chiếu các lần đo.
 
 # Phụ lục C Nguồn tham khảo và chốt phiên bản
 
@@ -322,15 +396,15 @@ PR cải thiện OCR: https://github.com/NeyuQ3306/expense-tracker-oop/pull/13
 
 PR giao diện tuần 3: https://github.com/NeyuQ3306/expense-tracker-oop/pull/15
 
-Đường dẫn tài liệu [S1]–[S10], [S14], [S16] được truy cập qua repository tại commit feeeee328dbbebe2e43fb0c8661d9ddb36ae1768. README bàn giao đi kèm chứa liên kết đầy đủ và tệp EVIDENCE_INDEX.md có thể tra cứu.
-| Điều kiện chốt bộ nộp | Trạng thái khi biên soạn |
+Nguồn lịch sử S1–S16 giữ SHA gốc theo EVIDENCE_INDEX.md. Nguồn S17–S20 gắn với main 1d35c3fb6c8e01fc773db794862cba99b5daacf8 và hai SHA thực chạy cùng cây nguồn. Báo cáo phân biệt source được đo với commit merge để truy xuất chính xác.
+| Điều kiện chốt bộ nộp | Trạng thái ngày 30/10/2026 |
 | --- | --- |
-| Nội dung đủ ba tuần và truy nguồn | Đã biên soạn trong phiên bản báo cáo này |
-| Nguồn DOCX và bản PDF | Được xuất cùng nội dung |
-| UI cuối và DPI laptop | Chờ Quyền/Trung chốt PR #15 |
-| Quyết định tích hợp OCR mới | PR #13 đang tách riêng |
-| Ảnh và SHA bản thuyết trình | Chờ mốc UI/source cuối |
-| Review nội dung/UI/demo | Cần Quyền và Trung đối chiếu |
-| Mẫu bắt buộc của môn | Cần đối chiếu nếu nhóm có mẫu riêng |
+| Nội dung ba tuần và nguồn | Đã cập nhật báo cáo 1.1 |
+| DOCX và PDF | Cùng nội dung, có ảnh và bảng OCR mới |
+| UI và sửa lỗi hiển thị | PR #15 đã merge; phạm vi laptop theo S17 |
+| Tích hợp OCR | PR #13 đã merge; main 1d35c3f |
+| Số đo và ảnh giao diện | CI cùng cây nguồn; không thay demo laptop |
+| Slide/video và diễn tập | Trung và cả nhóm tiếp tục đối chiếu |
+| Review bộ nộp | Quyền duyệt sau đồng bộ; chưa tuyên bố đã chốt |
 
-Báo cáo không chèn ảnh giao diện chưa chốt thành ảnh bản cuối. Khi có quyết định chốt, cập nhật đúng mục tuần 3, bổ sung ảnh cùng SHA và thay bảng trạng thái; giữ nguyên các kết quả tuần 1–2 với mốc chạy lịch sử.
+Ảnh trong báo cáo là ảnh JavaFX từ đúng cây nguồn tích hợp với dữ liệu mẫu. Khi có ảnh demo laptop bản cuối, có thể bổ sung cùng SHA và điều kiện chạy. Giữ nguyên kết quả tuần 1–2 theo mốc lịch sử; không đổi người kiểm thử hoặc gán kết quả CI cho hai laptop.
