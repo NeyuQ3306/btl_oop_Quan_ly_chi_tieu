@@ -108,7 +108,8 @@ public class AddEntryWindow {
                 worker.start();
             } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
         });
-        stage.setScene(new Scene(root, 500, 440));
+        stage.setScene(UiTheme.scene(root, 500, 440));
         stage.showAndWait();
     }
 }
+

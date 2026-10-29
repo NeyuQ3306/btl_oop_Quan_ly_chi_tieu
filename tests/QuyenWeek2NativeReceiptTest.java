@@ -46,7 +46,7 @@ public final class QuyenWeek2NativeReceiptTest extends Application {
     }
     private Stage editor() {
         return (Stage) Window.getWindows().stream().filter(w -> w.isShowing() && w instanceof Stage
-                && "Xác nhận hóa đơn — Trọng Trung".equals(((Stage) w).getTitle())).findFirst().orElseThrow();
+                && "Xác nhận hóa đơn".equals(((Stage) w).getTitle())).findFirst().orElseThrow();
     }
     private TextField field(String id) { return (TextField) editor().getScene().lookup(id); }
     private String status() { return ((Label) editor().getScene().lookup("#receipt-status")).getText(); }

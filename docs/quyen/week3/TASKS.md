@@ -1,6 +1,6 @@
 # Nhiệm vụ tuần 3 — Minh Quyền
 
-Quyết định của Quyền ngày 28/10/2026: bổ sung hoàn thiện thẩm mỹ giao diện vào phần việc của Quyền, sau khi Trung và Đại review/xác nhận chốt tuần 2. Hiện chỉ cập nhật kế hoạch, chưa triển khai UI hoặc merge main.
+Quyết định của Quyền ngày 28/10/2026: bổ sung hoàn thiện thẩm mỹ giao diện vào phần việc của Quyền, sau khi Trung và Đại review/xác nhận chốt tuần 2. Tuần 2 đã chốt qua PR #8 tại cd5f6fe; giao diện đã bắt đầu trên nhánh riêng, xem [bản đầu và kết quả CI](UI_POLISH_20261028.md). Chưa merge UI tuần 3 vào main.
 
 ## Công việc được giao
 - Chủ trì thống nhất giao diện: màu xanh đậm/nền sáng, font, khoảng cách, kích thước cửa sổ, phân cấp nút chính/phụ.
@@ -19,4 +19,4 @@ Hoàn thành khi các màn hình thống nhất, chữ/nút/bảng/cảnh báo �
 Chốt giao diện tuần 3 rồi mới chụp ảnh báo cáo/slide cuối, đồng bộ ảnh/demo/source. Minh chứng tuần 2 vẫn giữ theo SHA đã chạy.
 
 ## Trạng thái tuần 2
-Hai hồ sơ laptop đã được đối chiếu ở [biên bản](../week2/TWO_MACHINE_REVIEW_20261028.md). PR #8 giữ Draft/chưa merge main, chờ Trung và Đại review xác nhận. Không tự ghi hai thành viên đã approve. Tạm dừng phát triển giao diện cho đến khi hoàn tất bước chốt này theo yêu cầu của Quyền.
+Hai hồ sơ laptop đã được đối chiếu ở [biên bản](../week2/TWO_MACHINE_REVIEW_20261028.md). PR #8 đã merge main sau review COMMENTED của Trung/Đại ngày28/10. Không gọi các xác nhận đó là GitHub APPROVED. Phần UI tuần3 đã được triển khai sau mốc chốt; hiện chờ reviewPR #15 và kiểm tra bố cục trên laptop.
