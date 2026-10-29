@@ -31,7 +31,43 @@ public final class UiPolishPreview extends Application {
                         .filter(w -> w instanceof Stage && ((Stage)w).getTitle().equals(title) && w.isShowing())
                         .findFirst().orElseThrow();
                 capture(modal, name);
-                modal.close();
+                javafx.scene.control.ComboBox<String> category =
+                        (javafx.scene.control.ComboBox<String>) modal.getScene().lookup("#filter-category");
+                category.getItems().add("Education");
+                category.setValue("Education");
+                Button reset = (Button) modal.getScene().getRoot().lookupAll(".button").stream()
+                        .filter(n -> n instanceof Button && ((Button)n).getText().equals("Bỏ lọc"))
+                        .findFirst().orElseThrow();
+                reset.fire();
+                modal.getScene().getRoot().applyCss();
+                modal.getScene().getRoot().layout();
+                check(category.getValue() == null, "reset keeps unfiltered null value");
+                check("Tất cả danh mục".equals(category.getButtonCell().getText()),
+                        "reset renders category prompt without reopening");
+                modal.setWidth(100); modal.setHeight(40);
+                javafx.animation.PauseTransition resized =
+                        new javafx.animation.PauseTransition(javafx.util.Duration.millis(300));
+                resized.setOnFinished(e -> Platform.runLater(() -> {
+                    try {
+                        capture(modal, "small-" + name);
+                        check(modal.getWidth() >= modal.getMinWidth() - 1
+                                && modal.getHeight() >= modal.getMinHeight() - 1,
+                                "native window cannot collapse below minimum");
+                        Button close = (Button) modal.getScene().getRoot().lookupAll(".button").stream()
+                                .filter(n -> n instanceof Button && ((Button)n).getText().equals("Đóng"))
+                                .findFirst().orElseThrow();
+                        var bounds = close.localToScene(close.getBoundsInLocal());
+                        check(bounds.getMinY() >= 0 && bounds.getMaxY() <= modal.getScene().getHeight() + 1,
+                                "close stays inside minimum viewport");
+                        ScrollPane scroll = (ScrollPane) ((javafx.scene.layout.VBox)
+                                modal.getScene().getRoot()).getChildren().get(0);
+                        check(scroll.isFitToWidth(), "wrapped filters remain in scrollable content");
+                        scroll.setVvalue(1);
+                        capture(modal, "bottom-" + name);
+                        modal.close();
+                    } catch (Throwable ex) { ex.printStackTrace(); System.exit(1); }
+                }));
+                resized.play();
             } catch (Throwable e) { e.printStackTrace(); System.exit(1); }
         });
     }
