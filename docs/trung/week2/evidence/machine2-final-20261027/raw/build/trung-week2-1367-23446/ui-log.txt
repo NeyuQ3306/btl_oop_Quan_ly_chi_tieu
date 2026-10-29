@@ -1,0 +1,2 @@
+PASS cancel draft snapshot: all control/item values preserved; late output ignored; no CSV
+PASS 60 week-2 OCR UI checks (injected engine, real parser and CSV)

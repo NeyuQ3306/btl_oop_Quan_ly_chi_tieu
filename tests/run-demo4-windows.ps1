@@ -33,18 +33,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 @("utc=$([DateTime]::UtcNow.ToString('o'))", "computer=$env:COMPUTERNAME", "os=$([Environment]::OSVersion)", "supplemental=$(!$TesseractOnly)", "python=$env:RECEIPT_OCR_PYTHON") | Set-Content -Encoding utf8 (Join-Path $out 'environment.txt')
 git rev-parse HEAD | Add-Content (Join-Path $out 'environment.txt')
 git status --porcelain | Add-Content (Join-Path $out 'environment.txt')
-# Java writes its version to stderr even on success. Windows PowerShell 5.1
-# turns redirected native stderr into ErrorRecord objects under Stop.
-# Capture both streams as files; preserve fail-fast behavior via ExitCode.
-$versionOut = Join-Path $out 'java-version.stdout.txt'
-$versionErr = Join-Path $out 'java-version.stderr.txt'
-$versionProcess = Start-Process -FilePath $java -ArgumentList '-version' -NoNewWindow -Wait -PassThru -RedirectStandardOutput $versionOut -RedirectStandardError $versionErr
-foreach ($versionFile in @($versionOut, $versionErr)) {
+# Java writes its version to stderr. Start-Process keeps that stream out of
+# PowerShell 5.1's NativeCommandError pipeline and handles spaces in JAVA_HOME.
+$versionStdout = Join-Path (Get-Location) (Join-Path $out 'java-version.stdout.txt')
+$versionStderr = Join-Path (Get-Location) (Join-Path $out 'java-version.stderr.txt')
+$versionProcess = Start-Process -FilePath $java -ArgumentList '-version' -Wait -PassThru -NoNewWindow -RedirectStandardOutput $versionStdout -RedirectStandardError $versionStderr
+foreach ($versionFile in @($versionStdout, $versionStderr)) {
     if (Test-Path $versionFile) {
-        Get-Content $versionFile | Add-Content (Join-Path $out 'environment.txt')
+        Get-Content $versionFile | Add-Content -Encoding utf8 (Join-Path $out 'environment.txt')
     }
 }
-if ($versionProcess.ExitCode -ne 0) { throw "Java version command failed with exit code $($versionProcess.ExitCode); see $out" }
+if ($versionProcess.ExitCode -ne 0) { throw "Java version collection failed (exit $($versionProcess.ExitCode)); see $out" }
 & $java -cp $classes DaiOcrBatchReport $Photos (Join-Path $out 'results')
 if ($LASTEXITCODE -ne 0) { throw 'Measurement incomplete; do not use partial results' }
 Get-Content (Join-Path $out 'results/timings.csv')

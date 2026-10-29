@@ -88,8 +88,9 @@ public class SetSavingsGoal {
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(20));
 
-        Scene scene = new Scene(layout, 460, 220);
+        Scene scene = UiTheme.scene(layout, 460, 220);
         savingsStage.setScene(scene);
         savingsStage.showAndWait();
     }
 }
+

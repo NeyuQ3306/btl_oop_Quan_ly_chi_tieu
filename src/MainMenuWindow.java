@@ -8,7 +8,7 @@ import javafx.scene.control.*;
 
 import javafx.scene.layout.VBox; 
 
-import javafx.scene.layout.Region; 
+ 
 
 import javafx.stage.Stage; 
 
@@ -22,24 +22,6 @@ public class MainMenuWindow extends Application {
 
         VietnameseControls.useVietnameseLocale();
         primaryStage.setTitle(VietnameseText.APP_NAME); 
-
-  
-
-        // Welcome message 
-
-        Label welcomeLabel = new Label("QUẢN LÝ CHI TIÊU"); 
-
-         
-
-        // Empty space blocks 
-
-        Region spacer1 = new Region(); 
-
-        spacer1.setMinHeight(20); 
-
-        Region spacer2 = new Region(); 
-
-        spacer2.setMinHeight(20); 
 
   
 
@@ -114,18 +96,23 @@ public class MainMenuWindow extends Application {
         myCategoriesButton.setOnAction(e -> new MyCategoriesWindow(primaryStage)); 
 
 
-        // Layout with center alignment 
-
-        VBox layout = new VBox(10); 
-
-        layout.setAlignment(Pos.CENTER); 
-
-        layout.getChildren().addAll(welcomeLabel, spacer1, spacer2, addEntryButton, receiptButton, receiptSampleButton, setGoalButton, transactionHistoryButton, financialReportButton, myAlertsButton, myCategoriesButton);
-         
-
-        // Scene setup 
-
-        Scene scene = new Scene(layout, 460, 570); 
+        VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, addEntryButton, receiptSampleButton);
+        VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton,
+                myCategoriesButton, setGoalButton, myAlertsButton);
+        javafx.scene.layout.HBox cards = new javafx.scene.layout.HBox(16, capture, explore);
+        javafx.scene.layout.HBox.setHgrow(capture, javafx.scene.layout.Priority.ALWAYS);
+        javafx.scene.layout.HBox.setHgrow(explore, javafx.scene.layout.Priority.ALWAYS);
+        capture.setMaxWidth(Double.MAX_VALUE);
+        explore.setMaxWidth(Double.MAX_VALUE);
+        UiTheme.primary(receiptButton);
+        Label hint = new Label("Đọc hóa đơn → kiểm tra và sửa → xác nhận lưu. Bạn luôn có thể nhập tay.");
+        hint.setWrapText(true);
+        hint.getStyleClass().add("muted");
+        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu", "Ghi lại khoản chi, theo dõi lịch sử và xem thống kê của bạn."), cards, hint);
+        layout.setPadding(new javafx.geometry.Insets(28));
+        Scene scene = UiTheme.scene(layout, 760, 540);
+        primaryStage.setMinWidth(700);
+        primaryStage.setMinHeight(520);
 
         primaryStage.setScene(scene); 
 
@@ -135,6 +122,20 @@ public class MainMenuWindow extends Application {
 
   
 
+    private static VBox menuCard(String title, Button... actions) {
+        Label label = new Label(title);
+        label.getStyleClass().add("section-title");
+        VBox box = new VBox(10, label);
+        box.getStyleClass().add("menu-card");
+        for (Button action : actions) {
+            action.setMinWidth(0);
+            action.setMaxWidth(Double.MAX_VALUE);
+            action.setWrapText(true);
+            box.getChildren().add(action);
+        }
+        return box;
+    }
+
     public static void main(String[] args) { 
 
         launch(args); 
@@ -142,3 +143,4 @@ public class MainMenuWindow extends Application {
     } 
 
 } 
+

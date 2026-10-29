@@ -26,6 +26,7 @@ public class TransactionHistory {
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle("Lịch sử chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
+        filters.getStyleClass().add("filter-panel");
         table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 130));
         TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 160);
         amount.setCellFactory(c -> new TableCell<>() {
@@ -43,10 +44,22 @@ public class TransactionHistory {
         Button close = new Button("Đóng");
         close.setOnAction(e -> stage.close());
         summary.setWrapText(true);
-        VBox root = new VBox(10, filters, summary, table, export, close);
-        root.setPadding(new Insets(16));
+        summary.getStyleClass().add("summary-card");
+        UiTheme.primary(export);
+        VBox content = new VBox(12, UiTheme.heading("Lịch sử chi tiêu", "Tra cứu, lọc và xuất những khoản chi đã lưu."), filters, summary, table);
+        content.setPadding(new Insets(16));
+        table.setMinHeight(220);
         VBox.setVgrow(table, Priority.ALWAYS);
-        stage.setScene(new Scene(root, 940, 580));
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(10, export, close);
+        actions.setPadding(new Insets(8, 16, 16, 16));
+        VBox root = new VBox(scroll, actions);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+        stage.setMinWidth(780);
+        stage.setMinHeight(580);
+        stage.setScene(UiTheme.scene(root, 940, 580));
         reload();
         stage.showAndWait();
     }
@@ -93,3 +106,4 @@ public class TransactionHistory {
         } catch (Exception ex) { summary.setText("Xuất thất bại: " + ex.getMessage()); }
     }
 }
+

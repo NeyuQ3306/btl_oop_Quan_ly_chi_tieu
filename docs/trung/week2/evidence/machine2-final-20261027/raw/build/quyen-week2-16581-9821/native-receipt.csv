@@ -1,0 +1,3 @@
+"Date","Amount","Category","Notes","ReceiptId","Merchant","ReceiptTotalVnd","Quantity","ItemName"
+"2026-10-23","55000","Food","Cà phê, ""đã sửa""","d0ca3656-e979-45b4-a3c0-a92fbb87dca2","Quyền, cửa hàng ""demo""","70000","0.5","Cà phê, ""đã sửa"""
+"2026-10-23","15000","Education","But bi","d0ca3656-e979-45b4-a3c0-a92fbb87dca2","Quyền, cửa hàng ""demo""","70000","3","But bi"

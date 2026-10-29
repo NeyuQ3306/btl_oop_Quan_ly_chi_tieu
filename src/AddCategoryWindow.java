@@ -33,8 +33,9 @@ public class AddCategoryWindow {
 
         VBox layout = new VBox(10, new Label("Tên danh mục:"), inputField, saveButton);
         layout.setAlignment(Pos.CENTER);
-        Scene scene = new Scene(layout, 250, 150);
+        Scene scene = UiTheme.scene(layout, 250, 150);
         addStage.setScene(scene);
         addStage.showAndWait();
     }
 }
+

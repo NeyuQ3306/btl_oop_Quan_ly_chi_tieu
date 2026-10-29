@@ -82,9 +82,10 @@ public class MyAlertsWindow {
         
         layout.getChildren().addAll(titleLabel, statusLabel, spendingLabel, goalLabel, progressBar, refreshButton, closeButton);
         
-        Scene scene = new Scene(layout, 400, 350);
+        Scene scene = UiTheme.scene(layout, 400, 350);
         alertsStage.setScene(scene);
         alertsStage.showAndWait();
     }
 }
+
 

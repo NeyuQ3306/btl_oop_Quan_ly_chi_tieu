@@ -95,7 +95,7 @@ public class TrungWeek1UiTest extends Application {
         new ReceiptConfirmationWindow(owner);
     }
     private void preview() {
-        Stage stage = find("Xác nhận hóa đơn — Trọng Trung");
+        Stage stage = find("Xác nhận hóa đơn");
         button(stage, "Nạp 3 món mẫu").fire();
         later(() -> {
             capture(stage, "01-receipt-sample.png");
@@ -131,7 +131,7 @@ public class TrungWeek1UiTest extends Application {
         }, List.of("Food", "Education", "Other"), () -> callbacks.incrementAndGet()));
     }
     private void saveFirst() {
-        Stage stage = find("Xác nhận hóa đơn — Trọng Trung");
+        Stage stage = find("Xác nhận hóa đơn");
         button(stage, "Nạp 3 món mẫu").fire();
         acceptDialog();
         Button save = (Button)stage.getScene().lookup("#receipt-save");
@@ -226,7 +226,7 @@ public class TrungWeek1UiTest extends Application {
     }
     private void realReceipt() {
         later(() -> {
-            Stage stage=find("Xác nhận hóa đơn — Trọng Trung");
+            Stage stage=find("Xác nhận hóa đơn");
             TextField merchant=(TextField)stage.getScene().lookup("#receipt-merchant");
             check(merchant.getText().equals("Cửa hàng mẫu"), "shared ReceiptDraft loaded into UI");
             check(((Label)stage.getScene().lookup("#receipt-totals")).getText().contains("200000"), "shared total shown");
@@ -297,7 +297,7 @@ public class TrungWeek1UiTest extends Application {
         ReceiptDraft free=new ReceiptDraft(java.util.UUID.randomUUID(),"Tặng quà",java.time.LocalDate.of(2026,10,8),0L,
                 List.of(new ReceiptItemDraft("Món tặng",BigDecimal.ONE,0L,"Other")),List.of());
         later(() -> {
-            Stage stage=find("Xác nhận hóa đơn — Trọng Trung");
+            Stage stage=find("Xác nhận hóa đơn");
             check(((TextField)stage.getScene().lookup("#receipt-total")).getText().equals("0"),"zero total not displayed as missing");
             ((TextField)stage.getScene().getRoot().lookupAll(".text-field").stream()
                     .filter(n -> n instanceof TextField && ((TextField)n).getText().equals("0") && n!=stage.getScene().lookup("#receipt-total"))

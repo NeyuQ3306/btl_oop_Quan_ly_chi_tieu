@@ -1,0 +1,91 @@
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+
+/** Styles embedded in Java so javac/run-team needs no extra resource-copy step. */
+public final class UiTheme {
+    private UiTheme() { }
+    private static final String CSS = """
+        .root { -fx-font-family: "Segoe UI", "Noto Sans", sans-serif; -fx-font-size: 13px;
+            -fx-background-color: #f3f6fb; -fx-text-fill: #21334c; -fx-accent: #2563eb;
+            -fx-focus-color: #2563eb; -fx-faint-focus-color: #2563eb18; }
+        .label { -fx-text-fill: #21334c; }
+        .page-title { -fx-font-size: 23px; -fx-font-weight: bold; -fx-text-fill: #122c50; }
+        .page-subtitle, .muted { -fx-text-fill: #526780; }
+        .page-header { -fx-padding: 0 0 8 0; }
+        .section-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 10 0 4 0; }
+        .button { -fx-background-color: white; -fx-text-fill: #234369;
+            -fx-background-radius: 7; -fx-border-radius: 7; -fx-border-color: #cbd7e7;
+            -fx-padding: 8 14; -fx-cursor: hand; }
+        .button:hover { -fx-background-color: #eaf1ff; -fx-border-color: #789edb; }
+        .button:focused { -fx-border-color: #2563eb; -fx-effect: dropshadow(gaussian,#2563eb33,4,0,0,0); }
+        .button:pressed { -fx-background-color: #dbe8ff; }
+        .button:disabled { -fx-opacity: .55; -fx-cursor: default; }
+        .button.primary { -fx-background-color: #1d4ed8; -fx-border-color: #1d4ed8;
+            -fx-text-fill: white; -fx-font-weight: bold; }
+        .button.primary:hover { -fx-background-color: #163da8; }
+        .button.danger { -fx-text-fill: #a53030; }
+        .text-field, .text-area, .combo-box, .date-picker { -fx-background-color: white;
+            -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #cbd7e7; }
+        .text-field { -fx-padding: 7 9; -fx-prompt-text-fill: #71839a; }
+        .text-area .content { -fx-background-color: white; -fx-background-radius: 6; }
+        .text-area { -fx-padding: 3; }
+        .combo-box .list-cell { -fx-padding: 7 9; }
+        .date-picker > .arrow-button { -fx-background-color: #eaf0f9; }
+        .table-view { -fx-background-color: white; -fx-border-color: #d9e2ee;
+            -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 1; }
+        .table-view .column-header-background, .table-view .column-header, .table-view .filler {
+            -fx-background-color: #e8eff9; -fx-size: 36px; }
+        .table-view .column-header .label { -fx-text-fill: #28476b; -fx-font-weight: bold; }
+        .table-row-cell { -fx-background-color: white; -fx-cell-size: 40px; }
+        .table-row-cell:odd { -fx-background-color: #f7f9fd; }
+        .table-row-cell:selected { -fx-background-color: #dbeafe; }
+        .table-row-cell:selected .text { -fx-fill: #163d70; }
+        .table-cell { -fx-alignment: center-left; -fx-padding: 5 8; -fx-border-color: transparent; }
+        .table-cell .text-field, .table-cell .combo-box { -fx-padding: 2 4; }
+        .summary-card { -fx-background-color: #e8f0ff; -fx-background-radius: 8;
+            -fx-padding: 12 16; -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #173d76; }
+        .filter-panel { -fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12; }
+        .notice { -fx-background-color: #fff4dc; -fx-background-radius: 7; -fx-padding: 10 12;
+            -fx-text-fill: #76521b; }
+        #receipt-warnings { -fx-border-color: #e2c790; }
+        #receipt-status { -fx-text-fill: #365477; }
+        #receipt-totals { -fx-font-size: 15px; -fx-font-weight: bold; }
+        .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+        .scroll-bar { -fx-background-color: transparent; }
+        .chart { -fx-background-color: white; -fx-background-radius: 10; -fx-padding: 12; }
+        .chart-title { -fx-font-size: 16px; }
+        .chart-legend { -fx-background-color: transparent; -fx-padding: 8; }
+        .default-color0.chart-pie { -fx-pie-color: #2563eb; }
+        .default-color1.chart-pie { -fx-pie-color: #14b8a6; }
+        .default-color2.chart-pie { -fx-pie-color: #f59e0b; }
+        .default-color3.chart-pie { -fx-pie-color: #8b5cf6; }
+        .menu-card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dce5f0;
+            -fx-border-radius: 10; -fx-padding: 16; -fx-spacing: 10; }
+        .menu-card .button { -fx-alignment: center-left; }
+        """;
+    private static final String STYLESHEET = "data:text/css;base64," + Base64.getEncoder()
+            .encodeToString(CSS.getBytes(StandardCharsets.UTF_8));
+
+    public static Scene scene(Parent root, double width, double height) {
+        Scene scene = new Scene(root, width, height);
+        scene.getStylesheets().add(STYLESHEET);
+        return scene;
+    }
+    public static VBox heading(String title, String subtitle) {
+        Label name = new Label(title);
+        name.getStyleClass().add("page-title");
+        name.setWrapText(true);
+        Label detail = new Label(subtitle);
+        detail.getStyleClass().add("page-subtitle");
+        detail.setWrapText(true);
+        VBox header = new VBox(4, name, detail);
+        header.getStyleClass().add("page-header");
+        return header;
+    }
+    public static void primary(Button button) { button.getStyleClass().add("primary"); }
+}
