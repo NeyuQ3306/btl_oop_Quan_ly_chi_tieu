@@ -10,7 +10,7 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 | --- | --- | --- |
 | 1 — nền tích hợp | Chạy được nền quản lý chi tiêu, thống nhất model/hợp đồng; đọc/ghi dữ liệu, UI hóa đơn mẫu; OCR thử riêng | Cách chạy; ReceiptDraft và luồng dữ liệu; CSV/Unicode/tổng tiền; form mẫu; kết quả thử OCR ban đầu. Đối chiếu hồ sơ tuần 1, không tự ghi tất cả máy đã đạt nếu thiếu minh chứng. |
 | 2 — luồng đầu-cuối | Chọn ảnh → OCR → xem/sửa/thêm/xóa món → xác nhận → CSV → lịch sử/thống kê → mở lại; nghiệm thu hai laptop trong phạm vi đã chốt | Biên bản hai máy, SHA thực chạy và ngoại lệ tương đương source; bộ demo 3 ảnh chính + 1 dự phòng; kết quả OCR trước sửa tách khỏi kết quả lưu sau sửa. Giới hạn OCR và sửa tay được ghi trung thực. PR #8 đã merge; nghiệm thu kỹ thuật tuần 2 không đồng nghĩa hồ sơ nộp cuối đã xong. |
-| 3 — hoàn thiện bản nộp | Chốt giao diện, xử lý thay đổi được duyệt, kiểm tra phần bị ảnh hưởng; đồng bộ source/ảnh/báo cáo/slide/demo | Quyền chủ trì thẩm mỹ UI, Trung review hai cấu hình DPI, Đại review OCR/cảnh báo. PR #15 hiện Draft, chưa coi giao diện đã chốt. Thay đổi OCR riêng chỉ mô tả là kết quả bản cuối khi đã tích hợp và kiểm chứng. |
+| 3 — hoàn thiện bản nộp | Chốt giao diện, xử lý thay đổi được duyệt, kiểm tra phần bị ảnh hưởng; đồng bộ source/ảnh/báo cáo/slide/demo | Quyền chủ trì thẩm mỹ UI, Trung review hai cấu hình DPI, Đại review OCR/cảnh báo. PR #15 đã merge sau kiểm tra giao diện; xem biên bản UI ngày 29/10 trong docs/quyen/week3. Thay đổi OCR riêng chỉ mô tả là kết quả bản cuối khi đã tích hợp và kiểm chứng. |
 
 ## Trọng Trung — slide và demo
 
@@ -53,6 +53,6 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 4. Trung chụp ảnh và đồng bộ slide/demo; Đại cập nhật cùng bộ ảnh, SHA và kết quả vào báo cáo.
 5. Review chéo, chạy thử thuyết trình, rồi Quyền chốt bộ nộp.
 
-Trạng thái tại lúc giao: **đã phân công, chưa xác nhận hai thành viên đã nhận hoặc hoàn thành**. Chưa ấn định hạn ngày cụ thể; mỗi người cập nhật đã xong/tiếp theo/vướng mắc và dự kiến bàn giao trong PR. Không tự thêm chức năng lớn để làm đẹp báo cáo.
+Trạng thái lúc giao ngày 28/10: đã phân công. Cập nhật ngày 29/10: UI của Quyền đã chốt qua PR #15; Đại đã có bản báo cáo trong PR #16, còn cần cập nhật theo bản app cuối và review; slide/demo của Trung cần bàn giao và đối chiếu theo tiêu chí trên. Xem [mốc tích hợp app và việc còn lại](quyen/week3/APP_FREEZE_20261029.md). Chưa ấn định hạn ngày cụ thể; mỗi người cập nhật đã xong/tiếp theo/vướng mắc và dự kiến bàn giao trong PR. Không tự thêm chức năng lớn để làm đẹp báo cáo.
 
 Nguồn đối chiếu: [ROADMAP](ROADMAP.md), [biên bản tuần 2](quyen/week2/TWO_MACHINE_REVIEW_20261028.md), [PR #8 đã merge](https://github.com/NeyuQ3306/expense-tracker-oop/pull/8), [UI tuần 3 — PR #15](https://github.com/NeyuQ3306/expense-tracker-oop/pull/15).
