@@ -1,6 +1,6 @@
 # Trung tuần 3 — slide và demo OOP
 
-Cập nhật 31/10/2026. Bàn giao tài liệu để review; **chưa ghi hoàn tất chạy thử laptop cuối, quay video hoặc duyệt bộ nộp**.
+Cập nhật 31/10/2026. Đã bổ sung [demo máy 2 thực tế](evidence/machine2-20261031/README.md), 12 ảnh gốc và TXT xuất từ app. Chờ review cuối; không làm video theo yêu cầu trực tiếp của Trung.
 
 ## Tệp dùng ngay
 
@@ -14,7 +14,7 @@ Cập nhật 31/10/2026. Bàn giao tài liệu để review; **chưa ghi hoàn t
 
 - App chốt: **1d35c3fb6c8e01fc773db794862cba99b5daacf8**.
 - Main hồ sơ khi bắt đầu bàn giao: d2abaca18bfb78440e4de9647186ec2b75dac9a3, sau PR #17. Chỉ bổ sung tài liệu; không sửa src/tests/runtime.
-- Báo cáo Đại: v1.2 ở [PR #16](https://github.com/NeyuQ3306/expense-tracker-oop/pull/16), head 20af05978d49763772751d345b5480e4894217ad. PR này chưa merge lúc đối chiếu.
+- Báo cáo Đại: v1.2 ở [PR #16](https://github.com/NeyuQ3306/expense-tracker-oop/pull/16), head 20af05978d49763772751d345b5480e4894217ad. PR này chưa merge lúc đối chiếu ban đầu; sau đó đã merge theo hồ sơ review nhóm.
 - CI OCR trực tiếp 1a0db46 và CI UI b09edb8 có cùng tree a5d0eab44c8f9538975e73273c18600a0cb24928 với app 1d35c3f. CI không thay nghiệm thu laptop.
 
 ## Demo và số liệu
@@ -39,8 +39,13 @@ Trung: UI form xác nhận, trạng thái chờ/lỗi/hủy, ports/adapter và s
 | Đồng bộ báo cáo Đại v1.2 và SHA app | Đã đối chiếu |
 | Ảnh CI cùng tree app cuối | Có trong assets, ghi rõ dữ liệu mẫu/sổ trống |
 | Ảnh laptop reviewUI03a6acd | Giữ nguồn lịch sử, không gán thành app cuối |
-| Ảnh demo 3 hóa đơn trên laptop1d35c3f | Chưa nhận bộ minh chứng mới |
-| Video demo ứng dụng thật | Chưa có MP4; đã có kịch bản quay |
+| Ảnh demo 3 hóa đơn trên laptop1d35c3f | Đã có: baseline3/95000 → cuối8/159400; xem evidence/machine2-20261031 |
+| Video demo ứng dụng thật | Không thực hiện theo yêu cầu Trung; bàn giao kịch bản + ảnh; nhóm xác nhận nếu tiêu chí video bắt buộc |
 | Quyền/Trung diễn tập, review bộ nộp | Chờ nhóm thực hiện và ghi nhận |
 
-Không merge thay nhóm trưởng. PR giữ Draft tới khi bổ sung chạy cuối/video và review. Không xóa minh chứng lịch sử hay CSV cá nhân. Nguồn kế thừa MIT; ảnh ReceiptVQA ghi Thanh-Phong Le và cộng sự, CC BY-NC-SA4.0 riêng.
+Không merge thay nhóm trưởng. PR còn Draft để nhóm review cuối. Không dùng video làm điều kiện hoàn thành cá nhân theo yêu cầu mới của Trung; việc thay tiêu chí chung cần nhóm xác nhận. Không xóa minh chứng lịch sử hay CSV cá nhân. Nguồn kế thừa MIT; ảnh ReceiptVQA ghi Thanh-Phong Le và cộng sự, CC BY-NC-SA4.0 riêng.
+
+
+## Kết quả máy 2 mới nhất
+
+Hako không cần sửa; MINISTOP phải sửa nhiều trường và xóa 2 dòng thừa; Co.op sửa tên món. Đây là kết quả thực tế khác CI, xem [biên bản và ảnh](evidence/machine2-20261031/README.md). Tổng sau lưu và sau mở lại theo thao tác người dùng: 8 dòng/159400 VND. Không lưu lại hóa đơn để chụp ảnh vì có thể tạo bản ghi trùng.

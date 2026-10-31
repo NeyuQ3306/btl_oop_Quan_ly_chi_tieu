@@ -1,3 +1,7 @@
+# Cập nhật thực tế máy 2 — ưu tiên khi tập nói
+
+Xem [biên bản, ảnh và lời dẫn dưới đây](evidence/machine2-20261031/README.md). Baseline3/95000 → Hako4/110000 → MINISTOP7/133000 → Co.op8/159400; Food129400/Edu30000; xuất TXT đúng. Hako đọc đúng, MINISTOP sửa nhiều trường và xóa 2 dòng, Co.op sửa tên. Không làm video theo yêu cầu Trung. Số liệu CI trong tài liệu là kết quả môi trường CI, không phải kết quả OCR máy 2. Word/PDF hiện là bản đã bàn giao trước lượt demo; cập nhật Markdown này ưu tiên cho kết quả thực tế và hình thức không video. Chưa xác nhận PowerPoint trình chiếu hay duyệt cuối của nhóm.
+
 # Kịch bản báo cáo và demo của Trung
 
 Kịch bản báo cáo và demo BTL OOP
@@ -24,7 +28,7 @@ Ca hai danh mục và lỗi | 2–3 phút nếu được dành thời gian
 
 Hỏi đáp | Theo điều phối của nhóm
 
-Thời lượng là đề xuất. Nếu nhóm chỉ dành 5 phút cho Trung, trình bày 90 giây, demo trực tiếp một ảnh thật rồi dùng video thật đã quay cho hai ảnh còn lại. Nói rõ đoạn nào là video; vẫn chuẩn bị đầy đủ luồng ba ảnh theo phân công.
+Thời lượng là đề xuất. Nếu nhóm chỉ dành 5 phút cho Trung, trình bày 90 giây, demo trực tiếp một ảnh thật rồi dùng ảnh demo máy 2 đã chụp cho hai ảnh còn lại. Nói rõ đoạn nào là ảnh minh chứng; vẫn chuẩn bị đầy đủ luồng ba ảnh theo phân công.
 
 Phân vai cần nói đúng
 
@@ -52,7 +56,7 @@ Tuần 2 hoàn thiện luồng sử dụng
 
 Tuần 3 review và chuẩn bị bộ nộp
 
-“Tuần 3, bạn Quyền chủ trì thống nhất giao diện. Em review trên laptop, phản hồi về cửa sổ nhỏ, vùng cuộn và thao tác bỏ lọc, sau đó thử lại các lỗi đã báo. Em tiếp tục hoàn thiện slide, kịch bản và video dự phòng theo bản tích hợp đã chốt. Phần demo sau đây tập trung chứng minh dữ liệu được kiểm tra, lưu và thống kê đúng.”
+“Tuần 3, bạn Quyền chủ trì thống nhất giao diện. Em review trên laptop, phản hồi về cửa sổ nhỏ, vùng cuộn và thao tác bỏ lọc, sau đó thử lại các lỗi đã báo. Em tiếp tục hoàn thiện slide, kịch bản và ảnh dự phòng theo bản tích hợp đã chốt. Phần demo sau đây tập trung chứng minh dữ liệu được kiểm tra, lưu và thống kê đúng.”
 
 Lời giải thích OOP và luồng dữ liệu
 
@@ -114,7 +118,7 @@ Mốc kết quả sau khi lưu đúng
 
 Ba ảnh chính: tăng 5 dòng, 64.400đ, toàn bộ Food. Nếu lưu cả dự phòng: tăng 6 dòng, 90.400đ, toàn bộ Food. Đây là phần tăng so với N/T, không phải tổng bắt buộc của CSV có dữ liệu cũ.
 
-Chuẩn bị video chạy thật từ đúng bản, có form trước/sau sửa, lịch sử/thống kê và mở lại. Cần quay video và chạy thử laptop thật trước khi gọi phần hồ sơ này hoàn tất.
+Đã có lượt máy 2 ngày 31/10, xem evidence/machine2-20261031/README.md. Bàn giao ảnh và kịch bản, không làm video theo yêu cầu Trung.
 
 Demo chính bằng ba hóa đơn thật
 
@@ -132,9 +136,9 @@ Chọn 00003116.jpg. Khi đang chạy, chỉ trạng thái chờ và nút Hủy 
 
 Bước 3 MINISTOP sửa cửa hàng
 
-Mở form mới, chọn 00002140.jpg. Bản CI đã đo nhận ba món đúng, CP heo là Food nhưng tên cửa hàng sai dấu/chữ. Sửa theo ảnh thành CÔNG TY TNHH MINISTOP VIỆT NAM. Kiểm tra ngày, 4000 + 13000 + 6000 = 23000 và cả ba danh mục rồi lưu.
+Mở form mới, chọn 00002140.jpg. Kết quả CI có ba món đúng, nhưng máy 2 ngày 31/10 thực tế nhận 5 dòng/136018, thiếu tổng hóa đơn và sai nhiều trường. Không đọc lời dẫn chỉ sai cửa hàng khi dùng lượt máy 2. Sửa theo ảnh thành CÔNG TY TNHH MINISTOP VIỆT NAM. Kiểm tra ngày, 4000 + 13000 + 6000 = 23000 và cả ba danh mục rồi lưu.
 
-“Ở ảnh này OCR còn nhận sai tên cửa hàng nên em sửa lại. Danh mục là gợi ý, người dùng vẫn có thể đổi. Sau lưu, phần tăng lũy kế là bốn dòng và 38.000 đồng.”
+“Ở lượt máy em, OCR nhận thừa hai dòng, thiếu tổng và còn sai tên, số tiền, danh mục; em đối chiếu ảnh rồi sửa về đúng ba món và 23.000 đồng. Danh mục là gợi ý, người dùng vẫn có thể đổi. Sau lưu, phần tăng lũy kế là bốn dòng và 38.000 đồng.”
 
 Bước 4 Co op sửa tên món và giải thích số lượng
 
@@ -166,9 +170,9 @@ Nếu bắt đầu sạch và đã lưu ba ảnh chính cùng mẫu: 8 dòng/159
 
 OCR chậm hoặc lỗi
 
-Ngân sách chờ demo do nhóm thống nhất sau diễn tập; không nói toàn bộ OCR chỉ mất 20 giây, vì đó là giới hạn mỗi lượt Tesseract và còn có OCR bổ sung. Nếu quá thời gian trình bày, bấm Hủy đọc ảnh, nhập tay theo ảnh hoặc mở video dự phòng.
+Ngân sách chờ demo do nhóm thống nhất sau diễn tập; không nói toàn bộ OCR chỉ mất 20 giây, vì đó là giới hạn mỗi lượt Tesseract và còn có OCR bổ sung. Nếu quá thời gian trình bày, bấm Hủy đọc ảnh, nhập tay theo ảnh hoặc mở ảnh minh chứng dự phòng.
 
-“Lượt đọc này chưa hoàn tất trong thời gian demo. Em chuyển sang nhập tay để tiếp tục minh họa bước kiểm tra và lưu; đoạn video dự phòng là lượt chạy thật đã quay trước.”
+“Lượt đọc này chưa hoàn tất trong thời gian demo. Em chuyển sang nhập tay để tiếp tục minh họa bước kiểm tra và lưu; ảnh dự phòng là minh chứng lượt chạy thật đã thực hiện.”
 
 Không thấy dữ liệu hoặc số tiền không khớp
 
@@ -244,7 +248,7 @@ Em mô tả đúng các tầng trách nhiệm UI, ports/adapter, model, service 
 
 Còn thiếu gì để chốt bộ nộp
 
-Chạy ngắn bản tích hợp trên máy thuyết trình, chụp ảnh cuối và video thật; đồng bộ slide với báo cáo, bàn giao README/phiên bản, cả nhóm diễn tập và Quyền review. CI xanh không thay các bước đó.
+Chạy ngắn bản tích hợp trên máy thuyết trình, chụp ảnh cuối và hoàn thiện kịch bản; đồng bộ slide với báo cáo, bàn giao README/phiên bản, cả nhóm diễn tập và Quyền review. CI xanh không thay các bước đó.
 
 Câu kết của Trung
 
@@ -266,13 +270,13 @@ Tiền và danh mục mong đợi | 5 dòng/64400; ca mẫu hai danh mục; khô
 
 Lưu và mở lại | Đóng mọi cửa sổ, launcher mới, đối chiếu cùng bộ lọc
 
-Dự phòng và giới hạn | Nhập tay, video thật; tách OCR trước sửa và lưu sau sửa
+Dự phòng và giới hạn | Nhập tay, ảnh thực tế; tách OCR trước sửa và lưu sau sửa
 
 Việc cần làm với nhóm trước khi gọi là hoàn tất
 
 1. Chạy thử ngắn bản ứng dụng chung trên laptop Trung, ghi đúng SHA và điều kiện chạy. Chụp menu, form trước/sau sửa, lịch sử/thống kê, mở lại và một ca lỗi.
 
-2. Quay video dự phòng thật; lấy ảnh đúng bản cuối thay ảnh cũ trong slide. Cập nhật slide về OCR: PR 13 đã merge, demo 5/6 món; không dùng 4/6 tuần 2 làm số liệu bản mới.
+2. Dùng ảnh demo máy 2 đã bổ sung; không quay video theo yêu cầu Trung. Thử trình chiếu PowerPoint và review vị trí ảnh trước chốt slide. Cập nhật slide về OCR: PR 13 đã merge, demo 5/6 món; không dùng 4/6 tuần 2 làm số liệu bản mới.
 
 3. Bàn giao PPTX, PDF slide, kịch bản và README tại docs/trung/week3, ghi bản ứng dụng, nguồn ảnh, đường dẫn minh chứng và trạng thái. README bàn giao phân biệt tệp đã chuẩn bị với ảnh/video và diễn tập chưa thực hiện trên laptop cuối.
 
@@ -295,3 +299,4 @@ Review UI — https:/​/​github.com/​NeyuQ3306/​expense-tracker-oop/​bl
 Báo cáo hiện hành chờ review — https:/​/​github.com/​NeyuQ3306/​expense-tracker-oop/​pull/​16
 
 Mã nguồn phần UI — https:/​/​github.com/​NeyuQ3306/​expense-tracker-oop/​tree/​1d35c3fb6c8e01fc773db794862cba99b5daacf8/​src
+
