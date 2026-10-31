@@ -17,7 +17,7 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 - Chủ trì file slide; dùng mạch kể theo tuần ở trên, mỗi tuần có mục tiêu chốt và kết quả đối chiếu.
 - Đề cương: bài toán/phạm vi và nhóm → nền kế thừa/phần tự phát triển → tuần 1 → tuần 2 → tuần 3 → demo → kết quả, hạn chế và hướng phát triển.
 - Tập trung nội dung trình bày ngắn: sơ đồ luồng, ảnh giao diện, bảng kết quả chính; không chép nguyên các đoạn dài từ báo cáo.
-- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án nhập tay và video dự phòng.
+- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án nhập tay nếu OCR gặp lỗi. Theo quyết định Quyền ngày 31/10/2026, nhóm demo trực tiếp, không yêu cầu quay/nộp video và không dùng video làm điều kiện chốt tuần 3.
 - Chuẩn bị dàn ý ngay; sau chốt giao diện mới thay ảnh và xuất PPTX/PDF cuối. Ghi SHA bản demo.
 - Bàn giao tại `docs/trung/week3/`: nguồn slide có thể sửa, bản PDF, kịch bản demo và README trạng thái/đường dẫn/phiên bản.
 - Hoàn thành khi nội dung khớp báo cáo và source, các tuần có mục tiêu chốt rõ, ảnh đúng bản cuối, nhóm chạy thử demo và Quyền review.

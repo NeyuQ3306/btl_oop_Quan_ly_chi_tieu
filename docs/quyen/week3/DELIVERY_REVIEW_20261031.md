@@ -35,8 +35,8 @@ Dự phòng không bắt buộc. Nếu dùng nó thay ảnh chính phải tính 
 | Người | Việc tiếp theo | Minh chứng để đóng |
 | --- | --- | --- |
 | Quyền | Demo ngắn app chốt trên máy1; kiểm tra dữ liệu và duyệt bộ nộp | SHA/môi trường/baseline, form trước–sau sửa, lịch sử/thống kê, đóng/mở tiến trình mới và ảnh lỗi/nhập tay |
-| Trung | Demo ngắn trên máy2; bổ sung ảnh cuối, quay MP4 thật, thử PPTX trên máy trình chiếu | Điền FINAL_DEMO_CHECKLIST.md, ảnh/video có nguồn và điều kiện chạy, cập nhật slide/PDF/checksum |
+| Trung | Demo ngắn trên máy2; bổ sung ảnh cuối, thử PPTX trên máy trình chiếu | Điền FINAL_DEMO_CHECKLIST.md, ảnh có nguồn và điều kiện chạy, cập nhật slide/PDF/checksum |
 | Đại | Đối chiếu ảnh và số liệu mới với báo cáo; tham gia diễn tập và vấn đáp OCR | Xác nhận các thay đổi thực tế, cập nhật báo cáo nếu phát hiện khác biệt |
-| Cả nhóm | Diễn tập, kiểm tra thời lượng và sự khớp nhau giữa app/báo cáo/slide/video | Quyền duyệt bộ nộp sau khi đủ bằng chứng |
+| Cả nhóm | Diễn tập, kiểm tra thời lượng và sự khớp nhau giữa app/báo cáo/slide/demo trực tiếp | Quyền duyệt bộ nộp sau khi đủ bằng chứng |
 
-Không yêu cầu làm lại toàn bộ nghiệm thu tuần2. Chưa gọi tuần3 hoặc bộ nộp hoàn tất khi thiếu demo laptop, video và duyệt cuối. PR #18 giữ Draft theo phạm vi bàn giao; không tạo video mô phỏng thay thao tác thật.
+Không yêu cầu làm lại toàn bộ nghiệm thu tuần2. Chưa gọi tuần3 hoặc bộ nộp hoàn tất khi thiếu minh chứng demo laptop và duyệt cuối. PR #18 giữ Draft theo phạm vi bàn giao; Quyền quyết định ngày 31/10/2026 chỉ demo trực tiếp: không yêu cầu video, thiếu MP4 không chặn chốt tuần 3. Các đoạn yêu cầu video trong bản bàn giao cũ không còn áp dụng.

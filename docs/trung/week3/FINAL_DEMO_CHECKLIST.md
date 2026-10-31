@@ -8,7 +8,7 @@
 4. Chụp lịch sử/thống kê cùng bộ lọc, thửBỏlọc. Có thể thêm ca mẫu95000 để chứng minh2danhmục và95001bịchặn; tách dữ liệu mẫu khỏi kết quảOCR.
 5. Đóng toàn bộ cửa sổ và menu; đợi launcher trả dấu nhắc; chạy lại `.\run-team.cmd`. Chụp dữ liệu vẫn nguyên.
 6. Dùng form chưa lưu và ảnhhỏng dành riêng cho thử để xác nhận nhập tay vẫn được; không ghi hóa đơn thử lỗi. HủyFileChooser khácHủyOCRđangchạy.
-7. Bàn giao kịch bản và ảnh theo yêu cầu Trung; không quay video. Gửi nhómreview. Chỉ chụp cửa sổ liên quan, tránh thông tin riêng.
+7. Bàn giao kịch bản và ảnh cho demo trực tiếp theo quyết định Quyền ngày 31/10/2026; không yêu cầu quay/nộp video. Gửi nhómreview. Chỉ chụp cửa sổ liên quan, tránh thông tin riêng.
 
 | Trường | Kết quả thực tế |
 | --- | --- |

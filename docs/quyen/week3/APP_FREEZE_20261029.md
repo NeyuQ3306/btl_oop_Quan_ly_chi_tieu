@@ -34,7 +34,7 @@ CSV/TSV/COMPLETE và environment được giữ tại [evidence/app-freeze-20261
 | Người | Việc tiếp theo | Điều kiện bàn giao |
 | --- | --- | --- |
 | Quyền | Chạy thử demo ngắn trên SHA chung cùng Trung; cung cấp phần dữ liệu/OOP; review slide/báo cáo và đóng gói | Ghi kết quả thực chạy, source/ảnh/tài liệu khớp; không ký thay máy Trung |
-| Trung | Chạy thử luồng demo và chụp ảnh UI cuối; hoàn thiện slide, kịch bản, video dự phòng | PPTX + PDF + kịch bản/README tại docs/trung/week3; ghi SHA; kể tuần 1 → 2 → 3 và mục tiêu chốt từng tuần |
+| Trung | Chạy thử luồng demo và chụp ảnh UI cuối; hoàn thiện slide và kịch bản demo trực tiếp (Quyền bỏ yêu cầu video ngày 31/10/2026) | PPTX + PDF + kịch bản/README tại docs/trung/week3; ghi SHA; kể tuần 1 → 2 → 3 và mục tiêu chốt từng tuần |
 | Đại | Cập nhật báo cáo PR #16 theo SHA/ảnh/số liệu mới; đối chiếu OCR và nguồn | DOCX + PDF + nội dung nguồn/danh mục minh chứng; đủ báo cáo toàn nhóm, không chỉ OCR; giữ README bàn giao OCR khi cập nhật nhánh |
 
 ### Chạy thử cuối trên hai laptop

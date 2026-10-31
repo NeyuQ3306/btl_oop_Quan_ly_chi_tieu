@@ -1,13 +1,13 @@
 # Trung tuần 3 — slide và demo OOP
 
-Cập nhật 31/10/2026. Đã bổ sung [demo máy 2 thực tế](evidence/machine2-20261031/README.md), 12 ảnh gốc và TXT xuất từ app. Chờ review cuối; không làm video theo yêu cầu trực tiếp của Trung.
+Cập nhật 31/10/2026. Đã bổ sung [demo máy 2 thực tế](evidence/machine2-20261031/README.md), 12 ảnh gốc và TXT xuất từ app. Chờ review cuối; nhóm demo trực tiếp theo quyết định của Quyền ngày 31/10/2026; không yêu cầu quay/nộp video.
 
 ## Tệp dùng ngay
 
 - [Slide PowerPoint chỉnh sửa được](Expense_Tracker_OOP_Slides.pptx) — 29 slide, sơ đồ kiến trúc/lớp/luồng, bảng số liệu và speaker notes.
 - [Slide PDF](Expense_Tracker_OOP_Slides.pdf).
 - [Kịch bản Word](Kich_ban_bao_cao_OOP_Trung.docx), [PDF](Kich_ban_bao_cao_OOP_Trung.pdf), [bản văn bản](KICH_BAN.md).
-- [Nội dung slide và lời dẫn](SLIDES.md), [kịch bản quay video](VIDEO_DEMO.md), [checklist chạy cuối](FINAL_DEMO_CHECKLIST.md), [đối chiếu yêu cầu](REQUIREMENTS.md).
+- [Nội dung slide và lời dẫn](SLIDES.md), [quyết định bỏ yêu cầu video](VIDEO_DEMO.md), [checklist chạy cuối](FINAL_DEMO_CHECKLIST.md), [đối chiếu yêu cầu](REQUIREMENTS.md).
 - [Nguồn ảnh](assets/README.md), [SHA256 các tệp](SHA256SUMS.txt). Nguồn dựng slide trong source/; PPTX là bản dùng để chỉnh trực tiếp bằng PowerPoint. Dựng lại nguồn mjs cần môi trường @oai/artifact-tool và Latin Modern Sans; không cần môi trường này để mở PPTX.
 
 ## Phiên bản đối chiếu
@@ -40,10 +40,10 @@ Trung: UI form xác nhận, trạng thái chờ/lỗi/hủy, ports/adapter và s
 | Ảnh CI cùng tree app cuối | Có trong assets, ghi rõ dữ liệu mẫu/sổ trống |
 | Ảnh laptop reviewUI03a6acd | Giữ nguồn lịch sử, không gán thành app cuối |
 | Ảnh demo 3 hóa đơn trên laptop1d35c3f | Đã có: baseline3/95000 → cuối8/159400; xem evidence/machine2-20261031 |
-| Video demo ứng dụng thật | Không thực hiện theo yêu cầu Trung; bàn giao kịch bản + ảnh; nhóm xác nhận nếu tiêu chí video bắt buộc |
+| Video demo ứng dụng thật | Không yêu cầu theo quyết định Quyền ngày 31/10/2026; không chặn review/chốt tuần 3 |
 | Quyền/Trung diễn tập, review bộ nộp | Chờ nhóm thực hiện và ghi nhận |
 
-Không merge thay nhóm trưởng. PR còn Draft để nhóm review cuối. Không dùng video làm điều kiện hoàn thành cá nhân theo yêu cầu mới của Trung; việc thay tiêu chí chung cần nhóm xác nhận. Không xóa minh chứng lịch sử hay CSV cá nhân. Nguồn kế thừa MIT; ảnh ReceiptVQA ghi Thanh-Phong Le và cộng sự, CC BY-NC-SA4.0 riêng.
+Không merge thay nhóm trưởng. PR còn Draft để nhóm review cuối. Quyền đã bỏ tiêu chí video cho cả nhóm. Các chỗ còn nhắc video trong PPTX/PDF/Word và kịch bản bàn giao cũ chỉ là phương án cũ, không phải việc bắt buộc hoặc điều kiện chốt. Không xóa minh chứng lịch sử hay CSV cá nhân. Nguồn kế thừa MIT; ảnh ReceiptVQA ghi Thanh-Phong Le và cộng sự, CC BY-NC-SA4.0 riêng.
 
 
 ## Kết quả máy 2 mới nhất

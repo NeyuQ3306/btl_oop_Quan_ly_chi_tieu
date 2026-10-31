@@ -10,7 +10,7 @@ Nguồn: ../../WEEK3_REPORT_SLIDES_ASSIGNMENT.md, ../../quyen/week3/APP_FREEZE_2
 | Tuần3UI, OCR tích hợp, kiểm tra và trạng thái | Slide18–19,24,27–28; táchCI/laptop |
 | Kiến trúc, lớp và OOP thật | Slide7–9; sơ đồ native chỉnh được; đúngports/adapter |
 | Demo môi trường, baseline, trường sửa, tiền/danhmục, mởlại | Slide20–22 vàKICH_BAN.md |
-| Nhập tay/video dự phòng | Kịch bản vàVIDEO_DEMO.md; MP4chưaquay |
+| Dự phòng khi demo trực tiếp | Nhập tay theo ảnh nếu OCR lỗi/chậm. Quyền đã bỏ yêu cầu video ngày 31/10/2026; không còn mục MP4 chờ quay |
 | PPTX/PDF/nguồn/READMEđúng thư mục | docs/trung/week3 trongPRnày |
 | Ảnhappcuối/laptop/nhómdiễntập/review | Chưađủ, checklisttáchriêng |
 
