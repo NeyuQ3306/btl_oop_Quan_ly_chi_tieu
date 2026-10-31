@@ -1,0 +1,54 @@
+name: Trung week3 deliver prepared files
+on:
+  push:
+    branches: [docs/trung-week3-slides-demo]
+    paths: ['docs/trung/week3/_delivery/READY']
+permissions:
+  contents: write
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/docs/trung-week3-slides-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and verify prepared documents
+        shell: python
+        run: |
+          import base64, hashlib, io, pathlib, zipfile
+          root = pathlib.Path.cwd()
+          delivery = root / 'docs/trung/week3/_delivery'
+          parts = sorted(delivery.glob('part-*.b64'))
+          assert len(parts) == 5, 'Incomplete delivery'
+          raw = base64.b64decode(''.join(p.read_text().strip() for p in parts), validate=True)
+          assert len(raw) == 1449922
+          assert hashlib.sha256(raw).hexdigest() == '61ef4e243e4e8be4cca799399c20396f2e96cf14fb5fc76dc303e0f3c91e69af'
+          allowed = root / 'docs/trung/week3'
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              for item in z.infolist():
+                  dest = (root / item.filename).resolve()
+                  assert dest.is_relative_to(allowed.resolve())
+                  assert '_delivery' not in pathlib.PurePosixPath(item.filename).parts
+                  assert not item.is_dir()
+              z.extractall(root)
+          for line in (allowed / 'SHA256SUMS.txt').read_text().splitlines():
+              digest, name = line.split('  ', 1)
+              file = (allowed / name).resolve()
+              assert file.is_relative_to(allowed.resolve())
+              assert hashlib.sha256(file.read_bytes()).hexdigest() == digest, name
+          for name in ['Expense_Tracker_OOP_Slides.pptx', 'Kich_ban_bao_cao_OOP_Trung.docx']:
+              with zipfile.ZipFile(allowed / name) as z:
+                  assert z.testzip() is None
+          for name in ['Expense_Tracker_OOP_Slides.pdf', 'Kich_ban_bao_cao_OOP_Trung.pdf']:
+              assert (allowed / name).read_bytes().startswith(b'%PDF-')
+          print('Verified 22 prepared handoff files; no app execution or laptop acceptance claimed.')
+      - name: Commit documents only to Trung branch
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/trung/week3
+          git rm -r -- docs/trung/week3/_delivery
+          git commit -m 'docs(trung): deliver week3 slides, script and evidence provenance'
+          git push origin HEAD:docs/trung-week3-slides-demo
