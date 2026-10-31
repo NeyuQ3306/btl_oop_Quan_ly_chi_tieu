@@ -1,0 +1,37 @@
+image	field	status	expected	actual
+00002140.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	CONG TY TNHH MINISTOP VIST NAM
+00002140.jpg	date	CORRECT	2023-05-09	2023-05-09
+00002140.jpg	totalVnd	CORRECT	23000	23000
+00002140.jpg	item.1.name	CORRECT	Chuoi Bolaven (trai)	Chuoi Bolaven (trai)
+00002140.jpg	item.1.quantity	CORRECT	1	1
+00002140.jpg	item.1.amountVnd	CORRECT	4000	4000
+00002140.jpg	item.1.category	CORRECT	Food	Food
+00002140.jpg	item.2.name	CORRECT	Sandwich lua mach 4M	Sandwich lua mach 4M
+00002140.jpg	item.2.quantity	CORRECT	1	1
+00002140.jpg	item.2.amountVnd	CORRECT	13000	13000
+00002140.jpg	item.2.category	CORRECT	Food	Food
+00002140.jpg	item.3.name	CORRECT	XXRedCPheo40gr	XXRedCPheo40gr
+00002140.jpg	item.3.quantity	CORRECT	1	1
+00002140.jpg	item.3.amountVnd	CORRECT	6000	6000
+00002140.jpg	item.3.category	CORRECT	Food	Food
+00002906.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	CONG TY TNHH MINKSTOP VIIT NAM
+00002906.jpg	date	CORRECT	2022-12-26	2022-12-26
+00002906.jpg	totalVnd	CORRECT	26000	26000
+00002906.jpg	item.1.name	CORRECT	Keo Play Vi dua hau	Keo Play Vi dua hau
+00002906.jpg	item.1.quantity	CORRECT	1	1
+00002906.jpg	item.1.amountVnd	CORRECT	26000	26000
+00002906.jpg	item.1.category	CORRECT	Food	Food
+00003116.jpg	merchant	CORRECT	Hako Food & Drink	Hako Food & Drink
+00003116.jpg	date	CORRECT	2022-10-11	2022-10-11
+00003116.jpg	totalVnd	CORRECT	15000	15000
+00003116.jpg	item.1.name	CORRECT	Bánh tráng trộn	Bánh tráng trộn
+00003116.jpg	item.1.quantity	CORRECT	1	1
+00003116.jpg	item.1.amountVnd	CORRECT	15000	15000
+00003116.jpg	item.1.category	CORRECT	Food	Food
+00005659.jpg	merchant	CORRECT	Saigon Co.op	Saigon Co.op
+00005659.jpg	date	CORRECT	2023-01-07	2023-01-07
+00005659.jpg	totalVnd	CORRECT	26400	26400
+00005659.jpg	item.1.name	EDIT	Nuoc tkhiet DASANI pet 5	Nuoc tkhict DASANIpetS = =~
+00005659.jpg	item.1.quantity	CORRECT	6	6
+00005659.jpg	item.1.amountVnd	CORRECT	26400	26400
+00005659.jpg	item.1.category	CORRECT	Food	Food
