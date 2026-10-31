@@ -6,13 +6,13 @@ Nhóm thực hiện: Minh Quyền · Trọng Trung · Văn Đại
 
 Chủ trì biên soạn và tổng hợp: Văn Đại
 
-Phiên bản báo cáo 1.1 · Ngày 30 tháng 10 năm 2026
+Phiên bản báo cáo 1.2 · Ngày 31 tháng 10 năm 2026
 
 Báo cáo trình bày quá trình xây dựng ứng dụng JavaFX qua ba tuần: tạo nền tích hợp, hoàn thiện luồng nhập hóa đơn và nghiệm thu, sau đó cải thiện giao diện và chuẩn bị bộ nộp. Ứng dụng sử dụng OCR để tạo bản nháp; người dùng đối chiếu, sửa và xác nhận trước khi các món được ghi vào sổ chi tiêu CSV.
 
 Kết quả chính: tuần 1 tạo nền model, lưu dữ liệu, giao diện mẫu và OCR độc lập; tuần 2 nghiệm thu luồng đầu cuối trên hai laptop qua PR #8. Tuần 3 đã tích hợp giao diện PR #15 và cải tiến OCR PR #13. Bản tích hợp được đo lại trên Windows CI: 8/19 món đúng đủ trường ở bộ 12 ảnh phát triển; bộ demo 3+1 đạt 5/6 món và 4/4 tổng trước sửa tay.
 
-Mốc ứng dụng đối chiếu: main 1d35c3fb6c8e01fc773db794862cba99b5daacf8. Cây nguồn khớp bản đo OCR 1a0db46 và bản chụp giao diện b09edb8. Báo cáo có ảnh giao diện thật chạy bằng dữ liệu mẫu trong CI; ảnh không thay nghiệm thu laptop. Nhóm tiếp tục đối chiếu slide/demo và duyệt bộ nộp.
+Mốc ứng dụng: 1d35c3fb6c8e01fc773db794862cba99b5daacf8, cùng cây nguồn bản đo OCR 1a0db46 và ảnh UI b09edb8. Hồ sơ đồng bộ main d2abaca sau PR #17; SHA ứng dụng không đổi. Ảnh JavaFX trong báo cáo dùng dữ liệu mẫu CI, không thay nghiệm thu laptop. Nhóm tiếp tục đối chiếu slide/demo và duyệt bộ nộp.
 
 Phạm vi nghiệm thu tuần 2 là ba ảnh chính và một ảnh dự phòng, có sửa tay. Kết quả kiểm thử chức năng không được dùng thay độ chính xác OCR trên ảnh thật; tập ảnh phát triển không phải tập đánh giá độc lập.
 
@@ -261,11 +261,11 @@ Hai cột dùng OCR bổ sung. Bộ 12 ảnh đã dùng phát triển; chưa ph�
 | 00002906 dự phòng | 1/1 | Cửa hàng |
 | 00003116 Hako | 1/1 | Không |
 | 00005659 Co.op | 0/1 | Tên DASANI |
-| Tổng bộ demo | 5/6 | 3 trường; thêm/xóa 0/0 |
+| Cả 4 ảnh gồm dự phòng | 5/6 | 3 trường; thêm/xóa 0/0 |
 
 Bộ demo có ngày và tổng đúng 4/4, cửa hàng đúng 2/4. Thời gian bốn ảnh lần lượt theo bảng là 28,166; 25,717; 37,623; 47,845 giây trên Windows CI, không phải tốc độ laptop nhóm. Số đo 5/6 không so trực tiếp với 8/19 vì khác tập ảnh.
 
-Demo bản mới cần sửa hai tên MINISTOP và tên DASANI theo ảnh. Sau sửa: ba ảnh chính 5 dòng/64400 VND; cả bốn ảnh 6 dòng/90400 VND Food. Đây là tiền sau xác nhận, không phải độ đúng OCR.
+Ba ảnh chính: sửa cửa hàng 00002140 và tên DASANI 00005659; sau xác nhận tăng 5 dòng/64400 VND Food. Chỉ khi lưu thêm dự phòng 00002906 mới sửa thêm cửa hàng MINISTOP, thành 6 dòng/90400 VND Food. Đây là mức tăng từ baseline, không phải độ đúng OCR.
 
 # 4.2 Giao diện xác nhận hóa đơn
 
@@ -322,9 +322,9 @@ Dùng Windows, JDK 21 có java/javac, JavaFX SDK 21 đúng kiến trúc, Tessera
 
 Dùng Python 3.11 64-bit. Chạy tools/setup-ocr-local.ps1 để tạo .venv-ocr và tải model trước buổi trình bày; không chép venv từ máy khác. Để TESSERACT_PSM trống cho chế độ tự động. Launcher run-team.cmd nhận môi trường đã chuẩn bị. Nếu chưa có bổ sung, kết quả Tesseract-only khác bảng demo có bổ sung. [S9, S10]
 
-## A3 Trình tự demo
+## A3 Demo ba ảnh chính và ảnh dự phòng
 
-Dùng bản sao ứng dụng với CSV thử riêng. Ghi SHA, số dòng và tổng ban đầu. Chạy run-team.cmd; mở hóa đơn, đọc Hako, MINISTOP rồi Co.op. Đối chiếu cửa hàng/ngày/tổng/món, sửa danh mục và thêm dòng thiếu theo bản chạy thực tế. Xác nhận rồi kiểm tra lịch sử/thống kê cùng bộ lọc. Sau ba ảnh chính, mức tăng kỳ vọng là 5 dòng/64400 VND nếu bắt đầu từ trạng thái đã ghi. Đóng toàn bộ app, mở lại và đối chiếu mà không nhập lại ảnh. Với bản 1d35c3f có OCR bổ sung, lượt đo CI chỉ cần sửa hai tên cửa hàng MINISTOP và tên DASANI; dòng DASANI và danh mục CP heo đã có. Nếu đầu ra trên máy khác, sửa theo ảnh, không ép theo kịch bản.
+Dùng CSV thử riêng; ghi SHA, số dòng và tổng ban đầu. Chạy run-team.cmd, đọc Hako 00003116, MINISTOP 00002140, Co.op 00005659. Theo CI có OCR bổ sung: sửa cửa hàng 00002140 và tên DASANI; CP heo đã là Food, DASANI đã có SL6/thành tiền26400. Sau xác nhận ba ảnh: tăng 5 dòng/64400 VND Food. Kiểm tra lịch sử/thống kê cùng bộ lọc, đóng hẳn rồi mở lại, không nhập lại ảnh. 00002906 là dự phòng, không bắt buộc chạy. Nếu lưu thêm ảnh này sau ba ảnh chính: sửa thêm cửa hàng MINISTOP, tăng thêm 1 dòng/26000 VND; cả bốn tăng 6 dòng/90400 VND Food. Nếu dùng dự phòng thay một ảnh chính, tính lại tổng theo ảnh thực lưu. Đối chiếu ảnh gốc và ghi sai khác trên máy; không ép đầu ra khớp CI.
 
 ## A4 Xử lý sự cố
 
@@ -396,10 +396,10 @@ PR cải thiện OCR: https://github.com/NeyuQ3306/expense-tracker-oop/pull/13
 
 PR giao diện tuần 3: https://github.com/NeyuQ3306/expense-tracker-oop/pull/15
 
-Nguồn lịch sử S1–S16 giữ SHA gốc theo EVIDENCE_INDEX.md. Nguồn S17–S20 gắn với main 1d35c3fb6c8e01fc773db794862cba99b5daacf8 và hai SHA thực chạy cùng cây nguồn. Báo cáo phân biệt source được đo với commit merge để truy xuất chính xác.
-| Điều kiện chốt bộ nộp | Trạng thái ngày 30/10/2026 |
+Nguồn lịch sử S1–S16 giữ SHA gốc theo EVIDENCE_INDEX.md. Nguồn S17–S20 gắn với main 1d35c3fb6c8e01fc773db794862cba99b5daacf8 và hai SHA thực chạy cùng cây nguồn. Báo cáo phân biệt source được đo với commit merge để truy xuất chính xác. Hồ sơ chốt app PR #17 đã merge; main tài liệu d2abaca không thay SHA app 1d35c3f. Xem docs/quyen/week3/APP_FREEZE_20261029.md và REVIEW_FOLLOWUP_20261031.md.
+| Điều kiện chốt bộ nộp | Trạng thái ngày 31/10/2026 |
 | --- | --- |
-| Nội dung ba tuần và nguồn | Đã cập nhật báo cáo 1.1 |
+| Nội dung ba tuần và nguồn | Báo cáo 1.2; đồng bộ main d2abaca sau PR #17 |
 | DOCX và PDF | Cùng nội dung, có ảnh và bảng OCR mới |
 | UI và sửa lỗi hiển thị | PR #15 đã merge; phạm vi laptop theo S17 |
 | Tích hợp OCR | PR #13 đã merge; main 1d35c3f |

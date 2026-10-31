@@ -114,3 +114,8 @@ Các nguồn S1–S16 phía trên giữ mốc lịch sử. Trạng thái mới: 
 - [UIb09edb8](https://github.com/NeyuQ3306/expense-tracker-oop/commit/b09edb8417716d67de18c122e9272207147f61ef)
 
 Ba commit cùng tree a5d0eab44c8f9538975e73273c18600a0cb24928. Giữ SHA thực chạy, không đổi nhãn thành đã chạy trên merge SHA.
+
+
+## Đồng bộ hồ sơ ngày 31/10/2026
+
+PR #17 đã merge vào main `d2abaca18bfb78440e4de9647186ec2b75dac9a3`; mốc app vẫn là `1d35c3fb6c8e01fc773db794862cba99b5daacf8`. [Biên bản chốt app](../../quyen/week3/APP_FREEZE_20261029.md). Báo cáo 1.2 làm rõ 3 ảnh chính / cả 4 ảnh theo [review bổ sung](REVIEW_FOLLOWUP_20261031.md), không tạo số đo mới.

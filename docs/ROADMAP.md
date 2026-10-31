@@ -8,7 +8,7 @@ Xem [phân công, đề cương, sản phẩm bàn giao và tiêu chí hoàn th�
 
 Minh Quyền chủ trì **hoàn thiện thẩm mỹ giao diện**: màu sắc/font/khoảng cách, nút/bảng/biểu đồ, tiêu đề chức năng chung và cách trình bày cảnh báo. Trung hỗ trợ review UI/kiểm tra máy 2; Đại đối chiếu nội dung cảnh báo OCR. Xem [nhiệm vụ chi tiết của Quyền](quyen/week3/TASKS.md).
 
-Tuần 2 đã được chốt qua PR #8 đã merge main. Bản giao diện tuần 3 đầu tiên đang ở PR #15 (Draft), chờ review/kiểm tra trên laptop trước chốt giao diện. Kết quả kỹ thuật tuần 2 và giới hạn được giữ theo [biên bản hai máy](quyen/week2/TWO_MACHINE_REVIEW_20261028.md). Word/slide và ảnh cuối đợi giao diện tuần 3 được chốt. Điều chỉnh này bổ sung nhiệm vụ Quyền, không giao thêm chức năng lớn hoặc thay người làm các phần còn lại.
+Tuần 2 đã được chốt qua PR #8 đã merge main. Giao diện tuần 3 đã chốt và merge PR #15 sau thử lại của Quyền/Trung; xem [biên bản UI](quyen/week3/UI_ACCEPTANCE_20261029.md). Mốc app kết hợp OCR và việc còn lại được ghi tại [chốt mã tuần 3](quyen/week3/APP_FREEZE_20261029.md). Kết quả kỹ thuật tuần 2 và giới hạn được giữ theo [biên bản hai máy](quyen/week2/TWO_MACHINE_REVIEW_20261028.md). Trung/Đại đồng bộ Word/slide và ảnh theo SHA app được chốt; chưa coi hồ sơ nộp đã hoàn thành. Điều chỉnh này bổ sung nhiệm vụ Quyền, không giao thêm chức năng lớn hoặc thay người làm các phần còn lại.
 
 ## Điều chỉnh thống nhất ngày 24/10/2026
 
