@@ -1,0 +1,48 @@
+name: Trung machine2 evidence delivery
+on:
+  push:
+    branches: [docs/trung-week3-slides-demo]
+    paths: ['docs/trung/week3/_delivery/READY']
+permissions:
+  contents: write
+jobs:
+  deliver:
+    if: github.ref == 'refs/heads/docs/trung-week3-slides-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack prepared machine2 evidence
+        shell: python
+        run: |
+          import base64,hashlib,io,pathlib,zipfile
+          root=pathlib.Path.cwd()
+          delivery=root/'docs/trung/week3/_delivery'
+          parts=sorted(delivery.glob('part-*.b64'))
+          assert len(parts)==3
+          raw=base64.b64decode(''.join(p.read_text().strip() for p in parts),validate=True)
+          assert len(raw)==798516
+          assert hashlib.sha256(raw).hexdigest()=='3b05e7da016e93db8a187b12bf3d971bb4e31c04441bc7c718ebbee8927afb72'
+          allowed=root/'docs/trung/week3'
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.testzip() is None
+              assert len(z.infolist())==19
+              for item in z.infolist():
+                  assert (root/item.filename).resolve().is_relative_to(allowed.resolve())
+                  assert '_delivery' not in pathlib.PurePosixPath(item.filename).parts
+                  assert not item.is_dir()
+              z.extractall(root)
+          evidence=allowed/'evidence/machine2-20261031'
+          for line in (evidence/'SHA256SUMS.txt').read_text().splitlines():
+              digest,name=line.split('  ',1)
+              assert hashlib.sha256((evidence/name).read_bytes()).hexdigest()==digest
+          print('Verified prepared screenshots, exported TXT and documentation. No app tests executed by this workflow.')
+      - name: Commit evidence to Trung branch
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/trung/week3
+          git rm -r -- docs/trung/week3/_delivery
+          git commit -m 'docs(trung): add final machine2 demo screenshots and actual results'
+          git push origin HEAD:docs/trung-week3-slides-demo
