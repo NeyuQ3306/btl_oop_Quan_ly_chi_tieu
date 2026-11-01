@@ -40,3 +40,11 @@ Dự phòng không bắt buộc. Nếu dùng nó thay ảnh chính phải tính 
 | Cả nhóm | Diễn tập, kiểm tra thời lượng và sự khớp nhau giữa app/báo cáo/slide/demo trực tiếp | Quyền duyệt bộ nộp sau khi đủ bằng chứng |
 
 Không yêu cầu làm lại toàn bộ nghiệm thu tuần2. Chưa gọi tuần3 hoặc bộ nộp hoàn tất khi thiếu minh chứng demo laptop và duyệt cuối. PR #18 giữ Draft theo phạm vi bàn giao; Quyền quyết định ngày 31/10/2026 chỉ demo trực tiếp: không yêu cầu video, thiếu MP4 không chặn chốt tuần 3. Các đoạn yêu cầu video trong bản bàn giao cũ không còn áp dụng.
+
+## Quyết định tổ chức báo cáo ngày 01/11/2026
+
+Theo yêu cầu Minh Quyền: chuyển phần chạy thử cuối dự kiến trên máy Quyền sang máy Trung, kết hợp luyện báo cáo. Không yêu cầu một lượt riêng trên máy Quyền để chốt tuần 3. Giữ nguyên minh chứng hai laptop tuần 2 và không đổi nhãn phiên bản của các lần trước.
+
+Quyền và Đại trình bày, giải thích chức năng và vấn đáp; hai người tự chia các khối nội dung sau khi học. Trung ngồi máy chuyển slide và demo trực tiếp. Mạch báo cáo theo tuần 1 → tuần 2 → tuần 3, mỗi tuần nêu mục tiêu, công việc, kết quả, minh chứng và mốc chốt. Nhóm dự kiến ba đợt luyện: hiểu/chia phần; chạy thử trên máy Trung; tổng duyệt/vấn đáp. Không yêu cầu video.
+
+Tận dụng minh chứng máy Trung ngày 31/10; bổ sung phần còn thiếu hoặc sai khác, không lặp toàn bộ nghiệm thu tuần 2. Việc chuyển máy không tự xác nhận diễn tập hoặc các ca chưa thử đã đạt. Quyết định này thay thế các yêu cầu còn ghi demo máy 1 hoặc chạy thử cuối trên hai laptop trong hồ sơ tuần 3.

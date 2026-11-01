@@ -49,3 +49,11 @@ Nếu lỗi ảnh hưởng dữ liệu xuất hiện, dừng chốt bộ nộp, 
 Chốt mã để hoàn thiện hồ sơ/demo, chưa tuyên bố mọi nhiệm vụ tuần 3 đã xong. OCR còn cần sửa tay, danh mục là gợi ý, tổng khớp không chứng minh đúng toàn bộ hóa đơn. VAT/phí/giảm giá chưa tự phân bổ; chống retry theo ID không phải phát hiện cùng ảnh với ID mới.
 Phạm vi demo giữ 3 ảnh chính + 1 dự phòng theo quyết định Quyền. Bộ 12 là tập phát triển; chưa có phép đo holdout độc lập, không ghi yêu cầu đó đã đạt.
 Báo cáo PR #16 và slide/demo cần review, diễn tập rồi Quyền mới chốt bộ nộp. [Phân công chi tiết](../../WEEK3_REPORT_SLIDES_ASSIGNMENT.md).
+
+## Quyết định tổ chức báo cáo ngày 01/11/2026
+
+Theo yêu cầu Minh Quyền: chuyển phần chạy thử cuối dự kiến trên máy Quyền sang máy Trung, kết hợp luyện báo cáo. Không yêu cầu một lượt riêng trên máy Quyền để chốt tuần 3. Giữ nguyên minh chứng hai laptop tuần 2 và không đổi nhãn phiên bản của các lần trước.
+
+Quyền và Đại trình bày, giải thích chức năng và vấn đáp; hai người tự chia các khối nội dung sau khi học. Trung ngồi máy chuyển slide và demo trực tiếp. Mạch báo cáo theo tuần 1 → tuần 2 → tuần 3, mỗi tuần nêu mục tiêu, công việc, kết quả, minh chứng và mốc chốt. Nhóm dự kiến ba đợt luyện: hiểu/chia phần; chạy thử trên máy Trung; tổng duyệt/vấn đáp. Không yêu cầu video.
+
+Tận dụng minh chứng máy Trung ngày 31/10; bổ sung phần còn thiếu hoặc sai khác, không lặp toàn bộ nghiệm thu tuần 2. Việc chuyển máy không tự xác nhận diễn tập hoặc các ca chưa thử đã đạt. Quyết định này thay thế các yêu cầu còn ghi demo máy 1 hoặc chạy thử cuối trên hai laptop trong hồ sơ tuần 3.
