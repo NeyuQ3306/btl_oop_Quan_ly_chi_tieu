@@ -142,10 +142,14 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         Thread outputThread = null;
         Thread errorThread = null;
         try {
-            java.util.ArrayList<String> command = new java.util.ArrayList<>(List.of(executable, imagePath.toAbsolutePath().toString(), "stdout",
+            // Java opens the Unicode path; Tesseract receives the original bytes on stdin.
+            // Some Windows builds cannot open Vietnamese file names passed as argv.
+            // Redirecting a file also avoids a copying thread, temporary images and re-encoding.
+            java.util.ArrayList<String> command = new java.util.ArrayList<>(List.of(executable, "stdin", "stdout",
                     "-l", "vie+eng", "--psm", Integer.toString(psm)));
             if(tsv) { command.add("-c"); command.add("tessedit_create_tsv=1"); }
             ProcessBuilder builder = new ProcessBuilder(command);
+            builder.redirectInput(imagePath.toAbsolutePath().toFile());
             builder.environment().putIfAbsent("OMP_THREAD_LIMIT", "2");
             process = builder.start();
             final ByteArrayOutputStream captured = new ByteArrayOutputStream();
@@ -190,6 +194,9 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         if (detail.contains("traineddata") || detail.contains("failed loading language")
                 || detail.contains("couldn't load any languages")) {
             return prefix + "Chưa tải được dữ liệu ngôn ngữ vie/eng. Kiểm tra thư mục tessdata; có thể nhập tay.";
+        }
+        if (detail.contains("cannot read input file") || detail.contains("no such file or directory")) {
+            return prefix + "Không mở được đầu vào ảnh. Kiểm tra ảnh còn tồn tại và quyền đọc; hãy chọn lại ảnh.";
         }
         if (detail.contains("pixread") || detail.contains("unsupported image")
                 || detail.contains("image file cannot be read") || detail.contains("unknown format")) {
