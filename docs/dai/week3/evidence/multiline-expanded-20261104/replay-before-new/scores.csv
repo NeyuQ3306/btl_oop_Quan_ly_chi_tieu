@@ -1,0 +1,6 @@
+image,expected_items,actual_items,numeric_items,total_correct,date_correct,all_numeric_correct
+00000337.jpg,4,4,0,false,true,false
+00000600.jpg,4,7,0,false,true,false
+00001068.jpg,4,0,0,false,true,false
+00002124.jpg,6,0,0,false,true,false
+00004635.jpg,3,8,3,false,true,false
