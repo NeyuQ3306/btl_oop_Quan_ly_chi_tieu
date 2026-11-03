@@ -2,7 +2,8 @@ param(
     [string]$JdkHome = $env:JAVA_HOME,
     [string]$JavaFxLib = $env:JAVAFX_LIB,
     [string]$TesseractCmd = $env:TESSERACT_CMD,
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$RequireSupplemental
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -65,10 +66,19 @@ try {
     Write-Host "Tesseract: $env:TESSERACT_CMD (vie+eng available)"
     if ($worker -and (Test-Path -LiteralPath $worker) -and $modelsPresent) {
         $env:RECEIPT_OCR_PYTHON = $worker
+        if ($RequireSupplemental) {
+            if ($env:TESSERACT_PSM) { throw 'Clear TESSERACT_PSM: forced PSM disables supplemental OCR in the app.' }
+            $ready = @(& $worker tools/receipt_ocr.py --check --models runtime/receipt-ocr-models)
+            if ($LASTEXITCODE -ne 0 -or 'RECEIPT_OCR_READY_V1' -notin $ready) {
+                throw 'Supplemental OCR could not load verified models. Run setup-ocr-local.ps1 and retry; do not claim demo readiness.'
+            }
+            $ready | Write-Host
+        }
         Write-Host 'Supplemental OCR: configured; model hashes are verified by the worker at inference.'
     } elseif ($env:RECEIPT_OCR_PYTHON) {
         throw 'Supplemental OCR was requested but Python/models are missing. Run tools/setup-ocr-local.ps1 first.'
     } else {
+        if ($RequireSupplemental) { throw 'This demo requires supplemental OCR. Run setup-ocr-local.ps1 with Python 3.11 first.' }
         Write-Host 'Supplemental OCR: NOT configured. This run uses Tesseract only.'
         Write-Host 'For the optional engine, run tools/setup-ocr-local.ps1 with Python 3.11, then restart.'
     }

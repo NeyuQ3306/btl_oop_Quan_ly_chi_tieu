@@ -1,0 +1,9 @@
+image	warning
+00002140.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00002906.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.
+00003116.jpg	Không xác định được một số tiền tổng thanh toán duy nhất; giữ thiếu: Tong 1 15,000 Ỉ
+00005659.jpg	Nhận diện tiêu đề cột số lượng/đơn giá/thành tiền bị nhiễu; cần đối chiếu ảnh.
+00005659.jpg	Không xác định được một số tiền thuế VAT duy nhất; giữ thiếu: VAT% Tin VAT
+00005659.jpg	Không xác định được số tiền VAT; cần kiểm tra ảnh gốc.
+00005659.jpg	Có thuế VAT nhưng số tiền thuế chưa xác định.
+00005659.jpg	Đã đối chiếu hai bộ OCR cục bộ và chọn theo cấu trúc/số tiền; tên món vẫn cần kiểm tra với ảnh.

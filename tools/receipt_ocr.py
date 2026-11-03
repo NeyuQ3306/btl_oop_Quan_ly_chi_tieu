@@ -64,9 +64,19 @@ def reading_order(result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--setup', action='store_true')
+    parser.add_argument('--check', action='store_true', help='Load and verify local models without reading a receipt')
     parser.add_argument('--models', type=Path, required=True)
     parser.add_argument('image', nargs='?', type=Path)
     args = parser.parse_args()
+    if args.setup and args.check:
+        parser.error('--setup and --check are mutually exclusive')
+    if args.check:
+        with contextlib.redirect_stdout(sys.stderr):
+            create_engine(args.models)
+            from importlib.metadata import version
+            details = 'python=' + sys.version.split()[0] + ' ' + ' '.join(name + '=' + version(name) for name in ('paddleocr', 'paddlepaddle', 'paddlex'))
+        sys.stdout.buffer.write(('RECEIPT_OCR_READY_V1\n' + details + '\n').encode('utf-8'))
+        return
     with contextlib.redirect_stdout(sys.stderr):
         if args.setup:
             import shutil

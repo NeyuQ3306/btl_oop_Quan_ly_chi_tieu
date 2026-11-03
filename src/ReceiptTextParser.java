@@ -265,6 +265,14 @@ public final class ReceiptTextParser {
         for (int i=0;i<lines.length;i++) {
             String line=normalizeLine(lines[i]);
             String n=fold(line);
+            // A noisy column header is still explicit layout evidence when all
+            // four labels occur in order. Do not apply fuzzy substitutions to
+            // product names or numeric values.
+            if (n.matches("^(?:ten|stt)\\b.*\\bs[.]lu(?:o|ro)ng\\b.*\\bdon gia\\b.*\\bthanh ti(?:e)?n\\b.*")) {
+                line = "Tên hàng SL Đơn giá Thành tiền";
+                n = fold(line);
+                warnings.add("Nhận diện tiêu đề cột số lượng/đơn giá/thành tiền bị nhiễu; cần đối chiếu ảnh.");
+            }
             sawDate |= DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find();
             Matcher numericRow = Pattern.compile("^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d{1,3}(?:[.,]\\d{3})+)\\s+(\\d{1,3}(?:[.,]\\d{3})+)[%*]?\\s*$").matcher(line);
             if (sawDate && !itemTable && numericRow.matches() && !isNonItem(n) && !isVat(n)) {
