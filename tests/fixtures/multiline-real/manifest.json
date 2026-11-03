@@ -1,0 +1,54 @@
+{
+  "dataset": "ReceiptVQA",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "https://github.com/phong-lt/LiGT_VQA",
+  "archive_url": "https://drive.google.com/file/d/1neyVdo9Lp1yTvLjqm1dG8oiszy-eE27M/view",
+  "selection": "Five additional receipts selected visually for 3+ distinct items before OCR. Development set, not held-out. All selected failures retained.",
+  "receipts": [
+    {
+      "image": "00000600.jpg",
+      "sha256": "5845b6c6a3e218480551e42bb227d9fdd0dc965273aac678226282342bc77964",
+      "expected_sha256": "43da30df0aecc4b67fefd8b6ce7c9061742aa5f051be4e431aa7ccabb6f896ca",
+      "archive_member": "images/00000600.jpg",
+      "archive_offset": 202063,
+      "archive_length": 70272,
+      "items": 4
+    },
+    {
+      "image": "00002124.jpg",
+      "sha256": "e6f4fd9ff27c4d506ff8a3381243a8e46ec4e83a978ff5f32ef7e15688867b8a",
+      "expected_sha256": "0b0799605dc0761a83b916d57e9e7024780f311aa1e371d42494efbb4b0daaf0",
+      "archive_member": "images/00002124.jpg",
+      "archive_offset": 9704601,
+      "archive_length": 55183,
+      "items": 6
+    },
+    {
+      "image": "00004635.jpg",
+      "sha256": "1bb3fb3106ce521a023dfcac3bc34e76f277570f4c34cd27f9a92651b7f3c5b7",
+      "expected_sha256": "01e6b66d6c1dab0c246e9b5f28a0dfe161ee7d8e49135a519680290dd45b2b52",
+      "archive_member": "images/00004635.jpg",
+      "archive_offset": 10287784,
+      "archive_length": 89316,
+      "items": 3
+    },
+    {
+      "image": "00001068.jpg",
+      "sha256": "a89d1e8f618c28724d8c2b0d36ac6ee2a0530b50a68709426525b3bfc4b771e4",
+      "expected_sha256": "3e7e2e0ac68b2f4dd61b95a46a45817ed6bdb043d8825c9d28239a805a7d67e8",
+      "archive_member": "images/00001068.jpg",
+      "archive_offset": 17401983,
+      "archive_length": 52966,
+      "items": 4
+    },
+    {
+      "image": "00000337.jpg",
+      "sha256": "7f6ef203d34d8e6e3831dc833ec8294dcdf23d76eec12e917b4c74371307a027",
+      "expected_sha256": "12ad6175ae0617d6497ae0918f1ea27ad63e35f781439313aa307fb6ae6d2372",
+      "archive_member": "images/00000337.jpg",
+      "archive_offset": 24359864,
+      "archive_length": 102333,
+      "items": 4
+    }
+  ]
+}
