@@ -39,26 +39,36 @@ def create_engine(root, setup=False):
 
 
 def reading_order(result):
+    from statistics import median
     words = []
     for text, polygon in zip(result['rec_texts'], result['rec_polys']):
         x = min(p[0] for p in polygon)
         y = min(p[1] for p in polygon)
         height = max(p[1] for p in polygon) - y
+        right = max(p[0] for p in polygon)
         text = ' '.join(text.split())
-        if text and height > 0:
-            words.append((y + height / 2, x, height, text))
+        if text and height > 0 and right > x:
+            words.append((y + height / 2, x, height, text, right))
     words.sort()
-    rows, row, anchor = [], [], None
+    rows = []
     for word in words:
-        if anchor is not None and abs(word[0] - anchor[0]) > max(3, min(word[2], anchor[2]) * .6):
-            rows.append(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])))
-            row, anchor = [], None
-        if anchor is None:
-            anchor = word
-        row.append(word)
-    if row:
-        rows.append(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])))
-    return '\n'.join(rows)
+        candidates = []
+        for index, row in enumerate(rows):
+            center = median(w[0] for w in row)
+            height = median(w[2] for w in row)
+            overlap = min(center + height / 2, word[0] + word[2] / 2) - max(center - height / 2, word[0] - word[2] / 2)
+            # A short price box can sit inside a taller name box on the same
+            # baseline. Require vertical overlap, and reject boxes occupying
+            # the same column so neighbouring item rows are not merged.
+            collision = any(min(word[4], w[4]) - max(word[1], w[1]) > .25 * min(word[4] - word[1], w[4] - w[1]) for w in row)
+            if overlap >= .6 * min(height, word[2]) and not collision:
+                candidates.append((abs(center - word[0]) / max(height, word[2]), index))
+        if candidates:
+            rows[min(candidates)[1]].append(word)
+        else:
+            rows.append([word])
+    rows.sort(key=lambda row: (median(w[0] for w in row), min(w[1] for w in row)))
+    return '\n'.join(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])) for row in rows)
 
 
 def main():

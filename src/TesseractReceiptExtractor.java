@@ -50,13 +50,26 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
     public ReceiptDraft extract(Path imagePath) {
         ReceiptDraft primary = extractTesseract(imagePath);
         String python = System.getenv("RECEIPT_OCR_PYTHON");
-        if (!automatic || python == null || python.isBlank() || Thread.currentThread().isInterrupted()
+        if (Thread.currentThread().isInterrupted()
                 || imagePath == null || !Files.isRegularFile(imagePath) || hasTerminalFailure(primary)) return primary;
+        String configurationWarning = configurationWarning(automatic, python);
+        if (configurationWarning != null) {
+            var warnings = new java.util.ArrayList<>(primary.getWarnings());
+            warnings.add(configurationWarning);
+            return new ReceiptDraft(primary.getReceiptId(), primary.getMerchant(), primary.getPurchaseDate(),
+                    primary.getTotalVnd(), primary.getItems(), warnings);
+        }
         try { return LocalReceiptOcr.supplement(primary, imagePath, python); }
         catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
         }
+    }
+
+    static String configurationWarning(boolean automatic, String python) {
+        if (!automatic) return "OCR đang dùng PSM cố định nên bộ OCR bổ sung không chạy; kiểm tra cấu hình trước demo nhiều món.";
+        if (python == null || python.isBlank()) return "OCR bổ sung chưa bật; hiện chỉ dùng Tesseract và có thể thiếu món. Kiểm tra cấu hình trước demo nhiều món.";
+        return null;
     }
 
     private ReceiptDraft extractTesseract(Path imagePath) {
@@ -266,4 +279,3 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         return new ReceiptDraft(UUID.randomUUID(), null, null, null, List.of(), List.of(message));
     }
 }
-
