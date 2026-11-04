@@ -13,8 +13,13 @@ final class LocalReceiptOcr {
     private LocalReceiptOcr() { }
 
     static ReceiptDraft supplement(ReceiptDraft primary, Path image, String python) throws InterruptedException {
+        String executable=System.getenv("TESSERACT_CMD");
+        return supplement(primary,image,python,executable==null || executable.isBlank() ? "tesseract" : executable);
+    }
+
+    static ReceiptDraft supplement(ReceiptDraft primary, Path image, String python, String tesseract) throws InterruptedException {
         return run(primary, List.of(python, "tools/receipt_ocr.py", "--models", "runtime/receipt-ocr-models",
-                image.toAbsolutePath().toString()), 90_000);
+                "--numeric-tesseract", tesseract, image.toAbsolutePath().toString()), 90_000);
     }
 
     // Package-private process boundary: identical production path, short deadlines in lifecycle tests.
@@ -49,9 +54,7 @@ final class LocalReceiptOcr {
                 return warning(primary, "OCR bổ sung chưa sẵn sàng; chạy lại bước cài đặt. Đang giữ kết quả Tesseract.");
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
             String payload=output.toString(StandardCharsets.UTF_8);
-            if (!payload.startsWith("RECEIPT_OCR_V1\n"))
-                return warning(primary,"Đầu ra OCR bổ sung không hợp lệ; giữ kết quả Tesseract.");
-            return choose(primary, new ReceiptTextParser().parse(payload.substring("RECEIPT_OCR_V1\n".length())));
+            return decodeCandidates(primary, payload);
         } catch (IOException e) {
             return warning(primary, "Không khởi chạy được OCR bổ sung; kiểm tra Python. Đang giữ kết quả Tesseract.");
         } finally {
@@ -60,6 +63,30 @@ final class LocalReceiptOcr {
                 process.destroyForcibly();
             }
         }
+    }
+
+    static ReceiptDraft decodeCandidates(ReceiptDraft primary, String payload) {
+        if (payload.startsWith("RECEIPT_OCR_V1\n"))
+            return choose(primary, new ReceiptTextParser().parse(payload.substring("RECEIPT_OCR_V1\n".length())));
+        if (payload.startsWith("RECEIPT_OCR_V2\n")) {
+            try {
+                String[] encoded = payload.substring("RECEIPT_OCR_V2\n".length()).split("\n", -1);
+                if (encoded.length != 3 || !encoded[2].isEmpty()) throw new IllegalArgumentException();
+                ReceiptDraft best = primary;
+                // Rank raw candidates before appending selection warnings; keep first on ties.
+                for (int i=0; i<2; i++) {
+                    if (encoded[i].isEmpty() || encoded[i].length() > 1_000_000) throw new IllegalArgumentException();
+                    String text = StandardCharsets.UTF_8.newDecoder().decode(
+                        java.nio.ByteBuffer.wrap(java.util.Base64.getDecoder().decode(encoded[i]))).toString();
+                    ReceiptDraft candidate = new ReceiptTextParser().parse(text);
+                    if (balanced(candidate) && TesseractReceiptExtractor.score(candidate) > TesseractReceiptExtractor.score(best)) best=candidate;
+                }
+                return best == primary ? primary : choose(primary,best);
+            } catch (IllegalArgumentException | java.nio.charset.CharacterCodingException ex) {
+                return warning(primary,"Đầu ra OCR bổ sung không hợp lệ; giữ kết quả Tesseract.");
+            }
+        }
+        return warning(primary,"Đầu ra OCR bổ sung không hợp lệ; giữ kết quả Tesseract.");
     }
 
     static ReceiptDraft choose(ReceiptDraft primary, ReceiptDraft alternative) {

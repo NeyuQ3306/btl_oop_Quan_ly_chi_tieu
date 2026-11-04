@@ -281,6 +281,9 @@ public final class ReceiptTextParser {
                 n = fold(line);
                 warnings.add("Nhận diện tiêu đề cột số lượng/đơn giá/thành tiền bị nhiễu; cần đối chiếu ảnh.");
             }
+            if (n.matches("^(?:tong|tng)\\s+so?\\s*:\\s*\\d+$")) {
+                line = "Tổng số lượng: " + line.substring(line.lastIndexOf(':')+1).strip(); n=fold(line);
+            }
             // Repair only an anchored summary label followed by numbers.
             // Never rewrite product text or infer amounts from the expected total.
             Matcher noisyTotal = Pattern.compile("(?iu)^(tng\\s+(?:tin|tien|cng|cong)|thnh\\s+tin|cong\\s+tin\\s+hang)\\s*:?\\s+([0-9][0-9.,]*[dđ]?)$").matcher(n);
@@ -563,3 +566,4 @@ public final class ReceiptTextParser {
         catch (NumberFormatException ex) { return null; }
     }
 }
+

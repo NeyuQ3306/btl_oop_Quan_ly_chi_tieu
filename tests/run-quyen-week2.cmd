@@ -19,7 +19,7 @@ mkdir "%QUYEN_W2_OUT%" || goto failed
 )
 "%JAVA_HOME%\bin\javac.exe" -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.swing -d "%QUYEN_W2_OUT%\classes" @"%QUYEN_W2_OUT%\sources.txt" > "%QUYEN_W2_OUT%\compile-log.txt" 2>&1
 if errorlevel 1 goto failed
-for %%T in (ReceiptOcrWeek2Test ReceiptOcrAccuracyTest ReceiptNoisyHeaderTest ReceiptMultilineRealTest LocalReceiptOcrTest LocalReceiptOcrLifecycleTest Demo4ConfirmedSaveTest DaiOcrEvaluateTest DaiOcrBatchReportTest TesseractUnicodePathTest) do (
+for %%T in (ReceiptOcrWeek2Test ReceiptOcrAccuracyTest ReceiptNoisyHeaderTest ReceiptMultilineRealTest LocalReceiptOcrTest LocalReceiptCandidatesTest LocalReceiptOcrLifecycleTest Demo4ConfirmedSaveTest DaiOcrEvaluateTest DaiOcrBatchReportTest TesseractUnicodePathTest) do (
     "%JAVA_HOME%\bin\java.exe" -cp "%QUYEN_W2_OUT%\classes" %%T >> "%QUYEN_W2_OUT%\integration-log.txt" 2>&1
     if errorlevel 1 goto failed
 )
@@ -43,3 +43,4 @@ if defined QUYEN_W2_OUT (
 echo FAIL Quyen week2 integration.
 popd
 exit /b 1
+

@@ -59,7 +59,7 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
             return new ReceiptDraft(primary.getReceiptId(), primary.getMerchant(), primary.getPurchaseDate(),
                     primary.getTotalVnd(), primary.getItems(), warnings);
         }
-        try { return LocalReceiptOcr.supplement(primary, imagePath, python); }
+        try { return LocalReceiptOcr.supplement(primary, imagePath, python, executable); }
         catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return missing("OCR bị hủy/gián đoạn; dữ liệu đang nhập vẫn được giữ lại.");
@@ -279,3 +279,4 @@ public final class TesseractReceiptExtractor implements ReceiptExtractor {
         return new ReceiptDraft(UUID.randomUUID(), null, null, null, List.of(), List.of(message));
     }
 }
+
