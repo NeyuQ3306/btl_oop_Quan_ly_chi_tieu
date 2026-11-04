@@ -8,19 +8,31 @@ public final class DaiMultilineStorageCheck {
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
     }
-    private static void reopen(Path csv, int count, long total) throws Exception {
+    private static void reopen(Path csv, int count, long total, Path expectedFile) throws Exception {
         var rows = new ExpenseCsvStore(csv).readRows();
         check(rows.size()==count, "persisted row count");
         var entries=ExpenseViewSupport.project(CSVReader.getAllTransactions(csv.toString()));
         check(entries.size()==count, "history projection count");
         check(ExpenseViewSupport.total(entries).compareTo(BigDecimal.valueOf(total))==0, "statistics total");
-        check(ExpenseViewSupport.byCategory(entries).get("Food").compareTo(BigDecimal.valueOf(total))==0,
-                "Food statistics");
-        check(ExpenseViewSupport.filter(entries,null,null,"Food","").size()==count, "Food filter");
+        var expected=new Properties();
+        try(var reader=Files.newBufferedReader(expectedFile)) { expected.load(reader); }
+        var categoryTotals=new TreeMap<String,BigDecimal>();
+        var categoryCounts=new TreeMap<String,Integer>();
+        for(int i=1;i<=count;i++) {
+            String category=expected.getProperty("item."+i+".category");
+            categoryTotals.merge(category,new BigDecimal(expected.getProperty("item."+i+".amountVnd")),BigDecimal::add);
+            categoryCounts.merge(category,1,Integer::sum);
+        }
+        var actualTotals=ExpenseViewSupport.byCategory(entries);
+        check(actualTotals.keySet().equals(categoryTotals.keySet()),"persisted category set");
+        for(var category:categoryTotals.keySet()) {
+            check(actualTotals.get(category).compareTo(categoryTotals.get(category))==0,"category statistics");
+            check(ExpenseViewSupport.filter(entries,null,null,category,"").size()==categoryCounts.get(category),"category filter");
+        }
     }
     public static void main(String[] args) throws Exception {
-        if (args.length==4 && args[0].equals("--reopen")) {
-            reopen(Path.of(args[1]),Integer.parseInt(args[2]),Long.parseLong(args[3]));
+        if (args.length==5 && args[0].equals("--reopen")) {
+            reopen(Path.of(args[1]),Integer.parseInt(args[2]),Long.parseLong(args[3]),Path.of(args[4]));
             System.out.println("PASS: new JVM reopened CSV and history/statistics projections");
             return;
         }
@@ -63,10 +75,10 @@ public final class DaiMultilineStorageCheck {
             var service=new ReceiptService(csv);
             check(service.saveConfirmed(confirmed),"save confirmed OCR items");
             check(!service.saveConfirmed(confirmed),"same-ID retry does not duplicate");
-            reopen(csv,n,actual.getTotalVnd());
+            reopen(csv,n,actual.getTotalVnd(),Path.of(photo+".expected.properties"));
             var javaExecutable=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java");
             Process child=new ProcessBuilder(javaExecutable.toString(),"-cp",System.getProperty("java.class.path"),
-                    "DaiMultilineStorageCheck","--reopen",csv.toAbsolutePath().toString(),""+n,""+actual.getTotalVnd()).inheritIO().start();
+                    "DaiMultilineStorageCheck","--reopen",csv.toAbsolutePath().toString(),""+n,""+actual.getTotalVnd(),Path.of(photo+".expected.properties").toAbsolutePath().toString()).inheritIO().start();
             if (!child.waitFor(20,java.util.concurrent.TimeUnit.SECONDS)) {
                 child.destroyForcibly();throw new AssertionError("new JVM timeout");
             }
