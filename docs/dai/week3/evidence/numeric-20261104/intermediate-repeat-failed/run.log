@@ -1,0 +1,5 @@
+PASS: new JVM reopened CSV and history/statistics projections
+PASS: real OCR repeat 1, 4 rows, 148000 VND; light textual corrections only
+Exception in thread "main" java.lang.AssertionError: OCR must create 3+ items without adding/removing rows
+	at DaiMultilineStorageCheck.check(DaiMultilineStorageCheck.java:9)
+	at DaiMultilineStorageCheck.main(DaiMultilineStorageCheck.java:54)

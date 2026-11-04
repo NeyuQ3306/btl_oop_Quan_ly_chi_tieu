@@ -1,0 +1,20 @@
+image	field	status	expected	actual
+00000337.jpg	merchant	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000337.jpg	date	CORRECT	2020-08-10	2020-08-10
+00000337.jpg	totalVnd	CORRECT	148000	148000
+00000337.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000337.jpg	item.1.quantity	EDIT	1	8.000
+00000337.jpg	item.1.amountVnd	EDIT	32000	16000
+00000337.jpg	item.1.category	EDIT	Shopping	Other
+00000337.jpg	item.2.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.2.quantity	ADD_ROW_FIELD	2	<missing>
+00000337.jpg	item.2.amountVnd	ADD_ROW_FIELD	62000	<missing>
+00000337.jpg	item.2.category	ADD_ROW_FIELD	Food	<missing>
+00000337.jpg	item.3.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.3.quantity	ADD_ROW_FIELD	1	<missing>
+00000337.jpg	item.3.amountVnd	ADD_ROW_FIELD	38000	<missing>
+00000337.jpg	item.3.category	ADD_ROW_FIELD	Food	<missing>
+00000337.jpg	item.4.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.4.quantity	ADD_ROW_FIELD	2	<missing>
+00000337.jpg	item.4.amountVnd	ADD_ROW_FIELD	16000	<missing>
+00000337.jpg	item.4.category	ADD_ROW_FIELD	Food	<missing>

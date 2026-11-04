@@ -1,0 +1,1 @@
+3 real OCR repeats and isolated storage/projection/new-JVM checks passed. Not UI/laptop acceptance.

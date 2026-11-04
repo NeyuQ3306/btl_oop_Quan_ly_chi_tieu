@@ -1,0 +1,7 @@
+image,merchant_correct,date_correct,total_correct,expected_items,actual_items,exact_items,field_corrections,add_rows,delete_rows
+00000337.jpg,false,true,false,4,1,0,6,3,0
+00000600.jpg,true,false,false,4,4,0,18,0,0
+00001068.jpg,false,false,false,4,4,0,14,0,0
+00002124.jpg,false,true,false,6,4,0,14,2,0
+00004635.jpg,false,true,true,3,3,1,4,0,0
+
