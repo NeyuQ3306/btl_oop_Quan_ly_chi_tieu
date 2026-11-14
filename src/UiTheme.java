@@ -35,7 +35,30 @@ public final class UiTheme {
         .text-area .content { -fx-background-color: white; -fx-background-radius: 6; }
         .text-area { -fx-padding: 3; }
         .combo-box .list-cell { -fx-padding: 7 9; }
-        .date-picker > .arrow-button { -fx-background-color: #eaf0f9; }
+        .date-picker > .text-field { -fx-border-color: transparent; -fx-background-radius: 7 0 0 7; }
+        .date-picker > .arrow-button { -fx-background-color: #edf3ff; -fx-background-radius: 0 6 6 0;
+            -fx-padding: 6 10; -fx-cursor: hand; }
+        .date-picker-popup { -fx-background-color: white; -fx-background-insets: 0;
+            -fx-background-radius: 12; -fx-border-color: #d5e0ee; -fx-border-radius: 12;
+            -fx-padding: 8; -fx-effect: dropshadow(gaussian, #18345333, 12, 0.1, 0, 3); }
+        .date-picker-popup > .month-year-pane { -fx-background-color: #edf3ff;
+            -fx-background-radius: 8; -fx-padding: 6; }
+        .date-picker-popup .spinner .button { -fx-background-color: transparent;
+            -fx-border-color: transparent; -fx-padding: 6 8; }
+        .date-picker-popup .spinner .button:hover { -fx-background-color: #dbe8ff; }
+        .date-picker-popup .spinner .label { -fx-text-fill: #173d76; -fx-font-weight: bold; }
+        .date-picker-popup > .calendar-grid { -fx-background-color: white;
+            -fx-padding: 6 0 0 0; -fx-hgap: 2; -fx-vgap: 2; }
+        .date-picker-popup .day-name-cell { -fx-text-fill: #526780; -fx-font-size: 11px; }
+        .date-picker-popup .day-cell { -fx-background-color: white; -fx-background-insets: 0;
+            -fx-background-radius: 7; -fx-border-color: transparent; -fx-border-radius: 7;
+            -fx-text-fill: #21334c; -fx-cell-size: 32px; }
+        .date-picker-popup .previous-month, .date-picker-popup .next-month { -fx-text-fill: #76859a; }
+        .date-picker-popup .day-cell:hover { -fx-background-color: #e5eeff; }
+        .date-picker-popup .day-cell.today { -fx-border-color: #2563eb; -fx-font-weight: bold; }
+        .date-picker-popup .day-cell:focused { -fx-border-color: #365477; }
+        .date-picker-popup .day-cell.selected, .date-picker-popup .day-cell:selected {
+            -fx-background-color: #1d4ed8; -fx-text-fill: white; }
         .table-view { -fx-background-color: white; -fx-border-color: #d9e2ee;
             -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 1; }
         .table-view .column-header-background, .table-view .column-header, .table-view .filler {
