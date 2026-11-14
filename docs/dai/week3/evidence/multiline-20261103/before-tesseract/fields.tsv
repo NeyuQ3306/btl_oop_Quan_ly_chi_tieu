@@ -1,0 +1,37 @@
+image	field	status	expected	actual
+00002140.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	oowa TY TNHH MiNIðT12P 1/IỆT NAM
+00002140.jpg	date	CORRECT	2023-05-09	2023-05-09
+00002140.jpg	totalVnd	CORRECT	23000	23000
+00002140.jpg	item.1.name	EDIT	Chuoi Bolaven (trai)	\\x§eo0ffeBA0gr-, 1! /
+00002140.jpg	item.1.quantity	CORRECT	1	1
+00002140.jpg	item.1.amountVnd	EDIT	4000	6000
+00002140.jpg	item.1.category	EDIT	Food	Other
+00002140.jpg	item.2.name	ADD_ROW_FIELD	Sandwich lua mach 4M	<missing>
+00002140.jpg	item.2.quantity	ADD_ROW_FIELD	1	<missing>
+00002140.jpg	item.2.amountVnd	ADD_ROW_FIELD	13000	<missing>
+00002140.jpg	item.2.category	ADD_ROW_FIELD	Food	<missing>
+00002140.jpg	item.3.name	ADD_ROW_FIELD	XXRedCPheo40gr	<missing>
+00002140.jpg	item.3.quantity	ADD_ROW_FIELD	1	<missing>
+00002140.jpg	item.3.amountVnd	ADD_ROW_FIELD	6000	<missing>
+00002140.jpg	item.3.category	ADD_ROW_FIELD	Food	<missing>
+00002906.jpg	merchant	EDIT	CÔNG TY TNHH MINISTOP VIỆT NAM	MAPA
+00002906.jpg	date	CORRECT	2022-12-26	2022-12-26
+00002906.jpg	totalVnd	CORRECT	26000	26000
+00002906.jpg	item.1.name	CORRECT	Keo Play Vi dua hau	Keo Play Vi dua hau
+00002906.jpg	item.1.quantity	CORRECT	1	1
+00002906.jpg	item.1.amountVnd	CORRECT	26000	26000
+00002906.jpg	item.1.category	CORRECT	Food	Food
+00003116.jpg	merchant	CORRECT	Hako Food & Drink	Hako Food & Drink
+00003116.jpg	date	CORRECT	2022-10-11	2022-10-11
+00003116.jpg	totalVnd	CORRECT	15000	15000
+00003116.jpg	item.1.name	CORRECT	Bánh tráng trộn	Bánh tráng trộn
+00003116.jpg	item.1.quantity	CORRECT	1	1
+00003116.jpg	item.1.amountVnd	CORRECT	15000	15000
+00003116.jpg	item.1.category	CORRECT	Food	Food
+00005659.jpg	merchant	CORRECT	Saigon Co.op	Saigon Co.op
+00005659.jpg	date	CORRECT	2023-01-07	2023-01-07
+00005659.jpg	totalVnd	CORRECT	26400	26400
+00005659.jpg	item.1.name	ADD_ROW_FIELD	Nuoc tkhiet DASANI pet 5	<missing>
+00005659.jpg	item.1.quantity	ADD_ROW_FIELD	6	<missing>
+00005659.jpg	item.1.amountVnd	ADD_ROW_FIELD	26400	<missing>
+00005659.jpg	item.1.category	ADD_ROW_FIELD	Food	<missing>

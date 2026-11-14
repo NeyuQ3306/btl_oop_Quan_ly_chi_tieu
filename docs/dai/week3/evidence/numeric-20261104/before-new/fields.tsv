@@ -1,0 +1,100 @@
+image	field	status	expected	actual
+00000337.jpg	merchant	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000337.jpg	date	CORRECT	2020-08-10	2020-08-10
+00000337.jpg	totalVnd	EDIT	148000	<missing>
+00000337.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000337.jpg	item.1.quantity	EDIT	1	8.000
+00000337.jpg	item.1.amountVnd	EDIT	32000	16000
+00000337.jpg	item.1.category	EDIT	Shopping	Other
+00000337.jpg	item.2.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.2.quantity	ADD_ROW_FIELD	2	<missing>
+00000337.jpg	item.2.amountVnd	ADD_ROW_FIELD	62000	<missing>
+00000337.jpg	item.2.category	ADD_ROW_FIELD	Food	<missing>
+00000337.jpg	item.3.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.3.quantity	ADD_ROW_FIELD	1	<missing>
+00000337.jpg	item.3.amountVnd	ADD_ROW_FIELD	38000	<missing>
+00000337.jpg	item.3.category	ADD_ROW_FIELD	Food	<missing>
+00000337.jpg	item.4.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00000337.jpg	item.4.quantity	ADD_ROW_FIELD	2	<missing>
+00000337.jpg	item.4.amountVnd	ADD_ROW_FIELD	16000	<missing>
+00000337.jpg	item.4.category	ADD_ROW_FIELD	Food	<missing>
+00000600.jpg	merchant	CORRECT	[REDACTED TEXT]	[REDACTED TEXT]
+00000600.jpg	date	EDIT	2020-08-10	<missing>
+00000600.jpg	totalVnd	EDIT	410006	410008
+00000600.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000600.jpg	item.1.quantity	EDIT	30	<missing>
+00000600.jpg	item.1.amountVnd	EDIT	63990	2500
+00000600.jpg	item.1.category	EDIT	Food	Other
+00000600.jpg	item.2.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000600.jpg	item.2.quantity	EDIT	48	<missing>
+00000600.jpg	item.2.amountVnd	EDIT	212016	39
+00000600.jpg	item.2.category	EDIT	Food	Other
+00000600.jpg	item.3.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000600.jpg	item.3.quantity	EDIT	16	<missing>
+00000600.jpg	item.3.amountVnd	EDIT	100000	6800
+00000600.jpg	item.3.category	EDIT	Food	Other
+00000600.jpg	item.4.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00000600.jpg	item.4.quantity	EDIT	1	<missing>
+00000600.jpg	item.4.amountVnd	EDIT	34000	34600
+00000600.jpg	item.4.category	EDIT	Food	Other
+00001068.jpg	merchant	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00001068.jpg	date	EDIT	2020-08-13	<missing>
+00001068.jpg	totalVnd	EDIT	134000	<missing>
+00001068.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00001068.jpg	item.1.quantity	CORRECT	1	1
+00001068.jpg	item.1.amountVnd	EDIT	95000	980004
+00001068.jpg	item.1.category	EDIT	Education	Other
+00001068.jpg	item.2.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00001068.jpg	item.2.quantity	CORRECT	1	1
+00001068.jpg	item.2.amountVnd	CORRECT	16000	16000
+00001068.jpg	item.2.category	EDIT	Education	Other
+00001068.jpg	item.3.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00001068.jpg	item.3.quantity	CORRECT	1	1
+00001068.jpg	item.3.amountVnd	EDIT	18000	190994
+00001068.jpg	item.3.category	EDIT	Education	Other
+00001068.jpg	item.4.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00001068.jpg	item.4.quantity	CORRECT	1	1
+00001068.jpg	item.4.amountVnd	EDIT	5000	6009
+00001068.jpg	item.4.category	EDIT	Education	Other
+00002124.jpg	merchant	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00002124.jpg	date	CORRECT	2020-08-13	2020-08-13
+00002124.jpg	totalVnd	EDIT	72000	<missing>
+00002124.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00002124.jpg	item.1.quantity	CORRECT	1	1
+00002124.jpg	item.1.amountVnd	EDIT	11000	14009
+00002124.jpg	item.1.category	EDIT	Education	Other
+00002124.jpg	item.2.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00002124.jpg	item.2.quantity	CORRECT	1	1
+00002124.jpg	item.2.amountVnd	EDIT	15000	15009
+00002124.jpg	item.2.category	EDIT	Education	Other
+00002124.jpg	item.3.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00002124.jpg	item.3.quantity	CORRECT	1	1
+00002124.jpg	item.3.amountVnd	EDIT	9000	70904
+00002124.jpg	item.3.category	EDIT	Education	Other
+00002124.jpg	item.4.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00002124.jpg	item.4.quantity	CORRECT	1	1
+00002124.jpg	item.4.amountVnd	EDIT	7000	16009
+00002124.jpg	item.4.category	EDIT	Education	Other
+00002124.jpg	item.5.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00002124.jpg	item.5.quantity	ADD_ROW_FIELD	1	<missing>
+00002124.jpg	item.5.amountVnd	ADD_ROW_FIELD	16000	<missing>
+00002124.jpg	item.5.category	ADD_ROW_FIELD	Education	<missing>
+00002124.jpg	item.6.name	ADD_ROW_FIELD	[REDACTED TEXT]	<missing>
+00002124.jpg	item.6.quantity	ADD_ROW_FIELD	1	<missing>
+00002124.jpg	item.6.amountVnd	ADD_ROW_FIELD	14000	<missing>
+00002124.jpg	item.6.category	ADD_ROW_FIELD	Education	<missing>
+00004635.jpg	merchant	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00004635.jpg	date	CORRECT	2022-12-29	2022-12-29
+00004635.jpg	totalVnd	CORRECT	160000	160000
+00004635.jpg	item.1.name	EDIT	[REDACTED TEXT]	[REDACTED TEXT]
+00004635.jpg	item.1.quantity	EDIT	1	4
+00004635.jpg	item.1.amountVnd	CORRECT	55000	55000
+00004635.jpg	item.1.category	CORRECT	Food	Food
+00004635.jpg	item.2.name	CORRECT	[REDACTED TEXT]	[REDACTED TEXT]
+00004635.jpg	item.2.quantity	EDIT	1	4
+00004635.jpg	item.2.amountVnd	CORRECT	55000	55000
+00004635.jpg	item.2.category	CORRECT	Food	Food
+00004635.jpg	item.3.name	CORRECT	[REDACTED TEXT]	[REDACTED TEXT]
+00004635.jpg	item.3.quantity	CORRECT	1	1
+00004635.jpg	item.3.amountVnd	CORRECT	50000	50000
+00004635.jpg	item.3.category	CORRECT	Food	Food

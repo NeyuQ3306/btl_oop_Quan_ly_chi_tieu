@@ -1,5 +1,6 @@
-param([string]$Photos = 'build/demo4/photos', [switch]$TesseractOnly)
+param([string]$Photos = 'build/demo4/photos', [switch]$TesseractOnly, [switch]$RequireMultiline)
 $ErrorActionPreference = 'Stop'
+if ($RequireMultiline -and $TesseractOnly) { throw 'The final multiline demo requires supplemental OCR.' }
 Set-Location (Join-Path $PSScriptRoot '..')
 $expected = @('00002140.jpg','00002906.jpg','00003116.jpg','00005659.jpg')
 $actual = @(Get-ChildItem $Photos -File | Where-Object {$_.Extension -match '^\.(jpg|jpeg|png|bmp|tif|tiff)$'} | Sort-Object Name | ForEach-Object {$_.Name})
@@ -19,6 +20,10 @@ else {
             if (!(Test-Path "runtime/receipt-ocr-models/$model/$file")) { throw "Missing model: $model/$file; run setup before demo." }
         }
     }
+    if ($RequireMultiline) {
+        $ready = @(& $env:RECEIPT_OCR_PYTHON tools/receipt_ocr.py --check --models runtime/receipt-ocr-models)
+        if ($LASTEXITCODE -ne 0 -or 'RECEIPT_OCR_READY_V1' -notin $ready) { throw 'Supplemental engine cannot load verified models.' }
+    }
 }
 if (!$env:JAVA_HOME -or !$env:JAVAFX_LIB) { throw 'Set JAVA_HOME (JDK 21) and JAVAFX_LIB first, as for run-team.cmd.' }
 $out = Join-Path 'build' ('demo4-measure-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,6))
@@ -33,19 +38,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
 @("utc=$([DateTime]::UtcNow.ToString('o'))", "computer=$env:COMPUTERNAME", "os=$([Environment]::OSVersion)", "supplemental=$(!$TesseractOnly)", "python=$env:RECEIPT_OCR_PYTHON") | Set-Content -Encoding utf8 (Join-Path $out 'environment.txt')
 git rev-parse HEAD | Add-Content (Join-Path $out 'environment.txt')
 git status --porcelain | Add-Content (Join-Path $out 'environment.txt')
-# Java writes its version to stderr. Start-Process keeps that stream out of
-# PowerShell 5.1's NativeCommandError pipeline and handles spaces in JAVA_HOME.
-$versionStdout = Join-Path (Get-Location) (Join-Path $out 'java-version.stdout.txt')
-$versionStderr = Join-Path (Get-Location) (Join-Path $out 'java-version.stderr.txt')
-$versionProcess = Start-Process -FilePath $java -ArgumentList '-version' -Wait -PassThru -NoNewWindow -RedirectStandardOutput $versionStdout -RedirectStandardError $versionStderr
-foreach ($versionFile in @($versionStdout, $versionStderr)) {
-    if (Test-Path $versionFile) {
-        Get-Content $versionFile | Add-Content -Encoding utf8 (Join-Path $out 'environment.txt')
-    }
-}
-if ($versionProcess.ExitCode -ne 0) { throw "Java version collection failed (exit $($versionProcess.ExitCode)); see $out" }
+& $java -version 2>&1 | Add-Content (Join-Path $out 'environment.txt')
 & $java -cp $classes DaiOcrBatchReport $Photos (Join-Path $out 'results')
 if ($LASTEXITCODE -ne 0) { throw 'Measurement incomplete; do not use partial results' }
 Get-Content (Join-Path $out 'results/timings.csv')
 Get-Content (Join-Path $out 'results/accuracy.csv')
+if ($RequireMultiline) {
+    & $env:RECEIPT_OCR_PYTHON tests/check-demo-numerics.py (Join-Path $out 'results')
+    if ($LASTEXITCODE -ne 0) { throw "Multiline numeric gate failed. Keep evidence in $out; do not claim demo acceptance." }
+}
 Write-Host "Evidence: $out. Timing is native OCR extraction on THIS machine, not UI/manual correction time."

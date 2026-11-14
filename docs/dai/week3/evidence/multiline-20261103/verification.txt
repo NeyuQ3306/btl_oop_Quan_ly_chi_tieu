@@ -1,0 +1,33 @@
+Environment: Linux supporting verification, not Trung laptop.
+Base: PR20 5584ecdcc0a62c8e82f0c9adf632e7eb35240ebf
+Java: OpenJDK17, ECJ3.40.0 target17; JavaFX17.0.2, Monocle17.0.10
+Python3.12 (Windows setup requires3.11), PaddleOCR3.3.2/Paddle3.2.2/PaddleX3.3.13
+Tesseract (current supporting host:5.3.4); pinned eng/vie fast hashes match tools/setup-ocr-models.ps1
+TESSERACT_PSM unset; RECEIPT_OCR_PYTHON set for configured/after/UI/repeats.
+Both PP-OCRv5 models passed repository SHA256 verification.
+
+
+evidence/regression.txt
+PASS: 42 OCR assertions
+PASS: 36 week2 OCR assertions
+UTF8_CHECK=Cà phê, số lượng, thành tiền
+PASS: 30 user-photo OCR assertions
+PASS: 23 category assertions
+PASS: 23 layout assertions
+PASS: 42 OCR accuracy/layout/preprocessing checks
+PASS: 14 noisy header checks
+PASS: 31 local OCR selection/fallback checks
+PASS: 16 real subprocess lifecycle checks (not photo accuracy)
+
+deps/storage.log
+PASS: new JVM reopened CSV and history/statistics projections
+PASS: real OCR repeat 1, 3 rows, 23000 VND; light textual corrections only
+PASS: new JVM reopened CSV and history/statistics projections
+PASS: real OCR repeat 2, 3 rows, 23000 VND; light textual corrections only
+PASS: new JVM reopened CSV and history/statistics projections
+PASS: real OCR repeat 3, 3 rows, 23000 VND; light textual corrections only
+
+deps/ui.log
+Nov 02, 2026 10:07:30 PM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @2b13fac2'
+PASS real multiline OCR UI, screenshot before/after, save and views

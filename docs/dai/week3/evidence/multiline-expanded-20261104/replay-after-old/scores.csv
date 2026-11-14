@@ -1,0 +1,13 @@
+image,expected_items,actual_items,numeric_items,total_correct,date_correct,all_numeric_correct
+00000131.jpg,4,4,4,true,true,true
+00001878.jpg,1,5,1,false,true,false
+00002099.jpg,1,1,1,true,true,true
+00002140.jpg,3,3,3,true,true,true
+00002546.jpg,1,0,0,true,true,false
+00002632.jpg,2,2,2,true,true,true
+00002906.jpg,1,1,1,true,true,true
+00003116.jpg,1,1,1,true,false,true
+00004895.jpg,2,2,2,true,true,true
+00005659.jpg,1,1,1,true,true,true
+00006284.jpg,1,1,0,true,true,false
+00008251.jpg,1,1,1,true,false,true

@@ -146,6 +146,13 @@ public final class ReceiptTextParser {
                 continue;
             }
             if (afterSummary || (hasTable && !table) || isNonItem(n)) { pendingName = null; continue; }
+            if (pendingName != null && table && tableQuantity && tablePrice && !tableDiscount) {
+                String recovered = recoverVerticalQuantity(line);
+                if (!recovered.equals(line)) {
+                    warnings.add("Số lượng nét dọc được đọc là 1 vì đơn giá bằng thành tiền; cần đối chiếu ảnh.");
+                    line = recovered;
+                }
+            }
             // Only join adjacent name + numeric row inside a recognized table.
             if (table && tableQuantity && tablePrice) {
                 String numbers = "\\d+(?:[.,]\\d+)?\\s+\\d+(?:[.,]\\d{3})*\\s+"
@@ -262,9 +269,38 @@ public final class ReceiptTextParser {
         boolean priceBeforeQuantity = false;
         boolean itemTable = false;
         boolean sawDate = false;
+        boolean unitColumn = false;
         for (int i=0;i<lines.length;i++) {
             String line=normalizeLine(lines[i]);
             String n=fold(line);
+            // A noisy column header is still explicit layout evidence when all
+            // four labels occur in order. Do not apply fuzzy substitutions to
+            // product names or numeric values.
+            if (n.matches("^(?:ten|stt)\\b.*\\bs[.]lu(?:o|ro)ng\\b.*\\bdon gia\\b.*\\bthanh ti(?:e)?n\\b.*")) {
+                line = "Tên hàng SL Đơn giá Thành tiền";
+                n = fold(line);
+                warnings.add("Nhận diện tiêu đề cột số lượng/đơn giá/thành tiền bị nhiễu; cần đối chiếu ảnh.");
+            }
+            if (n.matches("^(?:tong|tng)\\s+so?\\s*:\\s*\\d+$")) {
+                line = "Tổng số lượng: " + line.substring(line.lastIndexOf(':')+1).strip(); n=fold(line);
+            }
+            // Repair only an anchored summary label followed by numbers.
+            // Never rewrite product text or infer amounts from the expected total.
+            Matcher noisyTotal = Pattern.compile("(?iu)^(tng\\s+(?:tin|tien|cng|cong)|thnh\\s+tin|cong\\s+tin\\s+hang)\\s*:?\\s+([0-9][0-9.,]*[dđ]?)$").matcher(n);
+            if (noisyTotal.matches()) {
+                String label = noisyTotal.group(1).startsWith("cong") ? "Cộng tiền hàng"
+                        : noisyTotal.group(1).startsWith("thnh") ? "Thành tiền" : "Tổng tiền";
+                line = label + ": " + noisyTotal.group(2); n = fold(line);
+                warnings.add("Nhận diện nhãn tổng tiền bị mất chữ; cần đối chiếu ảnh.");
+            }
+            if (n.matches("^ten\\s+hang\\s+sl[.]?\\s+(?:gia|cha)\\s+ck\\s+th.*ti.*")) {
+                line = "Tên hàng SL Đơn giá CK Thành tiền"; n = fold(line);
+                warnings.add("Nhận diện bảng có cột chiết khấu; cần kiểm tra các cột số.");
+            }
+            if (n.matches(".*\\bsl\\b.*\\b(?:dvt|pvt)\\b.*") && n.matches(".*(?:don\\s*gia|thanh).*")) {
+                unitColumn = true;
+                line = "Tên hàng SL Đơn giá Thành tiền"; n = fold(line);
+            }
             sawDate |= DATE_DMY.matcher(line).find() || DATE_ISO.matcher(line).find();
             Matcher numericRow = Pattern.compile("^(.+?)\\s+(\\d+(?:[.,]\\d+)?)\\s+(\\d{1,3}(?:[.,]\\d{3})+)\\s+(\\d{1,3}(?:[.,]\\d{3})+)[%*]?\\s*$").matcher(line);
             if (sawDate && !itemTable && numericRow.matches() && !isNonItem(n) && !isVat(n)) {
@@ -283,6 +319,18 @@ public final class ReceiptTextParser {
             if(isTableHeader(n)) itemTable=true;
             // Barcode + name on one line, VAT-rate + qty/unit/amount on the next.
             Matcher product=Pattern.compile("^[\\p{Punct}\\s]*\\d{8,14}\\s+(.+)$").matcher(line);
+            if (itemTable && unitColumn && product.matches() && i+1<lines.length) {
+                int nextIndex = i+1;
+                String next = normalizeLine(lines[nextIndex]);
+                if (fold(next).matches("^gia\\s*dang\\s*ky\\s*:?.*\\d.*") && nextIndex+1<lines.length)
+                    next = normalizeLine(lines[++nextIndex]);
+                next = next.replaceFirst("(?iu)^Giá\\s*bán\\s*:\\s*", "");
+                Matcher units = Pattern.compile("^(\\d+(?:[.,]\\d+)?)\\s+[\\p{L}]{1,8}\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(next);
+                if (units.matches()) {
+                    out.add(product.group(1).strip()+" "+units.group(1)+" "+units.group(2)+" "+units.group(3));
+                    i=nextIndex; continue;
+                }
+            }
             if(itemTable && product.matches() && i+1<lines.length) {
                 String next=normalizeLine(lines[i+1]).replaceFirst("(?iu)^VAT\\s*\\d+(?:[.,]\\d+)?%\\s*", "");
                 // OCR often confuses the printed quantity 1 with a vertical stroke.
@@ -320,6 +368,15 @@ public final class ReceiptTextParser {
             out.add(line);
         }
         return String.join("\n",out);
+    }
+
+    private static String recoverVerticalQuantity(String line) {
+        Matcher one=Pattern.compile("^[Il|\\]]\\s+(\\d+(?:[.,]\\d{3})*)\\s+(\\d+(?:[.,]\\d{3})*)$").matcher(line);
+        if(one.matches()) {
+            Long unit=parseVnd(one.group(1)), amount=parseVnd(one.group(2));
+            if(unit!=null && unit>0 && unit.equals(amount)) return "1 "+one.group(1)+" "+one.group(2);
+        }
+        return line;
     }
 
     private static int countTableHints(String n) {
@@ -509,3 +566,4 @@ public final class ReceiptTextParser {
         catch (NumberFormatException ex) { return null; }
     }
 }
+

@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: OCR must create 3+ items without adding/removing rows
+	at DaiMultilineStorageCheck.check(DaiMultilineStorageCheck.java:9)
+	at DaiMultilineStorageCheck.main(DaiMultilineStorageCheck.java:54)

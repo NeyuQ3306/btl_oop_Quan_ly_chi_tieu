@@ -46,6 +46,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Tesseract version failed' }
           $langs = & "$install\tesseract.exe" --list-langs
           if ($LASTEXITCODE -ne 0 -or 'eng' -notin $langs -or 'vie' -notin $langs) { throw 'Missing OCR languages' }
+      - name: Check demo launcher on Windows PowerShell 5.1
+        shell: powershell
+        run: ./tools/start-trung-demo.ps1 -CheckOnly
       - name: Shared regression and actual OCR to UI to CSV with fresh JVM
         shell: cmd
         run: call tests\run-quyen-week2.cmd
