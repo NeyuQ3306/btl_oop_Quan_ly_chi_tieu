@@ -162,20 +162,29 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
             if (count > 0 && BARE.matcher(name).find()) reviews.add(Review.AMBIGUOUS_AMOUNT);
             if (reviews.contains(Review.INVALID_AMOUNT)) amount = null;
             if (name.isBlank() || !pattern("\\p{L}").matcher(name).find()) reviews.add(Review.MISSING_DESCRIPTION);
-            String category = classifier.classify(name);
-            if (category.equals("Other")) {
-                String folded = fold(name);
-                if (folded.matches(".*\\b(homestay|khach san|nha nghi|resort)\\b.*")) {
-                    category = "Lodging";
-                } else if (folded.matches(".*\\b(di an|an sang|an trua|an toi|an vat)\\b.*")
-                        || folded.matches("(an|uong|di uong)( het)?")) {
-                    category = "Food";
-                }
-            }
+            String category = suggestCategory(name);
             if (category.equals("Other")) reviews.add(Review.REVIEW_CATEGORY);
             rows.add(new Row(raw, span[0], span[1], activeDate, name, amountText, amount, category, reviews));
         }
         return new Draft(requestId, text, referenceDate, rows);
+    }
+
+    private String suggestCategory(String description) {
+        String category = classifier.classify(description);
+        if (!category.equals("Other")) return category;
+
+        String words = fold(description);
+        if (words.matches(".*\\b(homestay|khach san|nha nghi|resort)\\b.*")) return "Lodging";
+        if (words.matches(".*\\b(so thu|gap thu|di choi)\\b.*")) return "Entertainment";
+        if (words.matches(".*\\bmua (sach|vo)\\b.*")) return "Education";
+        if (words.matches(".*\\bmua do\\b.*")) return "Shopping";
+        if (words.matches(".*\\b(di an|di uong|an sang|an trua|an toi|an vat|uong)\\b.*")
+                || words.matches("an( het)?")
+                || pattern("(?<![\\p{L}\\p{N}])ăn(?![\\p{L}\\p{N}])")
+                        .matcher(Normalizer.normalize(description, Normalizer.Form.NFC)).find()) {
+            return "Food";
+        }
+        return category;
     }
 
     private static Long readMoney(String number, String unit, String suffix) {

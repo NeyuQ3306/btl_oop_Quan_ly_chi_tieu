@@ -66,6 +66,14 @@ public final class VietnameseExpenseParserTest {
         check(d.rows.stream().allMatch(r -> r.reviews.isEmpty() && r.date.equals(REF)), "no review needed for this example");
         check(d.rows.stream().mapToLong(r -> r.amountVnd).sum() == 585000L, "example total");
         check(row("uống thuốc 35k").category.equals("Healthcare"), "medicine remains healthcare");
+        d = parse("Tôi có ăn 45k, đi uống 35k, đi chơi 100k, gắp thú 300k, đi sở thú 80k, mua đồ 50k, mua sách 120k, mua vở 20k");
+        check(d.rows.stream().map(r -> r.category).toList().equals(List.of(
+                "Food", "Food", "Entertainment", "Entertainment", "Entertainment", "Shopping", "Education", "Education")),
+                "everyday spending categories across a batch");
+        check(d.rows.stream().noneMatch(r -> r.reviews.contains(VietnameseExpenseParser.Review.REVIEW_CATEGORY)),
+                "recognized categories do not require review");
+        check(row("mua đồ ăn 50k").category.equals("Food"), "food purchase stays food");
+        review("mua bàn 500k", VietnameseExpenseParser.Review.REVIEW_CATEGORY);
         check(row("cơm 35k").date.equals(REF), "default reference date");
         check(row("ngày 2/11/2026 mua sách 35k").date.equals(LocalDate.of(2026, 11, 2)), "absolute date");
         review("31/2/2026 cơm 35k", VietnameseExpenseParser.Review.INVALID_DATE);
