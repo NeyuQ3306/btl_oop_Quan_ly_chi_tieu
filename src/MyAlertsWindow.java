@@ -38,11 +38,12 @@ public class MyAlertsWindow {
         HBox actions = new HBox(8, reload, close);
         actions.setAlignment(Pos.CENTER_RIGHT);
         VBox layout = new VBox(14, UiTheme.heading("Tình hình chi tiêu", "Ngưỡng cảnh báo áp dụng cho toàn bộ lịch sử."), filters, dashboard, actions);
+        layout.setStyle("-fx-background-color:#f3f6fb;");
         layout.setPadding(new Insets(20));
         ScrollPane scroll = new ScrollPane(layout);
         scroll.setFitToWidth(true);
         refresh();
-        stage.setScene(UiTheme.scene(scroll, 650, 560));
+        stage.setScene(UiTheme.scene(scroll, 680, 590));
         stage.showAndWait();
     }
 
@@ -52,7 +53,7 @@ public class MyAlertsWindow {
             BigDecimal total = ExpenseViewSupport.total(all);
             BigDecimal goal = BigDecimal.valueOf(new Writing("savingsGoal.txt").loadSavingsGoal());
             BigDecimal scale = total.max(goal).max(BigDecimal.ONE);
-            HBox bars = new HBox(9, bar(goal, scale, "#28a55e"), bar(total, scale, "#e65069"));
+            HBox bars = new HBox(16, bar("Ngưỡng", goal, scale, "#36a995"), bar("Đã chi", total, scale, "#e16b76"));
             bars.setAlignment(Pos.BOTTOM_CENTER);
             BigDecimal remaining = goal.subtract(total);
             Label status = new Label(goal.signum() <= 0 ? "Chưa đặt ngưỡng cảnh báo" :
@@ -67,8 +68,10 @@ public class MyAlertsWindow {
             spending.setId("alerts-spending");
             spending.setStyle("-fx-text-fill:#b92d46;");
             VBox figures = new VBox(10, limit, spending, new Separator(), status);
-            HBox comparison = new HBox(25, bars, figures);
-            comparison.setAlignment(Pos.CENTER_LEFT);
+            HBox comparison = new HBox(40, bars, figures);
+            comparison.setAlignment(Pos.CENTER);
+            figures.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(figures, Priority.ALWAYS);
             VBox top = card("Ngưỡng và tổng chi · Toàn bộ lịch sử", comparison);
 
             var entries = all;
@@ -88,12 +91,22 @@ public class MyAlertsWindow {
         heading.getStyleClass().add("section-title");
         VBox card = new VBox(14, heading, body);
         card.setPadding(new Insets(16));
-        card.setStyle("-fx-background-color:white;-fx-background-radius:12;");
+        card.setStyle("-fx-background-color:white;-fx-background-radius:14;-fx-border-color:#dfe7ef;-fx-border-radius:14;");
         return card;
     }
 
-    private static Rectangle bar(BigDecimal value, BigDecimal scale, String color) {
-        return new Rectangle(40, 96 * value.max(BigDecimal.ZERO).divide(scale, MathContext.DECIMAL64).doubleValue(), Color.web(color));
+    private static VBox bar(String title, BigDecimal value, BigDecimal scale, String color) {
+        Rectangle fill = new Rectangle(38, 82 * value.max(BigDecimal.ZERO).divide(scale, MathContext.DECIMAL64).doubleValue(), Color.web(color));
+        fill.setArcWidth(7);
+        fill.setArcHeight(7);
+        StackPane track = new StackPane(fill);
+        track.setAlignment(Pos.BOTTOM_CENTER);
+        track.setPrefSize(38, 82);
+        track.setMaxWidth(38);
+        track.setStyle("-fx-background-color:#f1f4f8;-fx-background-radius:4;");
+        VBox column = new VBox(6, track, new Label(title));
+        column.setAlignment(Pos.BOTTOM_CENTER);
+        return column;
     }
 
     private static javafx.scene.Node distribution(Map<String, BigDecimal> totals, BigDecimal sum) {
@@ -102,7 +115,8 @@ public class MyAlertsWindow {
         ring.setMinSize(144, 144);
         ring.setPrefSize(144, 144);
         ring.setMaxSize(144, 144);
-        VBox legend = new VBox(6);
+        VBox legend = new VBox(9);
+        HBox.setHgrow(legend, Priority.ALWAYS);
         double start = 90;
         int index = 0;
         for (var entry : totals.entrySet().stream().sorted(Map.Entry.<String,BigDecimal>comparingByValue().reversed()).toList()) {
@@ -113,15 +127,29 @@ public class MyAlertsWindow {
             arc.setType(ArcType.OPEN);
             arc.setFill(null);
             arc.setStroke(color);
-            arc.setStrokeWidth(26);
+            arc.setStrokeLineCap(StrokeLineCap.BUTT);
+            arc.setStrokeWidth(18);
             ring.getChildren().add(arc);
             start -= 360 * share;
             String name = VietnameseControls.icon(entry.getKey()) + "  " + VietnameseText.category(entry.getKey());
-            Label item = new Label(String.format(Locale.forLanguageTag("vi-VN"), "%s   %.1f%%", name, share * 100));
+            Label item = new Label(name);
+            String percent = share < 0.0005 ? "< 0,1%" : String.format(Locale.forLanguageTag("vi-VN"), "%.1f%%", share * 100);
+            Label amount = new Label(ExpenseViewSupport.money(entry.getValue()));
+            Label fraction = new Label(percent);
+            fraction.setMinWidth(54);
+            fraction.setAlignment(Pos.CENTER_RIGHT);
+            fraction.setStyle("-fx-text-fill:#536780;");
+            Region gap = new Region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
             item.setGraphic(new Circle(5, color));
-            legend.getChildren().add(item);
+            legend.getChildren().add(new HBox(7, item, gap, amount, fraction));
         }
-        HBox row = new HBox(25, ring, legend);
+        Label count = new Label(String.valueOf(totals.values().stream().filter(v -> v.signum() > 0).count()));
+        count.setStyle("-fx-font-size:24px;-fx-font-weight:bold;");
+        VBox center = new VBox(count, new Label("danh mục"));
+        center.setAlignment(Pos.CENTER);
+        StackPane chart = new StackPane(ring, center);
+        HBox row = new HBox(24, chart, legend);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
