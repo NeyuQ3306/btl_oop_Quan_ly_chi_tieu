@@ -8,6 +8,7 @@ import java.util.Locale;
  */
 public final class KeywordClassifier {
     private static final String[] FOOD = {
+            "bim bim", "snack", "khoai tay chien", "rong bien say", "bap rang", "bong ngo",
             "bun", "mi", "pho", "com", "suon", "hu tieu", "tom", "pepsi",
             "tra da", "tra sua", "ca phe", "cafe", "coffee", "banh", "sua tuoi",
             "nuoc ep", "nuoc ngot", "chao", "ga ran", "bun bo", "do an", "pizza",
