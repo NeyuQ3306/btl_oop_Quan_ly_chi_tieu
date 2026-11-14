@@ -183,7 +183,7 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             // Child window keeps this OCR editor and all edits alive underneath.
-            new TextEntryWindow(stage, TextEntryPorts.pendingStorage());
+            new TextEntryWindow(stage, TextEntryStorageAdapter.application());
         });
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
                 mode, editorScroll, totals, statusScroll, new HBox(10, save, close, textEntry, cancelOcr, progress));

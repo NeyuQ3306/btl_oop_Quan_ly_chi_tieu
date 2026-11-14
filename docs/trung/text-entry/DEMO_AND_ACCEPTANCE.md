@@ -10,9 +10,8 @@
 | 7–9 phút | Đại và Quyền | Mở lịch sử/thống kê, giải thích giới hạn parser và cơ chế lưu nguyên nhóm |
 | 9–10 phút | Cả nhóm | Dự phòng thao tác chậm hoặc câu hỏi |
 
-Hiện chưa nối #22: chỉ trình diễn phân tích/sửa. Không nói “đã lưu” và không dùng
-bộ lưu giả lập trong bài demo chính. Bổ sung slide phụ trong thư mục này vào #18
-sau review, cập nhật trạng thái sau khi tích hợp thật.
+Đã nối bộ lưu #27: có thể trình diễn lưu CSV thật. Dùng bản tích hợp #26 sau review.
+Bổ sung slide phụ vào #18; kiểm tra lại trên laptop trước buổi trình chiếu.
 
 ## Các câu thao tác và đáp án đối chiếu
 
@@ -25,7 +24,7 @@ Cố định ngày tham chiếu 13/11/2026 cho bộ nghiệm thu (ngày hiện t
    Ngày 02/11/2026 và 13/11/2026, tiền 1.200.000 và 50.000.
 3. `mua 2 sách 120k`: giữ cảnh báo số tiền mơ hồ cho đến khi người dùng duyệt.
 4. Sửa một dòng rồi gây lỗi parser: dữ liệu sửa phải còn nguyên.
-5. Sau khi có #22, thử nhấn lưu hai lần, lỗi ghi và retry, đóng/mở ứng dụng.
+5. Thử nhấn lưu hai lần, lỗi ghi và retry, đóng/mở ứng dụng.
    Số khoản tăng đúng 3, tổng tăng đúng 205.000, ngày/danh mục từng dòng đúng.
    Một dòng sai phải khiến sổ không thay đổi. Ghi nhận bằng dữ liệu trước/sau thực.
 

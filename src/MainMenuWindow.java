@@ -29,7 +29,7 @@ public class MainMenuWindow extends Application {
 
         Button addEntryButton = new Button("Thêm khoản chi");
         Button textEntryButton = new Button("Nhập bằng câu");
-        textEntryButton.setOnAction(e -> new TextEntryWindow(primaryStage, TextEntryPorts.pendingStorage()));
+        textEntryButton.setOnAction(e -> new TextEntryWindow(primaryStage, TextEntryStorageAdapter.application()));
         Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
         receiptButton.setOnAction(e -> {
