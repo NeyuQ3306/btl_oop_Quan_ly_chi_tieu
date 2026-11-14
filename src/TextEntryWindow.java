@@ -103,7 +103,7 @@ public final class TextEntryWindow {
         column("Nội dung", 160, r -> r.description);
         column("Tiền VND / đơn vị", 280, r -> r.moneyBox);
         column("Danh mục", 145, r -> r.category);
-        column("Cần kiểm tra", 200, r -> new VBox(4, r.warning, r.confirm));
+        column("Kiểm tra / thao tác", 235, r -> new VBox(4, r.warning, new HBox(4, r.confirm, removeButton(r))));
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
@@ -128,6 +128,17 @@ public final class TextEntryWindow {
                             : "Đóng sẽ bỏ bản nháp nhập câu chưa lưu. Vẫn đóng?")) e.consume();
         });
         update(); stage.show();
+    }
+    private Button removeButton(Row row) {
+        Button remove = new Button("Xóa dòng");
+        remove.setAccessibleText("Xóa dòng: " + row.original);
+        remove.setOnAction(e -> {
+            if (busy || attempt.locked() || attempt.saved()) return;
+            table.getItems().remove(row);
+            update();
+            status.setText("Đã xóa dòng khỏi bản nháp.");
+        });
+        return remove;
     }
     private void column(String title, double width, Function<Row, Node> node) {
         TableColumn<Row, Row> col = new TableColumn<>(title);
