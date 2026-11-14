@@ -1,3 +1,4 @@
+import javafx.geometry.Pos;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import javafx.concurrent.Task;
@@ -21,6 +22,7 @@ public class AddEntryWindow {
         category.setId("entry-category");
         VietnameseControls.categories(category);
         TextField amount = new TextField();
+        amount.setAlignment(Pos.CENTER);
         amount.setId("entry-amount");
         amount.setPromptText("Ví dụ 25000; hỗ trợ số thập phân của dữ liệu cũ");
         TextArea notes = new TextArea();
