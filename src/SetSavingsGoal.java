@@ -35,6 +35,7 @@ public class SetSavingsGoal {
 
         Label lblGoal = new Label("Ngưỡng cảnh báo tổng chi tiêu (VND, 0 = tắt):");
         TextField txtGoal = new TextField();
+        txtGoal.setAlignment(Pos.CENTER);
 		Writing write = new Writing("savingsGoal.txt");
         double existingGoal;
         try { existingGoal = write.loadSavingsGoal(); }
