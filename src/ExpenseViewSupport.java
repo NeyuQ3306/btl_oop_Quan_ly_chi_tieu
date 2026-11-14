@@ -64,6 +64,8 @@ public final class ExpenseViewSupport {
     }
 
     public static String money(BigDecimal amount) {
-        return amount.stripTrailingZeros().toPlainString() + " VND";
+        String[] parts = amount.stripTrailingZeros().toPlainString().split("\\.", 2);
+        String integer = parts[0].replaceAll("(?<=\\d)(?=(?:\\d{3})+$)", ".");
+        return integer + (parts.length == 2 ? "," + parts[1] : "") + "đ";
     }
 }
