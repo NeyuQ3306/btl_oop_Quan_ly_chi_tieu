@@ -133,7 +133,7 @@ public class ReceiptConfirmationWindow {
         billTotal.setAlignment(Pos.CENTER_RIGHT);
         header.addRow(0, new Label("Cửa hàng"), new Label("Ngày mua"), new Label("Tổng trên hóa đơn"));
         header.addRow(1, merchant, date, billTotal);
-        table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER_LEFT));
+        table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER));
         table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 85, Pos.CENTER));
         table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, AMOUNT_AND_CATEGORY_WIDTH, Pos.CENTER));
         table.getColumns().add(categoryColumn());
