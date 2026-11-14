@@ -65,7 +65,7 @@ public final class TextEntryWindow {
                     update();
                 } catch (RuntimeException ex) { status.setText("Chưa đổi được tiền: " + ex.getMessage()); }
             });
-            moneyBox = new VBox(3, amount, chooser);
+            moneyBox = new VBox(3, MoneyFields.display(amount), chooser);
             moneyBox.setAlignment(Pos.CENTER_LEFT);
             confirm.setOnAction(e -> {
                 TextEntryDraft.Line candidate = line(Set.of());
@@ -150,7 +150,7 @@ public final class TextEntryWindow {
             row.warning.setText(flags.isBlank() ? String.join("; ", row.line().errors()) : flags);
             row.confirm.setVisible(!row.reviews.isEmpty()); row.confirm.setManaged(!row.reviews.isEmpty());
         }
-        try { total.setText(draft.lines().size() + " khoản • Tổng: " + String.format(java.util.Locale.forLanguageTag("vi-VN"), "%,d đ", draft.total())); }
+        try { total.setText(draft.lines().size() + " khoản • Tổng: " + MoneyFields.format(draft.total())); }
         catch (RuntimeException ex) { total.setText(draft.lines().size() + " khoản • Chưa xác định đủ số tiền"); }
         if (stale() && !table.getItems().isEmpty()) total.setText(total.getText() + " • Câu/ngày đã đổi: cần phân tích lại");
         save.setDisable(busy || attempt.saved() || ports.saver() == null || stale() || !draft.errors().isEmpty());
@@ -182,7 +182,7 @@ public final class TextEntryWindow {
         if (busy || attempt.saved() || ports.saver() == null || stale()) return;
         TextEntryDraft draft = snapshot();
         if (!draft.errors().isEmpty()) { status.setText(String.join("; ", draft.errors())); return; }
-        if (!attempt.locked() && !ask("Lưu " + draft.lines().size() + " khoản, tổng " + draft.total() + " đ?")) return;
+        if (!attempt.locked() && !ask("Lưu " + draft.lines().size() + " khoản, tổng " + MoneyFields.format(draft.total()) + "?")) return;
         TextEntryDraft frozen = attempt.begin(draft);
         Task<Void> task = new Task<>() {
             @Override protected Void call() throws Exception { ports.saver().save(frozen); return null; }
