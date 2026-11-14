@@ -85,7 +85,7 @@ public class SetSavingsGoal {
         VBox buttonBox = new VBox(10, btnSave, btnCancel);
         buttonBox.setAlignment(Pos.CENTER);
         
-        VBox layout = new VBox(15, lblGoal, txtGoal, buttonBox);
+        VBox layout = new VBox(15, lblGoal, MoneyFields.display(txtGoal), buttonBox);
         layout.setAlignment(Pos.CENTER);
         layout.setPadding(new Insets(20));
 
