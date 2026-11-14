@@ -98,6 +98,12 @@ public final class VietnameseExpenseParserTest {
         check(d.rows.stream().mapToLong(r -> r.amountVnd).sum() == 85000L, "total including snack");
         check(row("mua khoai tay chien 15k").category.equals("Food"), "unaccented snack phrase");
         check(row("mua bỉm cho bé 90k").reviews.contains(VietnameseExpenseParser.Review.REVIEW_CATEGORY), "diapers are not snacks");
+        d = parse("tối nay xem cktg lol, mua bim bim hết 50k, mua nước hết 25 cá, đập điện thoại sửa hết 1000k");
+        check(d.rows.size() == 3 && d.rows.get(0).amountVnd == 50000L, "skip narrative before snack");
+        check(d.rows.get(1).reviews.contains(VietnameseExpenseParser.Review.MISSING_UNIT), "keep ambiguous purchase");
+        check(d.rows.get(2).amountVnd == 1000000L, "keep repair");
+        check(parse("tối nay xem cket lol").rows.isEmpty(), "activity alone");
+        review("mua vật dụng", VietnameseExpenseParser.Review.MISSING_AMOUNT);
         String decomposed = Normalizer.normalize("  Hôm qua cơm 35k  ", Normalizer.Form.NFD);
         d = parse(decomposed);
         check(d.rows.get(0).date.equals(REF.minusDays(1)), "decomposed accents date");
