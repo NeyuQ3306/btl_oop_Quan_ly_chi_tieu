@@ -4,6 +4,7 @@ import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -63,6 +64,7 @@ public final class TextEntryWindow {
                 } catch (RuntimeException ex) { status.setText("Chưa đổi được tiền: " + ex.getMessage()); }
             });
             moneyBox = new VBox(3, amount, chooser);
+            moneyBox.setAlignment(Pos.CENTER_LEFT);
             confirm.setOnAction(e -> {
                 TextEntryDraft.Line candidate = line(Set.of());
                 if (!candidate.errors().isEmpty()) {
