@@ -27,7 +27,9 @@ public class MainMenuWindow extends Application {
 
         // Buttons for different actions with uniform width 
 
-        Button addEntryButton = new Button("Thêm khoản chi"); 
+        Button addEntryButton = new Button("Thêm khoản chi");
+        Button textEntryButton = new Button("Nhập bằng câu");
+        textEntryButton.setOnAction(e -> new TextEntryWindow(primaryStage, TextEntryPorts.pendingStorage()));
         Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
         receiptButton.setOnAction(e -> {
@@ -96,7 +98,7 @@ public class MainMenuWindow extends Application {
         myCategoriesButton.setOnAction(e -> new MyCategoriesWindow(primaryStage)); 
 
 
-        VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, addEntryButton, receiptSampleButton);
+        VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, textEntryButton, addEntryButton, receiptSampleButton);
         VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton,
                 myCategoriesButton, setGoalButton, myAlertsButton);
         javafx.scene.layout.HBox cards = new javafx.scene.layout.HBox(16, capture, explore);
@@ -143,4 +145,5 @@ public class MainMenuWindow extends Application {
     } 
 
 } 
+
 

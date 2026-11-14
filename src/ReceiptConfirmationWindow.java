@@ -175,8 +175,18 @@ public class ReceiptConfirmationWindow {
         statusScroll.setPrefHeight(40);
         statusScroll.setMinHeight(30);
         statusScroll.setMaxHeight(64);
+        Button textEntry = new Button("Ảnh khó đọc? Nhập bằng câu");
+        textEntry.setId("receipt-open-text");
+        textEntry.setOnAction(e -> {
+            if (activeTask != null || saving) {
+                status.setText("Đợi thao tác hóa đơn kết thúc trước khi mở nhập câu.");
+                return;
+            }
+            // Child window keeps this OCR editor and all edits alive underneath.
+            new TextEntryWindow(stage, TextEntryPorts.pendingStorage());
+        });
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
-                mode, editorScroll, totals, statusScroll, new HBox(10, save, close, cancelOcr, progress));
+                mode, editorScroll, totals, statusScroll, new HBox(10, save, close, textEntry, cancelOcr, progress));
         root.setPadding(new Insets(18));
         VBox.setVgrow(editorScroll, Priority.ALWAYS);
         stage.setScene(UiTheme.scene(root, 940, 720));
@@ -491,5 +501,6 @@ public class ReceiptConfirmationWindow {
         return ex == null || ex.getMessage() == null ? "Lỗi không xác định" : ex.getMessage();
     }
 }
+
 
 
