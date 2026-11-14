@@ -92,6 +92,12 @@ public final class VietnameseExpenseParserTest {
         check(parse("cơm 35k; sách 50k\nxăng 60k").rows.size() == 3, "line/semicolon");
         d = parse("Hôm qua:\ncơm 35k\nsách 50k");
         check(d.rows.size() == 2 && d.rows.get(1).date.equals(REF.minusDays(1)), "date header");
+        d = parse("đổ xăng hết 50k, tối về nhà ko có ai nên đi ăn ngoài hết 30k, mua bim bim hết 5k");
+        check(d.rows.stream().map(r -> r.category).toList().equals(List.of("Transportation", "Food", "Food")), "fuel, dinner and snack");
+        check(d.rows.stream().allMatch(r -> r.reviews.isEmpty()), "all three rows ready");
+        check(d.rows.stream().mapToLong(r -> r.amountVnd).sum() == 85000L, "total including snack");
+        check(row("mua khoai tay chien 15k").category.equals("Food"), "unaccented snack phrase");
+        check(row("mua bỉm cho bé 90k").reviews.contains(VietnameseExpenseParser.Review.REVIEW_CATEGORY), "diapers are not snacks");
         String decomposed = Normalizer.normalize("  Hôm qua cơm 35k  ", Normalizer.Form.NFD);
         d = parse(decomposed);
         check(d.rows.get(0).date.equals(REF.minusDays(1)), "decomposed accents date");
@@ -106,4 +112,3 @@ public final class VietnameseExpenseParserTest {
         System.out.println("PASS: " + checks + " checks");
     }
 }
-
