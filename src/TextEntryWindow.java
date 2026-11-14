@@ -40,6 +40,7 @@ public final class TextEntryWindow {
             reviews = new HashSet<>(input.reviews);
             description = new TextField(input.description);
             amount = new TextField(input.amountVnd == null ? "" : input.amountVnd.toString());
+            amount.setAlignment(Pos.CENTER);
             amount.setPromptText("Số tiền VND nguyên");
             date = new DatePicker(input.date); UiDateFormat.apply(date);
             category = new ComboBox<>(); category.getItems().addAll(ports.categories());
@@ -49,6 +50,7 @@ public final class TextEntryWindow {
             unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Đơn vị");
             TextField raw = new TextField(input.amountText); raw.setPromptText("Giá trị chưa rõ đơn vị");
             Button apply = new Button("Đổi");
+            raw.setAlignment(Pos.CENTER);
             raw.setPrefWidth(60); raw.setMinWidth(60); unit.setMinWidth(100); apply.setMinWidth(80);
             HBox chooser = new HBox(4, raw, unit, apply);
             chooser.setVisible(reviews.contains(VietnameseExpenseParser.Review.MISSING_UNIT));
@@ -93,6 +95,8 @@ public final class TextEntryWindow {
         source.setPromptText("Hôm qua ăn sáng 35k, đổ xăng 50, mua sách 120k");
         reference.setId("text-reference"); UiDateFormat.apply(reference);
         parse.setId("text-parse"); save.setId("text-save"); table.setId("text-items");
+        total.setMaxWidth(Double.MAX_VALUE);
+        total.setAlignment(Pos.CENTER);
         total.setId("text-total"); status.setId("text-status"); status.setWrapText(true);
         column("Đoạn câu gốc", 190, r -> { Label l = new Label(r.original); l.setWrapText(true); return l; });
         column("Ngày", 145, r -> r.date);
