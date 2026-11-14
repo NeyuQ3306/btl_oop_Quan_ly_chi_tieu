@@ -9,6 +9,32 @@ import javafx.stage.Stage;
 
 public class SetSavingsGoal {
 
+    private static final java.util.regex.Pattern QUICK_PART = java.util.regex.Pattern.compile(
+            "\\G\\s*([0-9]+(?:,[0-9]+)?)\\s*(trieu|tr|ty|nghin|ngan|k|dong|d|₫)");
+
+    static BigDecimal quickAmount(String input) {
+        String text = java.text.Normalizer.normalize(input.toLowerCase(java.util.Locale.ROOT),
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace('đ', 'd').trim();
+        if (text.matches("[0-9]+")) return new BigDecimal(text);
+        var parts = QUICK_PART.matcher(text);
+        int end = 0;
+        long previous = Long.MAX_VALUE;
+        BigDecimal total = BigDecimal.ZERO;
+        while (parts.find()) {
+            long scale = switch (parts.group(2)) {
+                case "ty" -> 1_000_000_000L;
+                case "trieu", "tr" -> 1_000_000L;
+                case "nghin", "ngan", "k" -> 1_000L;
+                default -> 1L;
+            };
+            if (scale >= previous) return null;
+            previous = scale;
+            total = total.add(new BigDecimal(parts.group(1).replace(',', '.')).multiply(BigDecimal.valueOf(scale)));
+            end = parts.end();
+        }
+        return end > 0 && end == text.length() && total.stripTrailingZeros().scale() <= 0 ? total : null;
+    }
+
     public SetSavingsGoal(Stage parentStage) {
         
 	Stage savingsStage = new Stage();
@@ -30,6 +56,16 @@ public class SetSavingsGoal {
         }
         txtGoal.setText(ExpenseViewSupport.money(BigDecimal.valueOf(existingGoal)));
         txtGoal.setPromptText("Ví dụ 7.500.000đ");
+        TextField quick = new TextField();
+        quick.setPromptText("Ví dụ: 15 triệu 500k");
+        quick.textProperty().addListener((o, old, value) -> {
+            if (value.isEmpty() && !quick.isFocused()) return;
+            BigDecimal result = quickAmount(value);
+            txtGoal.setText(result == null ? "" : ExpenseViewSupport.money(result));
+        });
+        txtGoal.focusedProperty().addListener((o, old, focused) -> {
+            if (focused) quick.clear();
+        });
         TextField ceiling = new TextField("10");
         ceiling.setPrefColumnCount(7);
         ComboBox<String> unit = new ComboBox<>();
@@ -64,7 +100,10 @@ public class SetSavingsGoal {
         ceiling.textProperty().addListener((o, old, value) -> rebuild.run());
         unit.setOnAction(e -> rebuild.run());
         values.getSelectionModel().selectedItemProperty().addListener((o, old, value) -> {
-            if (value != null) txtGoal.setText(value);
+            if (value != null) {
+                quick.clear();
+                txtGoal.setText(value);
+            }
         });
         txtGoal.textProperty().addListener((o, old, value) -> {
             if (!value.equals(values.getSelectionModel().getSelectedItem()))
@@ -72,7 +111,7 @@ public class SetSavingsGoal {
         });
         rebuild.run();
         Button off = new Button("Tắt cảnh báo");
-        off.setOnAction(e -> txtGoal.setText("0đ"));
+        off.setOnAction(e -> { quick.clear(); txtGoal.setText("0đ"); });
         VBox choices = new VBox(7, new Label("Mức tối đa của danh sách"),
                 new HBox(8, ceiling, unit), new Label("Cuộn để chọn ngưỡng"), values);
 
@@ -119,11 +158,11 @@ public class SetSavingsGoal {
         HBox buttonBox = new HBox(10, off, btnCancel, btnSave);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
         
-        VBox layout = new VBox(12, UiTheme.heading("Đặt ngưỡng cảnh báo", "Chọn nhanh một mức hoặc nhập số tiền bạn muốn."), choices, lblGoal, txtGoal, buttonBox);
+        VBox layout = new VBox(12, UiTheme.heading("Đặt ngưỡng cảnh báo", "Chọn nhanh một mức hoặc nhập số tiền bạn muốn."), choices, new Label("Nhập nhanh bằng chữ"), quick, lblGoal, txtGoal, buttonBox);
         layout.setAlignment(Pos.TOP_LEFT);
         layout.setPadding(new Insets(20));
 
-        Scene scene = UiTheme.scene(layout, 480, 485);
+        Scene scene = UiTheme.scene(layout, 480, 565);
         savingsStage.setScene(scene);
         savingsStage.showAndWait();
     }
