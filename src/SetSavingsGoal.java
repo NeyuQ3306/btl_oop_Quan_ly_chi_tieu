@@ -30,13 +30,51 @@ public class SetSavingsGoal {
         }
         txtGoal.setText(ExpenseViewSupport.money(BigDecimal.valueOf(existingGoal)));
         txtGoal.setPromptText("Ví dụ 7.500.000đ");
-        FlowPane choices = new FlowPane(8, 8);
-        for (int millions : new int[]{1, 3, 5, 10, 20, 50, 100, 0}) {
-            Button preset = new Button(millions == 0 ? "Tắt cảnh báo" : millions + " triệu");
-            preset.setOnAction(e -> txtGoal.setText(ExpenseViewSupport.money(
-                    BigDecimal.valueOf(millions * 1_000_000L))));
-            choices.getChildren().add(preset);
-        }
+        TextField ceiling = new TextField("10");
+        ceiling.setPrefColumnCount(7);
+        ComboBox<String> unit = new ComboBox<>();
+        unit.getItems().addAll("nghìn đồng", "triệu đồng", "tỷ đồng");
+        unit.getSelectionModel().select(1);
+        ListView<String> values = new ListView<>();
+        values.setFixedCellSize(32);
+        values.setPrefHeight(142);
+        values.setPlaceholder(new Label("Nhập mức tối đa là số nguyên dương."));
+        Runnable rebuild = () -> {
+            values.getItems().clear();
+            String raw = ceiling.getText().trim();
+            if (!raw.matches("[0-9]{1,12}")) return;
+            long multiplier = switch (unit.getSelectionModel().getSelectedIndex()) {
+                case 0 -> 1_000L;
+                case 2 -> 1_000_000_000L;
+                default -> 1_000_000L;
+            };
+            BigDecimal max = new BigDecimal(raw).multiply(BigDecimal.valueOf(multiplier));
+            if (max.signum() == 0) return;
+            // Scale the step with the ceiling so scrolling always takes at most 100 rows.
+            BigDecimal step = max.divide(BigDecimal.valueOf(100), 0, java.math.RoundingMode.CEILING);
+            for (BigDecimal v = step; v.compareTo(max) < 0; v = v.add(step)) {
+                values.getItems().add(ExpenseViewSupport.money(v));
+            }
+            values.getItems().add(ExpenseViewSupport.money(max));
+            int current = values.getItems().indexOf(txtGoal.getText());
+            if (current >= 0) values.getSelectionModel().select(current);
+            if (values.getSelectionModel().getSelectedIndex() >= 0)
+                values.scrollTo(values.getSelectionModel().getSelectedIndex());
+        };
+        ceiling.textProperty().addListener((o, old, value) -> rebuild.run());
+        unit.setOnAction(e -> rebuild.run());
+        values.getSelectionModel().selectedItemProperty().addListener((o, old, value) -> {
+            if (value != null) txtGoal.setText(value);
+        });
+        txtGoal.textProperty().addListener((o, old, value) -> {
+            if (!value.equals(values.getSelectionModel().getSelectedItem()))
+                values.getSelectionModel().clearSelection();
+        });
+        rebuild.run();
+        Button off = new Button("Tắt cảnh báo");
+        off.setOnAction(e -> txtGoal.setText("0đ"));
+        VBox choices = new VBox(7, new Label("Mức tối đa của danh sách"),
+                new HBox(8, ceiling, unit), new Label("Cuộn để chọn ngưỡng"), values);
 
         Button btnSave = new Button("Lưu ngưỡng");
         btnSave.setOnAction(e -> {
@@ -78,14 +116,14 @@ public class SetSavingsGoal {
         btnCancel.setOnAction(e -> savingsStage.close());
 
         UiTheme.primary(btnSave);
-        HBox buttonBox = new HBox(10, btnCancel, btnSave);
+        HBox buttonBox = new HBox(10, off, btnCancel, btnSave);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
         
         VBox layout = new VBox(12, UiTheme.heading("Đặt ngưỡng cảnh báo", "Chọn nhanh một mức hoặc nhập số tiền bạn muốn."), choices, lblGoal, txtGoal, buttonBox);
         layout.setAlignment(Pos.TOP_LEFT);
         layout.setPadding(new Insets(20));
 
-        Scene scene = UiTheme.scene(layout, 480, 320);
+        Scene scene = UiTheme.scene(layout, 480, 485);
         savingsStage.setScene(scene);
         savingsStage.showAndWait();
     }
