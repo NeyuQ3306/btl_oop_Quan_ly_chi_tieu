@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -27,17 +28,19 @@ public class TransactionHistory {
         stage.setTitle("Lịch sử chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
-        table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 130));
-        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 160);
+        table.getStyleClass().add("history-table");
+        table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 140, Pos.CENTER));
+        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 175, Pos.CENTER_RIGHT);
         amount.setCellFactory(c -> new TableCell<>() {
+            { setAlignment(Pos.CENTER_RIGHT); }
             @Override protected void updateItem(BigDecimal value, boolean empty) {
                 super.updateItem(value, empty);
                 setText(empty || value == null ? null : ExpenseViewSupport.money(value));
             }
         });
         table.getColumns().add(amount);
-        table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 150));
-        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340));
+        table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 165, Pos.CENTER));
+        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340, Pos.CENTER_LEFT));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
         export.setOnAction(e -> export(stage));
@@ -65,10 +68,11 @@ public class TransactionHistory {
     }
 
     private static <T> TableColumn<ExpenseViewSupport.Entry, T> column(String name,
-            Function<ExpenseViewSupport.Entry, T> getter, double width) {
+            Function<ExpenseViewSupport.Entry, T> getter, double width, Pos alignment) {
         TableColumn<ExpenseViewSupport.Entry, T> column = new TableColumn<>(name);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(getter.apply(c.getValue())));
         column.setPrefWidth(width);
+        column.setStyle("-fx-alignment: " + alignment.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ";");
         return column;
     }
 
@@ -106,4 +110,5 @@ public class TransactionHistory {
         } catch (Exception ex) { summary.setText("Xuất thất bại: " + ex.getMessage()); }
     }
 }
+
 

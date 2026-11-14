@@ -13,6 +13,7 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -22,6 +23,8 @@ import javafx.stage.Stage;
 
 /** Receipt editor owned by Trung. Default constructor is explicitly a UI preview. */
 public class ReceiptConfirmationWindow {
+    private static final double HEADER_FIELD_HEIGHT = 36;
+    private static final double ITEM_FIELD_HEIGHT = 34;
     private final Stage stage = new Stage();
     private final ReceiptUiPorts.Bindings bindings;
     private final TextField merchant = new TextField();
@@ -116,17 +119,28 @@ public class ReceiptConfirmationWindow {
         UiDateFormat.apply(date);
         GridPane header = new GridPane();
         header.setHgap(12);
-        header.setVgap(8);
-        header.addRow(0, new Label("Cửa hàng"), merchant, new Label("Ngày mua"), date);
-        header.addRow(1, new Label("Tổng trên hóa đơn"), billTotal);
-        GridPane.setHgrow(merchant, Priority.ALWAYS);
-        table.getColumns().add(textColumn("Tên món", r -> r.name, 260));
-        table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 100));
-        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, 180));
+        header.setVgap(5);
+        for (double width : new double[] {50, 25, 25}) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(width);
+            header.getColumnConstraints().add(column);
+        }
+        merchant.setPrefHeight(HEADER_FIELD_HEIGHT);
+        date.setPrefHeight(HEADER_FIELD_HEIGHT);
+        date.setMaxWidth(Double.MAX_VALUE);
+        billTotal.setPrefHeight(HEADER_FIELD_HEIGHT);
+        billTotal.setAlignment(Pos.CENTER_RIGHT);
+        header.addRow(0, new Label("Cửa hàng"), new Label("Ngày mua"), new Label("Tổng trên hóa đơn"));
+        header.addRow(1, merchant, date, billTotal);
+        table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER_LEFT));
+        table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 85, Pos.CENTER));
+        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, 155, Pos.CENTER_RIGHT));
         table.getColumns().add(categoryColumn());
+        table.getStyleClass().add("receipt-items-table");
         table.setPlaceholder(new Label("Thêm món hoặc nạp dữ liệu mẫu để bắt đầu."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.setPrefHeight(220);
+        table.setFixedCellSize(48);
+        table.setPrefHeight(240);
         table.setMinHeight(210);
         Button add = new Button("+ Thêm món");
         add.setOnAction(e -> {
@@ -207,12 +221,18 @@ public class ReceiptConfirmationWindow {
     }
 
     private TableColumn<Row, Row> textColumn(String title,
-            Function<Row, StringProperty> property, double width) {
+            Function<Row, StringProperty> property, double width, Pos alignment) {
         TableColumn<Row, Row> column = new TableColumn<>(title);
         column.setPrefWidth(width);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final TextField field = new TextField();
+            {
+                field.setMinHeight(ITEM_FIELD_HEIGHT);
+                field.setPrefHeight(ITEM_FIELD_HEIGHT);
+                field.setMaxHeight(ITEM_FIELD_HEIGHT);
+                field.setAlignment(alignment);
+            }
             StringProperty bound;
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty);
@@ -237,7 +257,13 @@ public class ReceiptConfirmationWindow {
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final ComboBox<String> combo = new ComboBox<>(FXCollections.observableArrayList(bindings.categories()));
-            { VietnameseControls.categories(combo); }
+            {
+                VietnameseControls.categories(combo);
+                combo.setMinHeight(ITEM_FIELD_HEIGHT);
+                combo.setPrefHeight(ITEM_FIELD_HEIGHT);
+                combo.setMaxHeight(ITEM_FIELD_HEIGHT);
+                combo.setMaxWidth(Double.MAX_VALUE);
+            }
             StringProperty bound;
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty);
@@ -248,7 +274,6 @@ public class ReceiptConfirmationWindow {
                 bound = value.category;
                 combo.setValue(bound.get());
                 combo.valueProperty().bindBidirectional(bound);
-                combo.setMaxWidth(Double.MAX_VALUE);
                 combo.setAccessibleText("Danh mục món");
                 combo.setOnMousePressed(e -> table.getSelectionModel().select(value));
                 setGraphic(combo);

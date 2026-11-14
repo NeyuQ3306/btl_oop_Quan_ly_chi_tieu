@@ -47,6 +47,11 @@ public final class UiTheme {
         .table-row-cell:selected .text { -fx-fill: #163d70; }
         .table-cell { -fx-alignment: center-left; -fx-padding: 5 8; -fx-border-color: transparent; }
         .table-cell .text-field, .table-cell .combo-box { -fx-padding: 2 4; }
+        .receipt-items-table .combo-box > .list-cell { -fx-padding: 0 6; }
+        .history-table .column-header, .history-table .table-cell {
+            -fx-border-color: transparent #d4dfed transparent transparent;
+        }
+        .history-table .table-cell { -fx-padding: 5 12; }
         .summary-card { -fx-background-color: #e8f0ff; -fx-background-radius: 8;
             -fx-padding: 12 16; -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #173d76; }
         .filter-panel { -fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12; }
@@ -89,3 +94,4 @@ public final class UiTheme {
     }
     public static void primary(Button button) { button.getStyleClass().add("primary"); }
 }
+
