@@ -30,9 +30,8 @@ public class TransactionHistory {
         filters.getStyleClass().add("filter-panel");
         table.getStyleClass().add("history-table");
         table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 140, Pos.CENTER));
-        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 175, Pos.CENTER_RIGHT);
+        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 220, Pos.CENTER);
         amount.setCellFactory(c -> new TableCell<>() {
-            { setAlignment(Pos.CENTER_RIGHT); }
             @Override protected void updateItem(BigDecimal value, boolean empty) {
                 super.updateItem(value, empty);
                 setText(empty || value == null ? null : ExpenseViewSupport.money(value));
@@ -40,7 +39,7 @@ public class TransactionHistory {
         });
         table.getColumns().add(amount);
         table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 165, Pos.CENTER));
-        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340, Pos.CENTER_LEFT));
+        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 280, Pos.CENTER));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
         export.setOnAction(e -> export(stage));

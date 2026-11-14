@@ -25,6 +25,7 @@ import javafx.stage.Stage;
 public class ReceiptConfirmationWindow {
     private static final double HEADER_FIELD_HEIGHT = 36;
     private static final double ITEM_FIELD_HEIGHT = 34;
+    private static final double AMOUNT_AND_CATEGORY_WIDTH = 180;
     private final Stage stage = new Stage();
     private final ReceiptUiPorts.Bindings bindings;
     private final TextField merchant = new TextField();
@@ -134,7 +135,7 @@ public class ReceiptConfirmationWindow {
         header.addRow(1, merchant, date, billTotal);
         table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER_LEFT));
         table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 85, Pos.CENTER));
-        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, 155, Pos.CENTER_RIGHT));
+        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, AMOUNT_AND_CATEGORY_WIDTH, Pos.CENTER));
         table.getColumns().add(categoryColumn());
         table.getStyleClass().add("receipt-items-table");
         table.setPlaceholder(new Label("Thêm món hoặc nạp dữ liệu mẫu để bắt đầu."));
@@ -253,7 +254,7 @@ public class ReceiptConfirmationWindow {
 
     private TableColumn<Row, Row> categoryColumn() {
         TableColumn<Row, Row> column = new TableColumn<>("Danh mục");
-        column.setPrefWidth(180);
+        column.setPrefWidth(AMOUNT_AND_CATEGORY_WIDTH);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final ComboBox<String> combo = new ComboBox<>(FXCollections.observableArrayList(bindings.categories()));
