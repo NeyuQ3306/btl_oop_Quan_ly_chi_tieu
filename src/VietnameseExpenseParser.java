@@ -163,6 +163,9 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
             if (reviews.contains(Review.INVALID_AMOUNT)) amount = null;
             if (name.isBlank() || !pattern("\\p{L}").matcher(name).find()) reviews.add(Review.MISSING_DESCRIPTION);
             String category = suggestCategory(name);
+            if (reviews.contains(Review.MISSING_AMOUNT) && category.equals("Other")
+                    && !pattern("\\b(mua|tra|nap|chi|dong|thue|sua|an|uong|phi|tien|ve|het)\\b")
+                            .matcher(fold(name)).find()) continue;
             if (category.equals("Other")) reviews.add(Review.REVIEW_CATEGORY);
             rows.add(new Row(raw, span[0], span[1], activeDate, name, amountText, amount, category, reviews));
         }
