@@ -1,3 +1,4 @@
+import javafx.geometry.Pos;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ public class FinancialReport {
         // Tránh nhãn quanh lát cắt chồng chữ khi cửa sổ/DPI thay đổi.
         // Chú giải và bảng bên dưới vẫn giữ tên danh mục, số tiền chính xác.
         chart.setLabelsVisible(false);
+        total.setMaxWidth(Double.MAX_VALUE);
+        total.setAlignment(Pos.CENTER);
         total.setWrapText(true);
         total.getStyleClass().add("summary-card");
         breakdown.setEditable(false);
