@@ -4,6 +4,13 @@ on:
     paths:
       - 'src/VietnameseExpenseParser.java'
       - 'src/KeywordClassifier.java'
+      - 'src/TextExpense*.java'
+      - 'src/ExpenseCsvStore.java'
+      - 'src/CSVReader.java'
+      - 'src/CsvCodec.java'
+      - 'src/AtomicFiles.java'
+      - 'src/Receipt*.java'
+      - 'tests/TextExpense*.java'
       - 'tests/VietnameseExpenseParserTest.java'
       - 'tools/test-text-parser.cmd'
       - '.github/workflows/text-parser.yml'
@@ -19,13 +26,15 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Compile and test parser
         shell: bash
         run: |
           mkdir -p build/text-parser
-          javac -encoding UTF-8 -d build/text-parser src/KeywordClassifier.java src/VietnameseExpenseParser.java tests/VietnameseExpenseParserTest.java
+          javac -encoding UTF-8 -d build/text-parser src/KeywordClassifier.java src/VietnameseExpenseParser.java src/TextExpenseParser.java src/TextExpenseDraft.java src/ExpenseCsvStore.java src/CSVReader.java src/CsvCodec.java src/AtomicFiles.java src/ReceiptDraft.java src/ReceiptItemDraft.java src/ReceiptService.java tests/VietnameseExpenseParserTest.java tests/TextExpenseBatchTest.java tests/TextExpenseParserIntegrationTest.java
           java -cp build/text-parser VietnameseExpenseParserTest
+          java -cp build/text-parser TextExpenseBatchTest
+          java -cp build/text-parser TextExpenseParserIntegrationTest
       - name: Verify Windows launcher
         if: runner.os == 'Windows'
         shell: cmd
