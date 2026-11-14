@@ -1,0 +1,32 @@
+name: Vietnamese text parser
+on:
+  pull_request:
+    paths:
+      - 'src/VietnameseExpenseParser.java'
+      - 'src/KeywordClassifier.java'
+      - 'tests/VietnameseExpenseParserTest.java'
+      - 'tools/test-text-parser.cmd'
+      - '.github/workflows/text-parser.yml'
+  workflow_dispatch:
+jobs:
+  parser:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile and test parser
+        shell: bash
+        run: |
+          mkdir -p build/text-parser
+          javac -encoding UTF-8 -d build/text-parser src/KeywordClassifier.java src/VietnameseExpenseParser.java tests/VietnameseExpenseParserTest.java
+          java -cp build/text-parser VietnameseExpenseParserTest
+      - name: Verify Windows launcher
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: tools\test-text-parser.cmd
