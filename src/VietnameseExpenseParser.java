@@ -164,9 +164,13 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
             if (name.isBlank() || !pattern("\\p{L}").matcher(name).find()) reviews.add(Review.MISSING_DESCRIPTION);
             String category = classifier.classify(name);
             if (category.equals("Other")) {
-                // Meal descriptions are language aliases; category keys still come from the existing classifier.
                 String folded = fold(name);
-                if (folded.matches(".*\\ban (sang|trua|toi|vat)\\b.*")) category = classifier.classify("đồ ăn");
+                if (folded.matches(".*\\b(homestay|khach san|nha nghi|resort)\\b.*")) {
+                    category = "Lodging";
+                } else if (folded.matches(".*\\b(di an|an sang|an trua|an toi|an vat)\\b.*")
+                        || folded.matches("(an|uong|di uong)( het)?")) {
+                    category = "Food";
+                }
             }
             if (category.equals("Other")) reviews.add(Review.REVIEW_CATEGORY);
             rows.add(new Row(raw, span[0], span[1], activeDate, name, amountText, amount, category, reviews));
@@ -243,3 +247,4 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
         if (start < end) spans.add(new int[]{start, end});
     }
 }
+

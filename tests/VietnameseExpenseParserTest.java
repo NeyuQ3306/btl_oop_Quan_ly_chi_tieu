@@ -60,6 +60,12 @@ public final class VietnameseExpenseParserTest {
         review("mua 2 sách 120k", VietnameseExpenseParser.Review.AMBIGUOUS_AMOUNT);
         review("35k", VietnameseExpenseParser.Review.MISSING_DESCRIPTION);
         review("xyz 35k", VietnameseExpenseParser.Review.REVIEW_CATEGORY);
+        d = parse("hôm nay tôi đi ăn 50k , uống 35k , thuê homestay hết 500k");
+        check(d.rows.stream().map(r -> r.category).toList().equals(List.of("Food", "Food", "Lodging")),
+                "casual meal, drink and lodging categories");
+        check(d.rows.stream().allMatch(r -> r.reviews.isEmpty() && r.date.equals(REF)), "no review needed for this example");
+        check(d.rows.stream().mapToLong(r -> r.amountVnd).sum() == 585000L, "example total");
+        check(row("uống thuốc 35k").category.equals("Healthcare"), "medicine remains healthcare");
         check(row("cơm 35k").date.equals(REF), "default reference date");
         check(row("ngày 2/11/2026 mua sách 35k").date.equals(LocalDate.of(2026, 11, 2)), "absolute date");
         review("31/2/2026 cơm 35k", VietnameseExpenseParser.Review.INVALID_DATE);
@@ -92,3 +98,4 @@ public final class VietnameseExpenseParserTest {
         System.out.println("PASS: " + checks + " checks");
     }
 }
+

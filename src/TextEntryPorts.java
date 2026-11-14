@@ -19,6 +19,6 @@ public final class TextEntryPorts {
     }
     public static Bindings pendingStorage() {
         return new Bindings(new VietnameseExpenseParser()::parse, null,
-                List.of("Food", "Transportation", "Entertainment", "Healthcare", "Education", "Bills", "Shopping", "Other"), null);
+                List.of("Food", "Transportation", "Entertainment", "Healthcare", "Education", "Bills", "Shopping", "Lodging", "Other"), null);
     }
 }
