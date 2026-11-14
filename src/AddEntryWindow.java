@@ -42,7 +42,7 @@ public class AddEntryWindow {
             save.setDisable(true);
         }
         VBox form = new VBox(8, new Label("Ngày"), date, new Label("Danh mục"), category,
-                new Label("Số tiền (VND)"), amount, new Label("Ghi chú"), notes);
+                new Label("Số tiền (VND)"), MoneyFields.display(amount), new Label("Ghi chú"), notes);
         VBox root = new VBox(12, form, status, save);
         root.setPadding(new Insets(18));
         stage.setOnCloseRequest(e -> {
