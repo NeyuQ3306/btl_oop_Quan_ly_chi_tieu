@@ -47,7 +47,12 @@ public final class UiTheme {
         .table-row-cell:selected .text { -fx-fill: #163d70; }
         .table-cell { -fx-alignment: center-left; -fx-padding: 5 8; -fx-border-color: transparent; }
         .table-cell .text-field, .table-cell .combo-box { -fx-padding: 2 4; }
-        .receipt-items-table .combo-box > .list-cell { -fx-padding: 0 6; }
+        .receipt-items-table .combo-box > .arrow-button {
+            -fx-min-width: 26px; -fx-pref-width: 26px; -fx-max-width: 26px;
+        }
+        .receipt-items-table .combo-box > .list-cell {
+            -fx-alignment: center; -fx-padding: 0 6 0 32;
+        }
         .history-table .column-header, .history-table .table-cell {
             -fx-border-color: transparent #d4dfed transparent transparent;
         }
