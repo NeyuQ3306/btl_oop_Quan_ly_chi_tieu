@@ -13,13 +13,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Local, side-effect-free draft parser. No CSV, UI, network or clock access. */
-public final class VietnameseExpenseParser {
+public final class VietnameseExpenseParser implements TextExpenseParser {
     public enum Review {
         MISSING_AMOUNT, MISSING_UNIT, INVALID_AMOUNT, AMBIGUOUS_AMOUNT,
         MISSING_DESCRIPTION, REVIEW_CATEGORY, INVALID_DATE, REVIEW_DATE
     }
 
-    /** Parser-owned transfer object, pending mapping to the shared model in #22. */
+    /** Detailed diagnostics; the UUID overload exposes the shared #22 contract. */
     public static final class Row {
         public final String sourceText;
         public final int startOffset;
@@ -79,6 +79,29 @@ public final class VietnameseExpenseParser {
     public VietnameseExpenseParser() { this(new KeywordClassifier()); }
     public VietnameseExpenseParser(KeywordClassifier classifier) {
         this.classifier = Objects.requireNonNull(classifier, "classifier");
+    }
+
+    /** Shared contract from PR #27. Does not clear warnings or confirm on behalf of the user. */
+    @Override
+    public TextExpenseDraft parse(java.util.UUID requestId, String text, LocalDate referenceDate) {
+        Objects.requireNonNull(requestId, "requestId");
+        Draft detailed = parse(requestId.toString(), text, referenceDate);
+        List<TextExpenseDraft.Line> lines = new ArrayList<>();
+        for (Row row : detailed.rows) {
+            EnumSet<TextExpenseDraft.Field> fields = EnumSet.noneOf(TextExpenseDraft.Field.class);
+            for (Review review : row.reviews) {
+                switch (review) {
+                    case MISSING_AMOUNT, MISSING_UNIT, INVALID_AMOUNT, AMBIGUOUS_AMOUNT ->
+                        fields.add(TextExpenseDraft.Field.AMOUNT);
+                    case MISSING_DESCRIPTION -> fields.add(TextExpenseDraft.Field.DESCRIPTION);
+                    case REVIEW_CATEGORY -> fields.add(TextExpenseDraft.Field.CATEGORY);
+                    case INVALID_DATE, REVIEW_DATE -> fields.add(TextExpenseDraft.Field.DATE);
+                }
+            }
+            lines.add(new TextExpenseDraft.Line(row.sourceText, row.date, row.description,
+                    row.amountVnd, row.category, fields));
+        }
+        return new TextExpenseDraft(requestId, lines);
     }
 
     public Draft parse(String requestId, String text, LocalDate referenceDate) {
@@ -170,7 +193,7 @@ public final class VietnameseExpenseParser {
             value = value.add(new BigDecimal("0." + suffix).multiply(BigDecimal.valueOf(multiplier)));
         }
         long result = value.longValueExact();
-        if (result <= 0 || number.startsWith("-")) throw new IllegalArgumentException("Expense must be positive");
+        if (result <= 0 || result > 9_007_199_254_740_991L || number.startsWith("-")) throw new IllegalArgumentException("Expense must be positive");
         return result;
     }
 

@@ -7,23 +7,28 @@ Ngày 14/11/2026. Căn cứ phân công 13/11 và issue #23; base main
 
 Parser Java chạy tại máy, chỉ tạo bản nháp; không gọi mạng, LLM, OCR,
 UI hoặc ghi CSV. Tái sử dụng nguyên trạng KeywordClassifier trên main.
-Chưa có hợp đồng model của #22 trên các nhánh đã kiểm tra ngày 14/11:
-Draft/Row lồng trong parser là đầu ra **đề xuất riêng của parser**, chưa phải
-hợp đồng chung đã được Quyền/Trung duyệt. Không thay đổi model lưu hiện có.
-PR để Draft chờ review hợp đồng và ghép model/lưu → parser → UI.
+Đã ghép hợp đồng PR #27 tại `580878ce18108905e3809ca8932dcc6f62f6facb`.
+`VietnameseExpenseParser implements TextExpenseParser`; overload UUID trả đúng
+TextExpenseDraft/Line của Quyền. Không sửa model hoặc hàm lưu của Quyền.
+Overload String và Draft/Row cũ được giữ để chẩn đoán chi tiết và hồi quy;
+UI dùng interface UUID bên dưới. PR #25 chứa dependency #27 và cần ghép #27 trước.
 
 ## Cách gọi cho Quyền và Trung
 
 ```java
-VietnameseExpenseParser parser = new VietnameseExpenseParser();
-String id = java.util.UUID.randomUUID().toString(); // tạo một lần khi bắt đầu lần nhập
-VietnameseExpenseParser.Draft draft = parser.parse(id,
+TextExpenseParser parser = new VietnameseExpenseParser();
+java.util.UUID id = java.util.UUID.randomUUID(); // tạo một lần cho một lần nhập
+TextExpenseDraft draft = parser.parse(id,
     "Hôm qua ăn sáng 35k, đổ xăng 50, mua sách 120k",
     java.time.LocalDate.of(2026, 11, 13));
-for (VietnameseExpenseParser.Row row : draft.rows) {
-    System.out.println(row.sourceText + " | " + row.date + " | "
-        + row.amountVnd + " | " + row.category + " | " + row.reviews);
-}
+// Trung hiển thị draft.lines(); giữ source và requestId khi sửa.
+// Sau người dùng chọn nghìn cho dòng xăng:
+var lines = new java.util.ArrayList<>(draft.lines());
+var fuel = lines.get(1);
+lines.set(1, new TextExpenseDraft.Line(fuel.source(), fuel.date(), "đổ xăng",
+    50000L, fuel.category(), java.util.Set.of()));
+var confirmed = new TextExpenseDraft(draft.requestId(), lines);
+// Chỉ gọi sau xác nhận: new ExpenseCsvStore(csvPath).saveTextBatch(confirmed);
 ```
 
 Caller cung cấp ngày tham chiếu (app có thể dùng ngày hiện tại tại nơi người dùng)
@@ -59,6 +64,18 @@ hàm lưu kiểm tra lại mọi dòng. Không lấy tổng toàn câu làm kho�
 | MISSING_DESCRIPTION | Bổ sung nội dung |
 | REVIEW_CATEGORY | Chọn/xác nhận danh mục Other hoặc danh mục khác |
 | INVALID_DATE / REVIEW_DATE | Chọn ngày, kiểm tra cả các dòng kế thừa mốc đó |
+
+## Ánh xạ sang hợp đồng PR #27
+
+- MISSING_AMOUNT/MISSING_UNIT/INVALID_AMOUNT/AMBIGUOUS_AMOUNT → Field.AMOUNT.
+- INVALID_DATE/REVIEW_DATE → Field.DATE.
+- MISSING_DESCRIPTION → Field.DESCRIPTION; REVIEW_CATEGORY → Field.CATEGORY.
+- Giữ nguyên UUID, source, ngày, nội dung, tiền, danh mục; không tự xóa cảnh báo.
+- Giá trị vượt 9.007.199.254.740.991đ trả null + AMOUNT theo giới hạn lưu/UI.
+- Các bảng Draft/Row và reviews ở trên mô tả API chẩn đoán String;
+  UI dùng `TextExpenseDraft.lines()` và `Line.needsConfirmation()` (enum Field),
+  không phụ thuộc enum Review. Chi tiết amountText có thể lấy bằng API chẩn đoán;
+  source vẫn đủ để hỏi lại đơn vị trên màn hình.
 
 ## Cặp câu → kết quả mong đợi
 
@@ -101,7 +118,12 @@ Tuần bắt đầu thứ hai, “tuần trước” là tuần lịch trước 
 - VietnameseExpenseParserTest: **85 checks PASS**; gồm ví dụ nghiệm thu, số tiền,
   mốc ngày, biên năm, cảnh báo, Unicode dạng tổ hợp, offset nguồn, bất biến và giới hạn đầu vào.
 - KeywordClassifier là bản nguyên trạng lấy từ main; không đổi đường OCR.
-- Có workflow Java 17 Ubuntu/Windows và launcher Windows; kết quả CI phải xem ở PR,
+- Kiểm thử nguyên trạng của Quyền TextExpenseBatchTest: PASS.
+- TextExpenseParserIntegrationTest: 37 kiểm tra PASS, thêm 7 kiểm tra ở tiến trình JVM mới.
+  Luồng thật parser → model → CSV → CSVReader: chặn nhóm còn thiếu đơn vị, chọn
+  50.000đ rồi lưu đúng 205.000đ; không lưu trùng; hai ngày độc lập; lỗi ghi rồi thử lại;
+  đọc CSV cũ; tổng, danh mục và ngày sau mở lại khớp. Chỉ dùng dữ liệu giả trong thư mục tạm.
+- Có workflow Java 21 Ubuntu/Windows và launcher Windows; kết quả CI phải xem ở PR,
   không coi kiểm tra local là đã chạy trên laptop Trung.
 
 Trên Windows ở thư mục repo (JDK 17+):
@@ -119,10 +141,16 @@ viết hoàn toàn bằng chữ, ngày tự nhiên ngoài các mẫu công bố,
 hay tự tách chắc chắn nhiều khoản không có dấu phân cách. Nhiều số trong một khoản
 được yêu cầu duyệt, không coi là đầu ra đã đủ điều kiện lưu. Chuỗi rỗng trả list rỗng;
 UI phải chặn lưu nhóm rỗng. Giới hạn 20.000 ký tự; lỗi đối số được trả bằng exception,
-UI phải giữ nội dung và hiển thị lỗi. Cần review hợp đồng bởi Quyền/Trung trước ghép.
+UI phải giữ nội dung và hiển thị lỗi. Cần Quyền/Trung review bản ghép trước merge.
 
-Chưa kiểm tra lưu/lịch sử/biểu đồ/mở lại cho nhập câu vì thuộc phần tích hợp #22/#24,
-không gọi đó là đã nghiệm thu luồng hoàn chỉnh.
+Đã kiểm tra lớp lưu và dữ liệu cấp cho lịch sử/biểu đồ/mở lại bằng integration test.
+Chưa thao tác màn hình nhập câu hoặc biểu đồ thực tế, chưa chạy laptop Trung;
+không gọi đó là đã nghiệm thu luồng UI hoàn chỉnh. Nhánh này không sửa UI của Trung.
+
+Đọc mã PR #27 và chạy kiểm thử không phát hiện lỗi chặn các ca đã đo. Hạn chế:
+source chỉ giữ trong bản nháp, CSV lưu description; khóa chống lặp trong cùng tiến trình
+và sau mở lại không chứng minh an toàn khi hai ứng dụng khác nhau ghi cùng file.
+Không thay đổi các giới hạn này trong phần parser của Đại.
 
 ## Phối hợp OCR MINISTOP với Trung
 
