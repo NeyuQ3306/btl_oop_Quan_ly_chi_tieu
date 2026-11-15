@@ -26,8 +26,21 @@ public final class TextEntryWindow {
     private LocalDate parsedReference;
     private boolean busy;
 
+    private static String phraseKey(String description) {
+        String phrase = java.text.Normalizer.normalize(description, java.text.Normalizer.Form.NFC)
+                .toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ").trim()
+                .replaceFirst("(?:^|\\s+)(?:hết\\s+|het\\s+)?\\d+$", "")
+                .replaceFirst("(?:^|\\s+)(?:hết|het)$", "").trim();
+        if (phrase.isEmpty()) return "";
+        return UUID.nameUUIDFromBytes(phrase.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+    }
+
+    private static java.util.prefs.Preferences categoryMemory() {
+        return java.util.prefs.Preferences.userRoot().node("expense-tracker-oop/text-categories");
+    }
+
     private final class Row {
-        final String original;
+        final String original, phrase, suggestedCategory;
         final TextField description, amount;
         final DatePicker date;
         final ComboBox<String> category;
@@ -45,7 +58,14 @@ public final class TextEntryWindow {
             date = new DatePicker(input.date); UiDateFormat.apply(date);
             category = new ComboBox<>(); category.getItems().addAll(ports.categories());
             if (!category.getItems().contains(input.category)) category.getItems().add(input.category);
-            category.setValue(input.category); VietnameseControls.categories(category);
+            phrase = phraseKey(input.description);
+            String remembered = null;
+            try {
+                if (!phrase.isEmpty()) remembered = categoryMemory().get(phrase, null);
+            } catch (SecurityException ignored) { /* Suggestions still work without local preferences. */ }
+            suggestedCategory = remembered != null && category.getItems().contains(remembered) ? remembered : input.category;
+            if (remembered != null && remembered.equals(suggestedCategory)) reviews.remove(VietnameseExpenseParser.Review.REVIEW_CATEGORY);
+            category.setValue(suggestedCategory); VietnameseControls.categories(category);
             ComboBox<String> unit = new ComboBox<>();
             unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Chọn đơn vị");
             TextField raw = new TextField(input.amountText); raw.setPromptText("Giá trị chưa rõ đơn vị");
@@ -84,7 +104,10 @@ public final class TextEntryWindow {
             description.textProperty().addListener((o,a,b) -> update());
             amount.textProperty().addListener((o,a,b) -> update());
             date.valueProperty().addListener((o,a,b) -> update());
-            category.valueProperty().addListener((o,a,b) -> update());
+            category.valueProperty().addListener((o,a,b) -> {
+                if (b != null) reviews.remove(VietnameseExpenseParser.Review.REVIEW_CATEGORY);
+                update();
+            });
             warning.setWrapText(true);
         }
         TextEntryDraft.Line line(Set<VietnameseExpenseParser.Review> flags) {
@@ -207,6 +230,18 @@ public final class TextEntryWindow {
         busy = true; update(); status.setText("Đang lưu cả nhóm…");
         task.setOnSucceeded(e -> {
             attempt.success(); busy = false; update(); status.setText("Đã lưu cả nhóm. Có thể mở Lịch sử / Thống kê để đối chiếu.");
+            try {
+                java.util.prefs.Preferences memory = null;
+                for (Row row : table.getItems()) {
+                    String chosen = row.category.getValue();
+                    if (row.phrase.isEmpty() || Objects.equals(chosen, row.suggestedCategory)) continue;
+                    if (memory == null) memory = categoryMemory();
+                    memory.put(row.phrase, chosen);
+                }
+                if (memory != null) memory.flush();
+            } catch (SecurityException | java.util.prefs.BackingStoreException ex) {
+                status.setText("Đã lưu khoản chi, nhưng chưa ghi nhớ được danh mục trên máy này.");
+            }
             try { ports.afterSaved().run(); }
             catch (RuntimeException ex) { status.setText("Đã lưu; làm mới màn hình lỗi. Mở lại Lịch sử / Thống kê, không lưu lại."); }
         });
