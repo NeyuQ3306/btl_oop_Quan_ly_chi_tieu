@@ -68,7 +68,10 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
     private static final Pattern MONEY = pattern("(?<![\\p{L}\\p{N}.,])(" + NUMBER
             + ")\\s*(" + UNIT + ")(?![\\p{L}\\p{N}])(?:\\s+(\\d{1,3})(?![\\p{L}\\p{N}.,]))?");
     private static final Pattern BARE = pattern("(?<![\\p{L}\\p{N}])[+-]?\\d+(?:[.,]\\d+)*(?![\\p{L}\\p{N}])");
-    private static final Pattern DATE = pattern("\\b(?:hôm nay|hom nay|hôm qua|hom qua|hôm kia|hom kia|"
+    private static final Pattern DATE = pattern("\\b(?:hôm nay|hom nay|hôm qua|hom qua|hôm kia|hom kia|^nay|"
+            + "(?:(?:cách|cach)\\s+(?:đây|day)\\s+)?(?:\\d+|một|mot|hai|ba|bốn|bon|năm|nam|sáu|sau|bảy|bay|tám|tam|chín|chin|mười|muoi)"
+            + "\\s+(?:hôm|hom|ngày|ngay)\\s+(?:trước|truoc)|"
+            + "(?:cách đây|cach day)\\s+\\d+\\s+(?:ngày|ngay|hôm|hom)|"
             + "(?:thứ|thu)\\s+(?:hai|ba|tư|tu|năm|nam|sáu|sau|bảy|bay)\\s+(?:tuần|tuan)\\s+(?:trước|truoc|này|nay)|"
             + "(?:chủ nhật|chu nhat)\\s+(?:tuần|tuan)\\s+(?:trước|truoc|này|nay)|"
             + "(?:ngày\\s+|ngay\\s+)?\\d{1,2}/\\d{1,2}(?:/\\d{4})?)\\b");
@@ -163,6 +166,9 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
             if (reviews.contains(Review.INVALID_AMOUNT)) amount = null;
             if (name.isBlank() || !pattern("\\p{L}").matcher(name).find()) reviews.add(Review.MISSING_DESCRIPTION);
             String category = suggestCategory(name);
+            if (reviews.contains(Review.MISSING_AMOUNT) && category.equals("Other")
+                    && !pattern("\\b(mua|tra|nap|chi|dong|thue|sua|an|uong|phi|tien|ve|het)\\b")
+                            .matcher(fold(name)).find()) continue;
             if (category.equals("Other")) reviews.add(Review.REVIEW_CATEGORY);
             rows.add(new Row(raw, span[0], span[1], activeDate, name, amountText, amount, category, reviews));
         }
@@ -217,9 +223,14 @@ public final class VietnameseExpenseParser implements TextExpenseParser {
 
     private static LocalDate resolveDate(String value, LocalDate reference) {
         String v = fold(value).trim();
-        if (v.equals("hom nay")) return reference;
+        if (v.equals("hom nay") || v.equals("nay")) return reference;
         if (v.equals("hom qua")) return reference.minusDays(1);
         if (v.equals("hom kia")) return reference.minusDays(2);
+        if (v.startsWith("cach day ") || v.endsWith(" hom truoc") || v.endsWith(" ngay truoc")) {
+            String count = v.replaceFirst("^cach day ", "").split("\\s+")[0];
+            int days = List.of("", "mot", "hai", "ba", "bon", "nam", "sau", "bay", "tam", "chin", "muoi").indexOf(count);
+            return reference.minusDays(days >= 1 ? days : Long.parseLong(count));
+        }
         if (v.contains("/")) {
             String[] parts = v.replaceFirst("^ngay\\s+", "").split("/");
             return LocalDate.of(parts.length == 3 ? Integer.parseInt(parts[2]) : reference.getYear(),

@@ -1,3 +1,4 @@
+import javafx.geometry.Pos;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import javafx.concurrent.Task;
@@ -21,6 +22,7 @@ public class AddEntryWindow {
         category.setId("entry-category");
         VietnameseControls.categories(category);
         TextField amount = new TextField();
+        amount.setAlignment(Pos.CENTER);
         amount.setId("entry-amount");
         amount.setPromptText("Ví dụ 25000; hỗ trợ số thập phân của dữ liệu cũ");
         TextArea notes = new TextArea();
@@ -40,7 +42,7 @@ public class AddEntryWindow {
             save.setDisable(true);
         }
         VBox form = new VBox(8, new Label("Ngày"), date, new Label("Danh mục"), category,
-                new Label("Số tiền (VND)"), amount, new Label("Ghi chú"), notes);
+                new Label("Số tiền (VND)"), MoneyFields.display(amount), new Label("Ghi chú"), notes);
         VBox root = new VBox(12, form, status, save);
         root.setPadding(new Insets(18));
         stage.setOnCloseRequest(e -> {

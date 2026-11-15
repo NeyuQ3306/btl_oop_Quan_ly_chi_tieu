@@ -45,6 +45,8 @@ public class TransactionHistory {
         export.setOnAction(e -> export(stage));
         Button close = new Button("Đóng");
         close.setOnAction(e -> stage.close());
+        summary.setMaxWidth(Double.MAX_VALUE);
+        summary.setAlignment(Pos.CENTER);
         summary.setWrapText(true);
         summary.getStyleClass().add("summary-card");
         UiTheme.primary(export);

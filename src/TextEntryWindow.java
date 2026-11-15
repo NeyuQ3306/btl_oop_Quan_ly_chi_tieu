@@ -26,8 +26,21 @@ public final class TextEntryWindow {
     private LocalDate parsedReference;
     private boolean busy;
 
+    private static String phraseKey(String description) {
+        String phrase = java.text.Normalizer.normalize(description, java.text.Normalizer.Form.NFC)
+                .toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", " ").trim()
+                .replaceFirst("(?:^|\\s+)(?:hết\\s+|het\\s+)?\\d+$", "")
+                .replaceFirst("(?:^|\\s+)(?:hết|het)$", "").trim();
+        if (phrase.isEmpty()) return "";
+        return UUID.nameUUIDFromBytes(phrase.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+    }
+
+    private static java.util.prefs.Preferences categoryMemory() {
+        return java.util.prefs.Preferences.userRoot().node("expense-tracker-oop/text-categories");
+    }
+
     private final class Row {
-        final String original;
+        final String original, phrase, suggestedCategory;
         final TextField description, amount;
         final DatePicker date;
         final ComboBox<String> category;
@@ -40,30 +53,45 @@ public final class TextEntryWindow {
             reviews = new HashSet<>(input.reviews);
             description = new TextField(input.description);
             amount = new TextField(input.amountVnd == null ? "" : input.amountVnd.toString());
+            amount.setAlignment(Pos.CENTER);
             amount.setPromptText("Số tiền VND nguyên");
             date = new DatePicker(input.date); UiDateFormat.apply(date);
             category = new ComboBox<>(); category.getItems().addAll(ports.categories());
             if (!category.getItems().contains(input.category)) category.getItems().add(input.category);
-            category.setValue(input.category); VietnameseControls.categories(category);
+            phrase = phraseKey(input.description);
+            String remembered = null;
+            try {
+                if (!phrase.isEmpty()) remembered = categoryMemory().get(phrase, null);
+            } catch (SecurityException ignored) { /* Suggestions still work without local preferences. */ }
+            suggestedCategory = remembered != null && category.getItems().contains(remembered) ? remembered : input.category;
+            if (remembered != null && remembered.equals(suggestedCategory)) reviews.remove(VietnameseExpenseParser.Review.REVIEW_CATEGORY);
+            category.setValue(suggestedCategory); VietnameseControls.categories(category);
             ComboBox<String> unit = new ComboBox<>();
-            unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Đơn vị");
+            unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Chọn đơn vị");
             TextField raw = new TextField(input.amountText); raw.setPromptText("Giá trị chưa rõ đơn vị");
-            Button apply = new Button("Đổi");
-            raw.setPrefWidth(60); raw.setMinWidth(60); unit.setMinWidth(100); apply.setMinWidth(80);
-            HBox chooser = new HBox(4, raw, unit, apply);
+            raw.setAlignment(Pos.CENTER);
+            raw.setPrefWidth(60); raw.setMinWidth(60); unit.setMinWidth(125);
+            HBox chooser = new HBox(4, raw, unit);
             chooser.setVisible(reviews.contains(VietnameseExpenseParser.Review.MISSING_UNIT));
             chooser.setManaged(chooser.isVisible());
-            apply.setOnAction(e -> {
+            Runnable convert = () -> {
+                if (unit.getValue() == null) return;
                 try {
-                    if (unit.getValue() == null) throw new IllegalArgumentException("Hãy chọn đơn vị");
                     amount.setText(TextEntryDraft.resolveUnit(raw.getText(), switch (unit.getValue()) {
                         case "nghìn" -> 1000L; case "triệu" -> 1000000L; default -> 1L;
                     }));
                     reviews.remove(VietnameseExpenseParser.Review.MISSING_UNIT);
                     update();
-                } catch (RuntimeException ex) { status.setText("Chưa đổi được tiền: " + ex.getMessage()); }
-            });
-            moneyBox = new VBox(3, amount, chooser);
+                } catch (RuntimeException ex) {
+                    reviews.add(VietnameseExpenseParser.Review.MISSING_UNIT);
+                    amount.clear();
+                    update();
+                    status.setText("Kiểm tra số tiền: " + ex.getMessage());
+                }
+            };
+            unit.valueProperty().addListener((o, before, after) -> convert.run());
+            raw.textProperty().addListener((o, before, after) -> convert.run());
+            moneyBox = new VBox(3, MoneyFields.display(amount), chooser);
             moneyBox.setAlignment(Pos.CENTER_LEFT);
             confirm.setOnAction(e -> {
                 TextEntryDraft.Line candidate = line(Set.of());
@@ -76,7 +104,10 @@ public final class TextEntryWindow {
             description.textProperty().addListener((o,a,b) -> update());
             amount.textProperty().addListener((o,a,b) -> update());
             date.valueProperty().addListener((o,a,b) -> update());
-            category.valueProperty().addListener((o,a,b) -> update());
+            category.valueProperty().addListener((o,a,b) -> {
+                if (b != null) reviews.remove(VietnameseExpenseParser.Review.REVIEW_CATEGORY);
+                update();
+            });
             warning.setWrapText(true);
         }
         TextEntryDraft.Line line(Set<VietnameseExpenseParser.Review> flags) {
@@ -93,13 +124,15 @@ public final class TextEntryWindow {
         source.setPromptText("Hôm qua ăn sáng 35k, đổ xăng 50, mua sách 120k");
         reference.setId("text-reference"); UiDateFormat.apply(reference);
         parse.setId("text-parse"); save.setId("text-save"); table.setId("text-items");
+        total.setMaxWidth(Double.MAX_VALUE);
+        total.setAlignment(Pos.CENTER);
         total.setId("text-total"); status.setId("text-status"); status.setWrapText(true);
         column("Đoạn câu gốc", 190, r -> { Label l = new Label(r.original); l.setWrapText(true); return l; });
         column("Ngày", 145, r -> r.date);
         column("Nội dung", 160, r -> r.description);
         column("Tiền VND / đơn vị", 280, r -> r.moneyBox);
         column("Danh mục", 145, r -> r.category);
-        column("Cần kiểm tra", 200, r -> new VBox(4, r.warning, r.confirm));
+        column("Kiểm tra / thao tác", 235, r -> new VBox(4, r.warning, new HBox(4, r.confirm, removeButton(r))));
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
@@ -125,6 +158,17 @@ public final class TextEntryWindow {
         });
         update(); stage.show();
     }
+    private Button removeButton(Row row) {
+        Button remove = new Button("Xóa dòng");
+        remove.setAccessibleText("Xóa dòng: " + row.original);
+        remove.setOnAction(e -> {
+            if (busy || attempt.locked() || attempt.saved()) return;
+            table.getItems().remove(row);
+            update();
+            status.setText("Đã xóa dòng khỏi bản nháp.");
+        });
+        return remove;
+    }
     private void column(String title, double width, Function<Row, Node> node) {
         TableColumn<Row, Row> col = new TableColumn<>(title);
         col.setPrefWidth(width); col.setSortable(false);
@@ -146,7 +190,7 @@ public final class TextEntryWindow {
             row.warning.setText(flags.isBlank() ? String.join("; ", row.line().errors()) : flags);
             row.confirm.setVisible(!row.reviews.isEmpty()); row.confirm.setManaged(!row.reviews.isEmpty());
         }
-        try { total.setText(draft.lines().size() + " khoản • Tổng: " + String.format(java.util.Locale.forLanguageTag("vi-VN"), "%,d đ", draft.total())); }
+        try { total.setText(draft.lines().size() + " khoản • Tổng: " + MoneyFields.format(draft.total())); }
         catch (RuntimeException ex) { total.setText(draft.lines().size() + " khoản • Chưa xác định đủ số tiền"); }
         if (stale() && !table.getItems().isEmpty()) total.setText(total.getText() + " • Câu/ngày đã đổi: cần phân tích lại");
         save.setDisable(busy || attempt.saved() || ports.saver() == null || stale() || !draft.errors().isEmpty());
@@ -178,7 +222,7 @@ public final class TextEntryWindow {
         if (busy || attempt.saved() || ports.saver() == null || stale()) return;
         TextEntryDraft draft = snapshot();
         if (!draft.errors().isEmpty()) { status.setText(String.join("; ", draft.errors())); return; }
-        if (!attempt.locked() && !ask("Lưu " + draft.lines().size() + " khoản, tổng " + draft.total() + " đ?")) return;
+        if (!attempt.locked() && !ask("Lưu " + draft.lines().size() + " khoản, tổng " + MoneyFields.format(draft.total()) + "?")) return;
         TextEntryDraft frozen = attempt.begin(draft);
         Task<Void> task = new Task<>() {
             @Override protected Void call() throws Exception { ports.saver().save(frozen); return null; }
@@ -186,6 +230,18 @@ public final class TextEntryWindow {
         busy = true; update(); status.setText("Đang lưu cả nhóm…");
         task.setOnSucceeded(e -> {
             attempt.success(); busy = false; update(); status.setText("Đã lưu cả nhóm. Có thể mở Lịch sử / Thống kê để đối chiếu.");
+            try {
+                java.util.prefs.Preferences memory = null;
+                for (Row row : table.getItems()) {
+                    String chosen = row.category.getValue();
+                    if (row.phrase.isEmpty() || Objects.equals(chosen, row.suggestedCategory)) continue;
+                    if (memory == null) memory = categoryMemory();
+                    memory.put(row.phrase, chosen);
+                }
+                if (memory != null) memory.flush();
+            } catch (SecurityException | java.util.prefs.BackingStoreException ex) {
+                status.setText("Đã lưu khoản chi, nhưng chưa ghi nhớ được danh mục trên máy này.");
+            }
             try { ports.afterSaved().run(); }
             catch (RuntimeException ex) { status.setText("Đã lưu; làm mới màn hình lỗi. Mở lại Lịch sử / Thống kê, không lưu lại."); }
         });
