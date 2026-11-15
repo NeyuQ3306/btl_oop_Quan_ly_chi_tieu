@@ -47,24 +47,30 @@ public final class TextEntryWindow {
             if (!category.getItems().contains(input.category)) category.getItems().add(input.category);
             category.setValue(input.category); VietnameseControls.categories(category);
             ComboBox<String> unit = new ComboBox<>();
-            unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Đơn vị");
+            unit.getItems().addAll("đồng", "nghìn", "triệu"); unit.setPromptText("Chọn đơn vị");
             TextField raw = new TextField(input.amountText); raw.setPromptText("Giá trị chưa rõ đơn vị");
-            Button apply = new Button("Đổi");
             raw.setAlignment(Pos.CENTER);
-            raw.setPrefWidth(60); raw.setMinWidth(60); unit.setMinWidth(100); apply.setMinWidth(80);
-            HBox chooser = new HBox(4, raw, unit, apply);
+            raw.setPrefWidth(60); raw.setMinWidth(60); unit.setMinWidth(125);
+            HBox chooser = new HBox(4, raw, unit);
             chooser.setVisible(reviews.contains(VietnameseExpenseParser.Review.MISSING_UNIT));
             chooser.setManaged(chooser.isVisible());
-            apply.setOnAction(e -> {
+            Runnable convert = () -> {
+                if (unit.getValue() == null) return;
                 try {
-                    if (unit.getValue() == null) throw new IllegalArgumentException("Hãy chọn đơn vị");
                     amount.setText(TextEntryDraft.resolveUnit(raw.getText(), switch (unit.getValue()) {
                         case "nghìn" -> 1000L; case "triệu" -> 1000000L; default -> 1L;
                     }));
                     reviews.remove(VietnameseExpenseParser.Review.MISSING_UNIT);
                     update();
-                } catch (RuntimeException ex) { status.setText("Chưa đổi được tiền: " + ex.getMessage()); }
-            });
+                } catch (RuntimeException ex) {
+                    reviews.add(VietnameseExpenseParser.Review.MISSING_UNIT);
+                    amount.clear();
+                    update();
+                    status.setText("Kiểm tra số tiền: " + ex.getMessage());
+                }
+            };
+            unit.valueProperty().addListener((o, before, after) -> convert.run());
+            raw.textProperty().addListener((o, before, after) -> convert.run());
             moneyBox = new VBox(3, MoneyFields.display(amount), chooser);
             moneyBox.setAlignment(Pos.CENTER_LEFT);
             confirm.setOnAction(e -> {
