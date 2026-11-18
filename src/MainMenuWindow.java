@@ -110,7 +110,6 @@ public class MainMenuWindow extends Application {
         calendar.setMaxWidth(Double.MAX_VALUE);
         UiTheme.primary(receiptButton);
         UiTheme.primary(textEntryButton);
-        textEntryButton.getStyleClass().add("feature-text");
         receiptButton.setMinHeight(48);
         textEntryButton.setMinHeight(48);
         VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu",
