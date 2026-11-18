@@ -40,7 +40,7 @@ public class SetSavingsGoal {
 	Stage savingsStage = new Stage();
 		
 	savingsStage.initOwner(parentStage);
-        savingsStage.initModality(Modality.APPLICATION_MODAL); 
+        savingsStage.initModality(Modality.NONE); 
 
         savingsStage.setTitle("Đặt ngưỡng cảnh báo");
 
@@ -164,7 +164,8 @@ public class SetSavingsGoal {
 
         Scene scene = UiTheme.scene(layout, 480, 565);
         savingsStage.setScene(scene);
-        savingsStage.showAndWait();
+        AppNavigation.install(savingsStage, AppNavigation.Page.GOAL);
+        savingsStage.show();
     }
 }
 

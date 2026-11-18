@@ -29,7 +29,7 @@ public class FinancialReport {
     public FinancialReport(Stage owner) {
         Stage stage = new Stage();
         stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Thống kê chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
@@ -68,8 +68,10 @@ public class FinancialReport {
         stage.setMinWidth(780);
         stage.setMinHeight(620);
         stage.setScene(UiTheme.scene(root, 940, 680));
+        AppNavigation.install(stage, AppNavigation.Page.REPORT);
+        AppNavigation.refreshOnFocus(stage, this::reload);
         reload();
-        stage.showAndWait();
+        stage.show();
     }
 
     private static String percent(BigDecimal value, BigDecimal base) {

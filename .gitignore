@@ -30,3 +30,6 @@ Thumbs.db
 # Optional local OCR dependencies/models
 .venv-ocr/
 runtime/
+
+# Local financial calendar images and descriptions
+/finance-photos/

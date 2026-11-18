@@ -1,0 +1,104 @@
+import java.util.List;
+import javafx.geometry.Insets;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+/** Shared non-modal navigation. Existing editors stay open with their drafts intact. */
+public final class AppNavigation {
+    private AppNavigation() { }
+    private static final String PAGE = "expense.navigation.page";
+    public enum Page {
+        HOME("Trang chủ"), RECEIPT("Hóa đơn OCR"), TEXT("Nhập bằng câu"),
+        ADD("Thêm khoản chi"), HISTORY("Lịch sử"), REPORT("Thống kê"),
+        CATEGORIES("Danh mục"), GOAL("Ngưỡng cảnh báo"), ALERTS("Cảnh báo");
+        final String label;
+        Page(String label) { this.label = label; }
+    }
+
+    public static Stage home(Stage stage) {
+        Stage result = stage;
+        while (result.getOwner() instanceof Stage parent) result = parent;
+        return result;
+    }
+
+    public static void open(Stage from, Page page) {
+        Stage owner = home(from);
+        if (page == Page.HOME) { focus(owner); return; }
+        for (Window window : List.copyOf(Window.getWindows())) {
+            if (window instanceof Stage stage && home(stage) == owner
+                    && stage.getProperties().get(PAGE) == page) {
+                focus(stage);
+                return;
+            }
+        }
+        switch (page) {
+            case RECEIPT -> {
+                try {
+                    new ReceiptConfirmationWindow(owner, ReceiptOcrBindings.forStorage(
+                            java.nio.file.Path.of("spendings.csv"),
+                            ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
+                } catch (Exception ex) {
+                    AlertError.showError("Không mở được hóa đơn", ex.getMessage());
+                }
+            }
+            case TEXT -> new TextEntryWindow(owner, TextEntryStorageAdapter.application());
+            case ADD -> new AddEntryWindow(owner);
+            case HISTORY -> new TransactionHistory(owner);
+            case REPORT -> new FinancialReport(owner);
+            case CATEGORIES -> new MyCategoriesWindow(owner);
+            case GOAL -> new SetSavingsGoal(owner);
+            case ALERTS -> new MyAlertsWindow(owner);
+            default -> { }
+        }
+    }
+
+    private static void focus(Stage stage) {
+        stage.setIconified(false);
+        stage.toFront();
+        stage.requestFocus();
+        Runnable refresh = (Runnable) stage.getProperties().get("expense.navigation.refresh");
+        if (refresh != null) refresh.run();
+    }
+
+    public static void install(Stage stage, Page current) {
+        if (current != null) stage.getProperties().put(PAGE, current);
+        Parent content = stage.getScene().getRoot();
+        FlowPane links = new FlowPane(8, 8);
+        links.setPadding(new Insets(10, 12, 10, 12));
+        links.setId("feature-navigation");
+        for (Page page : Page.values()) {
+            Button button = new Button(page.label);
+            button.setId("nav-" + page.name().toLowerCase(java.util.Locale.ROOT));
+            if (page == Page.RECEIPT || page == Page.TEXT) UiTheme.primary(button);
+            if (page == current) {
+                button.setDisable(true);
+                button.setStyle("-fx-opacity: 1; -fx-border-width: 2;");
+            }
+            button.setOnAction(e -> open(stage, page));
+            links.getChildren().add(button);
+        }
+        // A bounded scroll area keeps the form usable even in a small window.
+        ScrollPane navigation = new ScrollPane(links);
+        navigation.setFitToWidth(true);
+        navigation.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.min(110, links.prefHeight(Math.max(200, navigation.getWidth() - 18)) + 4),
+                navigation.widthProperty()));
+        navigation.setMaxHeight(110);
+        BorderPane shell = new BorderPane();
+        stage.getScene().setRoot(shell);
+        shell.setTop(navigation);
+        shell.setCenter(content);
+    }
+
+    public static void refreshOnFocus(Stage stage, Runnable refresh) {
+        stage.getProperties().put("expense.navigation.refresh", refresh);
+        stage.focusedProperty().addListener((o, old, focused) -> {
+            if (focused) refresh.run();
+        });
+    }
+}

@@ -29,18 +29,10 @@ public class MainMenuWindow extends Application {
 
         Button addEntryButton = new Button("Thêm khoản chi");
         Button textEntryButton = new Button("Nhập bằng câu");
-        textEntryButton.setOnAction(e -> new TextEntryWindow(primaryStage, TextEntryStorageAdapter.application()));
+        textEntryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.TEXT));
         Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
-        receiptButton.setOnAction(e -> {
-            try {
-                new ReceiptConfirmationWindow(primaryStage, ReceiptOcrBindings.forStorage(
-                        java.nio.file.Path.of("spendings.csv"),
-                        ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
-            } catch (Exception ex) {
-                AlertError.showError("Không mở được hóa đơn", ex.getMessage());
-            }
-        });
+        receiptButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.RECEIPT));
         Button receiptSampleButton = new Button("Hóa đơn mẫu (không lưu)");
         receiptSampleButton.setMinWidth(200);
         receiptSampleButton.setOnAction(e -> {
@@ -85,38 +77,44 @@ public class MainMenuWindow extends Application {
 
         // Add Entry Button Action 
 
-        addEntryButton.setOnAction(e -> new AddEntryWindow(primaryStage)); 
+        addEntryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.ADD)); 
 
-        setGoalButton.setOnAction(e -> new SetSavingsGoal(primaryStage)); 
+        setGoalButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.GOAL)); 
 
-		    transactionHistoryButton.setOnAction(e -> new TransactionHistory(primaryStage)); 
+		    transactionHistoryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.HISTORY)); 
 		
-		    financialReportButton.setOnAction(e -> new FinancialReport(primaryStage)); 
+		    financialReportButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.REPORT)); 
 
-        myAlertsButton.setOnAction(e -> new MyAlertsWindow(primaryStage));
+        myAlertsButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.ALERTS));
 
-        myCategoriesButton.setOnAction(e -> new MyCategoriesWindow(primaryStage)); 
+        myCategoriesButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.CATEGORIES)); 
 
 
         VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, textEntryButton, addEntryButton, receiptSampleButton);
         VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton,
                 myCategoriesButton, setGoalButton, myAlertsButton);
-        javafx.scene.layout.HBox cards = new javafx.scene.layout.HBox(16, capture, explore);
-        javafx.scene.layout.HBox.setHgrow(capture, javafx.scene.layout.Priority.ALWAYS);
-        javafx.scene.layout.HBox.setHgrow(explore, javafx.scene.layout.Priority.ALWAYS);
-        capture.setMaxWidth(Double.MAX_VALUE);
-        explore.setMaxWidth(Double.MAX_VALUE);
+        FinancialCalendarPane calendar = new FinancialCalendarPane(primaryStage);
+        VBox sidebar = new VBox(14, capture, explore);
+        sidebar.setPrefWidth(245);
+        sidebar.setMinWidth(220);
+        javafx.scene.layout.HBox dashboard = new javafx.scene.layout.HBox(20, sidebar, calendar);
+        javafx.scene.layout.HBox.setHgrow(calendar, javafx.scene.layout.Priority.ALWAYS);
+        calendar.setMaxWidth(Double.MAX_VALUE);
         UiTheme.primary(receiptButton);
-        Label hint = new Label("Đọc hóa đơn → kiểm tra và sửa → xác nhận lưu. Bạn luôn có thể nhập tay.");
-        hint.setWrapText(true);
-        hint.getStyleClass().add("muted");
-        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu", "Ghi lại khoản chi, theo dõi lịch sử và xem thống kê của bạn."), cards, hint);
-        layout.setPadding(new javafx.geometry.Insets(28));
-        Scene scene = UiTheme.scene(layout, 760, 540);
-        primaryStage.setMinWidth(700);
-        primaryStage.setMinHeight(520);
+        UiTheme.primary(textEntryButton);
+        receiptButton.setMinHeight(48);
+        textEntryButton.setMinHeight(48);
+        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu",
+                "Lịch chi tiêu và những khoảnh khắc mỗi ngày."), dashboard);
+        layout.setPadding(new javafx.geometry.Insets(24));
+        ScrollPane scroll = new ScrollPane(layout);
+        scroll.setFitToWidth(true);
+        Scene scene = UiTheme.scene(scroll, 1280, 900);
+        primaryStage.setMinWidth(1060);
+        primaryStage.setMinHeight(650);
 
-        primaryStage.setScene(scene); 
+        primaryStage.setScene(scene);
+        AppNavigation.refreshOnFocus(primaryStage, calendar::refresh); 
 
         primaryStage.show(); 
 

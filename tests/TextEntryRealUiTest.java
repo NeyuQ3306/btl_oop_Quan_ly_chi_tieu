@@ -71,7 +71,7 @@ public final class TextEntryRealUiTest {
                 javafx.scene.layout.VBox box=(javafx.scene.layout.VBox)field(row,"moneyBox");
                 javafx.scene.layout.HBox chooser=(javafx.scene.layout.HBox)box.getChildren().get(1);
                 ((ComboBox<String>)chooser.getChildren().get(1)).setValue("nghìn");
-                ((Button)chooser.getChildren().get(2)).fire();
+                // Selecting the unit immediately updates the current editor.
                 ((TextField)field(row,"description")).setText("Đổ xăng xe máy");
                 check(!node("text-save",Button.class).isDisabled());
                 check(node("text-total",Label.class).getText().contains("205.000"));
@@ -119,7 +119,7 @@ public final class TextEntryRealUiTest {
                     check(chart.getData().size()==3);
                     check(Math.abs(chart.getData().stream().mapToDouble(javafx.scene.chart.PieChart.Data::getPieValue).sum()-1)<1e-9);
                     String details=((TextArea)view.getScene().lookup(".text-area")).getText();
-                    check(details.contains("35000 VND") && details.contains("50000 VND") && details.contains("120000 VND"));
+                    check(details.contains("35.000đ") && details.contains("50.000đ") && details.contains("120.000đ"));
                     saveView(view,"07-real-chart");
                 }catch(Throwable ex){failure.set(ex);}finally{if(view!=null)view.hide();}
             });
@@ -132,3 +132,4 @@ public final class TextEntryRealUiTest {
         ImageIO.write(SwingFXUtils.fromFXImage(stage.getScene().snapshot(null),null),"png",file);
     }
 }
+

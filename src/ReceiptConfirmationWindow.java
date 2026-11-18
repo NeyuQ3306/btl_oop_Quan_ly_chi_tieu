@@ -44,6 +44,7 @@ public class ReceiptConfirmationWindow {
     private List<String> warningMessages = List.of();
     private Task<?> activeTask;
     private boolean saving;
+    private Path sourcePhoto;
     private boolean validationErrorShown;
 
     private static class Row {
@@ -91,7 +92,7 @@ public class ReceiptConfirmationWindow {
         cancelOcr.setId("receipt-cancel-ocr");
         editor.setId("receipt-editor");
         stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Xác nhận hóa đơn");
 
         Label mode = new Label(bindings.saver() == null
@@ -200,13 +201,14 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             // Child window keeps this OCR editor and all edits alive underneath.
-            new TextEntryWindow(stage, TextEntryStorageAdapter.application());
+            AppNavigation.open(stage, AppNavigation.Page.TEXT);
         });
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
                 mode, editorScroll, totals, statusScroll, new HBox(10, save, close, textEntry, cancelOcr, progress));
         root.setPadding(new Insets(18));
         VBox.setVgrow(editorScroll, Priority.ALWAYS);
         stage.setScene(UiTheme.scene(root, 940, 720));
+        AppNavigation.install(stage, initialDraft == null ? AppNavigation.Page.RECEIPT : null);
         stage.setMinWidth(760);
         stage.setMinHeight(580);
         stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
@@ -219,8 +221,7 @@ public class ReceiptConfirmationWindow {
         }
         updateTotals();
         if (initialDraft != null) load(initialDraft);
-        if (waitForClose) stage.showAndWait();
-        else stage.show();
+        stage.show();
     }
 
     private TableColumn<Row, Row> textColumn(String title,
@@ -300,6 +301,7 @@ public class ReceiptConfirmationWindow {
     }
 
     private void load(ReceiptEditorState data) {
+        sourcePhoto = null;
         validationErrorShown = false;
         requestId = data.requestId() == null ? UUID.randomUUID() : data.requestId();
         merchant.setText(data.merchant() == null ? "" : data.merchant());
@@ -392,8 +394,20 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             ReceiptEditorState frozen = attempt.begin(data);
-            Task<Void> task = new Task<>() {
-                @Override protected Void call() throws Exception { bindings.saver().save(frozen); return null; }
+            Path receiptPhoto = sourcePhoto;
+            Task<String> task = new Task<>() {
+                @Override protected String call() throws Exception {
+                    bindings.saver().save(frozen);
+                    if (receiptPhoto != null) {
+                        try {
+                            CalendarPhotoStore.application().add(frozen.purchaseDate(), frozen.merchant(),
+                                    receiptPhoto, frozen.requestId().toString());
+                        } catch (java.io.IOException | RuntimeException ex) {
+                            return " Các khoản đã lưu, nhưng ảnh chưa lưu được. Hãy thêm ảnh tại lịch chi tiêu.";
+                        }
+                    }
+                    return "";
+                }
             };
             saving = true;
             busy(task, "Đang lưu hóa đơn…");
@@ -401,7 +415,7 @@ public class ReceiptConfirmationWindow {
                 attempt.succeed();
                 idle();
                 save.setDisable(true);
-                status.setText("Đã lưu hóa đơn thành công. Mở lịch sử/thống kê để xem dữ liệu mới.");
+                status.setText("Đã lưu hóa đơn thành công. Mở lịch sử/thống kê để xem dữ liệu mới." + task.getValue());
                 try { bindings.afterSaved().run(); }
                 catch (RuntimeException ex) { status.setText("Đã lưu; chưa làm mới được màn hình. Hãy mở lại lịch sử/thống kê."); }
             });
@@ -467,6 +481,7 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             load(result);
+            sourcePhoto = image.toAbsolutePath();
             status.setText("Đã đọc ảnh. Kết quả OCR có thể sai; kiểm tra và sửa trước khi lưu.");
         });
         task.setOnFailed(e -> {
