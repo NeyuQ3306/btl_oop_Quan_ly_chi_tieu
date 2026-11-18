@@ -118,7 +118,7 @@ public final class TextEntryWindow {
 
     public TextEntryWindow(Stage owner, TextEntryPorts.Bindings ports) {
         this.ports = Objects.requireNonNull(ports);
-        stage.initOwner(owner); stage.initModality(Modality.WINDOW_MODAL);
+        stage.initOwner(owner); stage.initModality(Modality.NONE);
         stage.setTitle("Nhập chi tiêu bằng câu");
         source.setId("text-source"); source.setPrefRowCount(3);
         source.setPromptText("Hôm qua ăn sáng 35k, đổ xăng 50, mua sách 120k");
@@ -139,8 +139,8 @@ public final class TextEntryWindow {
         source.textProperty().addListener((o,a,b) -> update());
         reference.valueProperty().addListener((o,a,b) -> update());
         Button history = new Button("Lịch sử"), report = new Button("Thống kê");
-        history.setOnAction(e -> new TransactionHistory(stage));
-        report.setOnAction(e -> new FinancialReport(stage));
+        history.setOnAction(e -> AppNavigation.open(stage, AppNavigation.Page.HISTORY));
+        report.setOnAction(e -> AppNavigation.open(stage, AppNavigation.Page.REPORT));
         Label mode = new Label(ports.saver() == null
                 ? "Chế độ xem trước: bạn có thể phân tích và sửa. Chức năng lưu chưa sẵn sàng."
                 : "Kiểm tra từng dòng trước khi xác nhận lưu cả nhóm.");
@@ -149,7 +149,8 @@ public final class TextEntryWindow {
                 mode, source, new HBox(10, new Label("Ngày tham chiếu"), reference, parse), table,
                 total, status, new HBox(10, save, history, report));
         root.setPadding(new Insets(20)); VBox.setVgrow(table, Priority.ALWAYS); UiTheme.primary(save);
-        stage.setScene(UiTheme.scene(root, 1200, 760)); stage.setMinWidth(850); stage.setMinHeight(550);
+        stage.setScene(UiTheme.scene(root, 1200, 760));
+        AppNavigation.install(stage, AppNavigation.Page.TEXT); stage.setMinWidth(850); stage.setMinHeight(550);
         stage.setOnCloseRequest(e -> {
             if (busy) { e.consume(); status.setText("Đợi thao tác đang chạy kết thúc."); }
             else if (!attempt.saved() && (!source.getText().isBlank() || !table.getItems().isEmpty()) &&

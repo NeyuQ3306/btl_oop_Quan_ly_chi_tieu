@@ -33,3 +33,11 @@ Các kiểm thử phải chạy trong thư mục tạm riêng, không dùng sổ
 - `TextEntryRealUiTest`: nhập câu, xác nhận đơn vị, lưu thật, chống trùng, lịch sử và biểu đồ. Đã cập nhật thao tác chọn đơn vị tự động và kỳ vọng định dạng tiền theo giao diện hiện hành.
 
 Đã biên dịch Java 21 và chạy các kiểm thử JavaFX không màn hình trên Linux. Cần mở bản này trên laptop Windows trình chiếu để xác nhận kích thước hiển thị và chọn ảnh bằng hộp thoại hệ điều hành.
+
+## Chuyển tính năng khi đang sử dụng
+
+- Các màn hình chính của tính năng có thanh điều hướng: Trang chủ, Hóa đơn OCR, Nhập bằng câu, Thêm khoản chi, Lịch sử, Thống kê, Danh mục, Ngưỡng cảnh báo và Cảnh báo.
+- Cửa sổ tính năng không khóa Trang chủ. Có thể bấm trực tiếp menu chính hoặc dùng thanh điều hướng trong màn hình đang mở.
+- Chuyển tính năng giữ cửa sổ nhập hiện có cùng nội dung đang sửa. Chọn lại một tính năng sẽ đưa cửa sổ đó lên trước, tránh mở trùng. Đóng cửa sổ nhập vẫn là thao tác đóng, không phải lưu bản nháp xuống đĩa.
+- Khi quay lại, lịch, lịch sử, thống kê, danh mục và cảnh báo đọc lại dữ liệu đã lưu. Hai nút OCR và Nhập bằng câu dùng cùng màu xanh dương.
+- `AppNavigationUiTest` chạy trong thư mục tạm: kiểm tra 26 điều kiện về điều hướng, cửa sổ không khóa nhau, giữ nội dung, chống mở trùng và cập nhật lịch sử/biểu đồ.

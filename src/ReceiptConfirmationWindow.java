@@ -92,7 +92,7 @@ public class ReceiptConfirmationWindow {
         cancelOcr.setId("receipt-cancel-ocr");
         editor.setId("receipt-editor");
         stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Xác nhận hóa đơn");
 
         Label mode = new Label(bindings.saver() == null
@@ -201,13 +201,14 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             // Child window keeps this OCR editor and all edits alive underneath.
-            new TextEntryWindow(stage, TextEntryStorageAdapter.application());
+            AppNavigation.open(stage, AppNavigation.Page.TEXT);
         });
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
                 mode, editorScroll, totals, statusScroll, new HBox(10, save, close, textEntry, cancelOcr, progress));
         root.setPadding(new Insets(18));
         VBox.setVgrow(editorScroll, Priority.ALWAYS);
         stage.setScene(UiTheme.scene(root, 940, 720));
+        AppNavigation.install(stage, initialDraft == null ? AppNavigation.Page.RECEIPT : null);
         stage.setMinWidth(760);
         stage.setMinHeight(580);
         stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
@@ -220,8 +221,7 @@ public class ReceiptConfirmationWindow {
         }
         updateTotals();
         if (initialDraft != null) load(initialDraft);
-        if (waitForClose) stage.showAndWait();
-        else stage.show();
+        stage.show();
     }
 
     private TableColumn<Row, Row> textColumn(String title,

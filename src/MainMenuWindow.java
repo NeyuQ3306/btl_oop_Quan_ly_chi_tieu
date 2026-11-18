@@ -29,18 +29,10 @@ public class MainMenuWindow extends Application {
 
         Button addEntryButton = new Button("Thêm khoản chi");
         Button textEntryButton = new Button("Nhập bằng câu");
-        textEntryButton.setOnAction(e -> new TextEntryWindow(primaryStage, TextEntryStorageAdapter.application()));
+        textEntryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.TEXT));
         Button receiptButton = new Button("Hóa đơn (OCR / nhập tay)");
         receiptButton.setMinWidth(200);
-        receiptButton.setOnAction(e -> {
-            try {
-                new ReceiptConfirmationWindow(primaryStage, ReceiptOcrBindings.forStorage(
-                        java.nio.file.Path.of("spendings.csv"),
-                        ReceiptStorageAdapter.categories(java.nio.file.Path.of("categories.txt")), () -> { }));
-            } catch (Exception ex) {
-                AlertError.showError("Không mở được hóa đơn", ex.getMessage());
-            }
-        });
+        receiptButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.RECEIPT));
         Button receiptSampleButton = new Button("Hóa đơn mẫu (không lưu)");
         receiptSampleButton.setMinWidth(200);
         receiptSampleButton.setOnAction(e -> {
@@ -85,17 +77,17 @@ public class MainMenuWindow extends Application {
 
         // Add Entry Button Action 
 
-        addEntryButton.setOnAction(e -> new AddEntryWindow(primaryStage)); 
+        addEntryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.ADD)); 
 
-        setGoalButton.setOnAction(e -> new SetSavingsGoal(primaryStage)); 
+        setGoalButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.GOAL)); 
 
-		    transactionHistoryButton.setOnAction(e -> new TransactionHistory(primaryStage)); 
+		    transactionHistoryButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.HISTORY)); 
 		
-		    financialReportButton.setOnAction(e -> new FinancialReport(primaryStage)); 
+		    financialReportButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.REPORT)); 
 
-        myAlertsButton.setOnAction(e -> new MyAlertsWindow(primaryStage));
+        myAlertsButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.ALERTS));
 
-        myCategoriesButton.setOnAction(e -> new MyCategoriesWindow(primaryStage)); 
+        myCategoriesButton.setOnAction(e -> AppNavigation.open(primaryStage, AppNavigation.Page.CATEGORIES)); 
 
 
         VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, textEntryButton, addEntryButton, receiptSampleButton);
@@ -120,11 +112,9 @@ public class MainMenuWindow extends Application {
         Scene scene = UiTheme.scene(scroll, 1280, 900);
         primaryStage.setMinWidth(1060);
         primaryStage.setMinHeight(650);
-        primaryStage.focusedProperty().addListener((o, old, focused) -> {
-            if (focused) calendar.refresh();
-        });
 
-        primaryStage.setScene(scene); 
+        primaryStage.setScene(scene);
+        AppNavigation.refreshOnFocus(primaryStage, calendar::refresh); 
 
         primaryStage.show(); 
 

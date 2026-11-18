@@ -28,9 +28,6 @@ public final class UiTheme {
         .button.primary { -fx-background-color: #1d4ed8; -fx-border-color: #1d4ed8;
             -fx-text-fill: white; -fx-font-weight: bold; }
         .button.primary:hover { -fx-background-color: #163da8; }
-        .button.primary.feature-text { -fx-background-color: #6d28d9; -fx-border-color: #6d28d9; }
-        .button.primary.feature-text:hover { -fx-background-color: #5b21b6; -fx-border-color: #5b21b6; }
-        .button.primary.feature-text:pressed { -fx-background-color: #4c1d95; }
         .button.danger { -fx-text-fill: #a53030; }
         .text-field, .text-area, .combo-box, .date-picker { -fx-background-color: white;
             -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: #cbd7e7; }
