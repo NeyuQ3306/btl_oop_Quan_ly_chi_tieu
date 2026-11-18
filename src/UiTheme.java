@@ -100,6 +100,25 @@ public final class UiTheme {
         .menu-card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dce5f0;
             -fx-border-radius: 10; -fx-padding: 16; -fx-spacing: 10; }
         .menu-card .button { -fx-alignment: center-left; }
+        .finance-calendar { -fx-background-color: white; -fx-background-radius: 16;
+            -fx-padding: 16; -fx-border-color: #dbe6df; -fx-border-radius: 16; }
+        .calendar-month { -fx-font-size: 22px; -fx-font-weight: bold; }
+        .finance-metric { -fx-background-color: #eef6f1; -fx-padding: 12; -fx-background-radius: 12; }
+        .metric-caption { -fx-text-fill: #426451; -fx-font-size: 11px; }
+        .metric-value { -fx-text-fill: #20543c; -fx-font-size: 23px; -fx-font-weight: bold; }
+        .calendar-weekday { -fx-font-weight: bold; -fx-text-fill: #5e776a; -fx-padding: 4; }
+        .finance-day { -fx-background-color: #f8faf9; -fx-border-color: #e0e8e3;
+            -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 6; -fx-alignment: top-left; }
+        .finance-day:hover { -fx-border-color: #367a58; -fx-background-color: #e8f1ec; }
+        .spend-low { -fx-background-color: #e1f1e6; }
+        .spend-medium { -fx-background-color: #fff0d9; }
+        .spend-high { -fx-background-color: #fbe0df; }
+        .finance-today { -fx-border-color: #246a48; -fx-border-width: 2; }
+        .calendar-date { -fx-font-weight: bold; -fx-font-size: 14px; }
+        .calendar-money { -fx-font-size: 11px; -fx-font-weight: bold; }
+        .photo-badge { -fx-font-size: 10px; -fx-text-fill: #355b44; }
+        .finance-day .muted { -fx-font-size: 11px; }
+        .calendar-entry { -fx-padding: 12; -fx-border-color: transparent transparent #e1e8e3 transparent; }
         """;
     private static final String STYLESHEET = "data:text/css;base64," + Base64.getEncoder()
             .encodeToString(CSS.getBytes(StandardCharsets.UTF_8));

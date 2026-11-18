@@ -101,20 +101,25 @@ public class MainMenuWindow extends Application {
         VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, textEntryButton, addEntryButton, receiptSampleButton);
         VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton,
                 myCategoriesButton, setGoalButton, myAlertsButton);
-        javafx.scene.layout.HBox cards = new javafx.scene.layout.HBox(16, capture, explore);
-        javafx.scene.layout.HBox.setHgrow(capture, javafx.scene.layout.Priority.ALWAYS);
-        javafx.scene.layout.HBox.setHgrow(explore, javafx.scene.layout.Priority.ALWAYS);
-        capture.setMaxWidth(Double.MAX_VALUE);
-        explore.setMaxWidth(Double.MAX_VALUE);
+        FinancialCalendarPane calendar = new FinancialCalendarPane(primaryStage);
+        VBox sidebar = new VBox(14, capture, explore);
+        sidebar.setPrefWidth(245);
+        sidebar.setMinWidth(220);
+        javafx.scene.layout.HBox dashboard = new javafx.scene.layout.HBox(20, sidebar, calendar);
+        javafx.scene.layout.HBox.setHgrow(calendar, javafx.scene.layout.Priority.ALWAYS);
+        calendar.setMaxWidth(Double.MAX_VALUE);
         UiTheme.primary(receiptButton);
-        Label hint = new Label("Đọc hóa đơn → kiểm tra và sửa → xác nhận lưu. Bạn luôn có thể nhập tay.");
-        hint.setWrapText(true);
-        hint.getStyleClass().add("muted");
-        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu", "Ghi lại khoản chi, theo dõi lịch sử và xem thống kê của bạn."), cards, hint);
-        layout.setPadding(new javafx.geometry.Insets(28));
-        Scene scene = UiTheme.scene(layout, 760, 540);
-        primaryStage.setMinWidth(700);
-        primaryStage.setMinHeight(520);
+        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu",
+                "Lịch chi tiêu và những khoảnh khắc mỗi ngày."), dashboard);
+        layout.setPadding(new javafx.geometry.Insets(24));
+        ScrollPane scroll = new ScrollPane(layout);
+        scroll.setFitToWidth(true);
+        Scene scene = UiTheme.scene(scroll, 1280, 900);
+        primaryStage.setMinWidth(1060);
+        primaryStage.setMinHeight(650);
+        primaryStage.focusedProperty().addListener((o, old, focused) -> {
+            if (focused) calendar.refresh();
+        });
 
         primaryStage.setScene(scene); 
 
