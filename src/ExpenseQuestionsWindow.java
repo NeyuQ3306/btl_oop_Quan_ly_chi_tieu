@@ -55,6 +55,7 @@ public final class ExpenseQuestionsWindow {
             date.setPrefWidth(145);
         }
         threshold.setPromptText("Ví dụ 500.000");
+        VietnameseControls.categories(category);
         category.setValue(ALL);
         filters.getStyleClass().add("filter-panel");
         summary.getStyleClass().add("summary-card");
