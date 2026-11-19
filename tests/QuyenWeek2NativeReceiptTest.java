@@ -57,7 +57,9 @@ public final class QuyenWeek2NativeReceiptTest extends Application {
         // Sửa điều khiển đang hiển thị, không phản chiếu Row riêng của ứng dụng.
         return table().lookupAll(".table-cell").stream().filter(n -> n instanceof TableCell<?, ?>)
                 .map(n -> (TableCell<?, ?>) n).filter(c -> c.getIndex() == 0)
-                .map(TableCell::getGraphic).filter(n -> n instanceof TextField)
+                .map(TableCell::getGraphic)
+                .map(node -> node instanceof javafx.scene.layout.StackPane ? node.lookup(".text-field") : node)
+                .filter(n -> n instanceof TextField)
                 .map(n -> (TextField) n).filter(f -> title.equals(f.getAccessibleText()))
                 .findFirst().orElseThrow();
     }
