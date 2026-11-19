@@ -98,8 +98,11 @@ public class MainMenuWindow extends Application {
         myCategoriesButton.setOnAction(e -> new MyCategoriesWindow(primaryStage)); 
 
 
+        Button questionsButton = new Button("Hỏi đáp chi tiêu");
+        questionsButton.setOnAction(e -> new ExpenseQuestionsWindow(primaryStage));
+
         VBox capture = menuCard("NHẬP CHI TIÊU", receiptButton, textEntryButton, addEntryButton, receiptSampleButton);
-        VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton,
+        VBox explore = menuCard("THEO DÕI & THIẾT LẬP", transactionHistoryButton, financialReportButton, questionsButton,
                 myCategoriesButton, setGoalButton, myAlertsButton);
         javafx.scene.layout.HBox cards = new javafx.scene.layout.HBox(16, capture, explore);
         javafx.scene.layout.HBox.setHgrow(capture, javafx.scene.layout.Priority.ALWAYS);
