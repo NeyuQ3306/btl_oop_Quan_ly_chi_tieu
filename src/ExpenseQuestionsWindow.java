@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -46,7 +47,12 @@ public final class ExpenseQuestionsWindow {
     private final StackPane details = new StackPane();
     private final TextField freeQuestion = new TextField();
     private final Label interpreted = new Label();
+    private record Answer(ExpenseQuestionModel.Query query, String source) { }
+
     private ExpenseQuestionModel.Query freeQuery;
+    private String answerSource = "";
+    private Task<Answer> pending;
+    private final Button ask = new Button("Hỏi");
     private final ToggleGroup choices = new ToggleGroup();
 
     public ExpenseQuestionsWindow(Stage owner) {
@@ -82,7 +88,8 @@ public final class ExpenseQuestionsWindow {
             button.setToggleGroup(choices);
             button.setUserData(question);
             button.setOnAction(e -> {
-                if (freeQuery != null) {
+                if (pending != null || freeQuery != null || !interpreted.getText().isEmpty()) {
+                    cancelQuestion();
                     freeQuery = null;
                     interpreted.setText("");
                     showFilters();
@@ -95,12 +102,13 @@ public final class ExpenseQuestionsWindow {
         Button refresh = new Button("Xem kết quả");
         UiTheme.primary(refresh);
         refresh.setOnAction(e -> {
+            cancelQuestion();
             freeQuery = null;
             interpreted.setText("");
             showResult();
         });
         Button close = new Button("Đóng");
-        close.setOnAction(e -> view.close());
+        close.setOnAction(e -> { cancelQuestion(); view.close(); });
         presetControls.getChildren().addAll(filters, refresh);
         VBox result = new VBox(12, presetControls, summary, details);
         VBox.setVgrow(details, Priority.ALWAYS);
@@ -111,7 +119,6 @@ public final class ExpenseQuestionsWindow {
         header.setAlignment(Pos.CENTER);
         freeQuestion.setId("expense-free-question");
         freeQuestion.setPromptText("Ví dụ: Tháng này có khoản ăn uống nào trên nửa triệu không?");
-        Button ask = new Button("Hỏi");
         UiTheme.primary(ask);
         ask.setOnAction(e -> askFreeQuestion());
         freeQuestion.setOnAction(e -> askFreeQuestion());
@@ -132,6 +139,7 @@ public final class ExpenseQuestionsWindow {
                 if (old != null) choices.selectToggle(old);
                 return;
             }
+            cancelQuestion();
             freeQuery = null;
             interpreted.setText("");
             for (Toggle toggle : choices.getToggles()) {
@@ -171,21 +179,77 @@ public final class ExpenseQuestionsWindow {
     }
 
     private void askFreeQuestion() {
-        try {
-            freeQuery = ExpenseQuestionModel.parse(freeQuestion.getText(), LocalDate.now());
+        if (pending != null) return;
+        String question = freeQuestion.getText().strip();
+        if (question.isEmpty() || question.length() > 500) {
+            cancelQuestion();
+            freeQuery = null;
+            showFilters();
+            details.getChildren().clear();
+            summary.setText("Cần làm rõ câu hỏi");
+            interpreted.setText("Hãy nhập câu hỏi từ 1 đến 500 ký tự.");
+            return;
+        }
+        LocalDate today = LocalDate.now();
+        Task<Answer> task = new Task<>() {
+            @Override protected Answer call() throws InterruptedException {
+                try {
+                    return new Answer(OllamaExpenseQuestions.ask(question, today), "Qwen3 4B · Ollama");
+                } catch (java.io.IOException ex) {
+                    return new Answer(ExpenseQuestionModel.parse(question, today), "Bộ nhận diện dự phòng · Ollama không khả dụng");
+                }
+            }
+        };
+        pending = task;
+        ask.setDisable(true);
+        freeQuestion.setDisable(true);
+        freeQuery = null;
+        interpreted.setText("Đang hỏi Qwen3 4B trên máy…");
+        summary.setText("Đang phân tích câu hỏi");
+        details.getChildren().clear();
+        task.setOnSucceeded(e -> {
+            if (pending != task) return;
+            pending = null;
+            ask.setDisable(false);
+            freeQuestion.setDisable(false);
+            Answer answer = task.getValue();
+            if (answer.query() == null) {
+                showFilters();
+                summary.setText("Cần làm rõ câu hỏi");
+                interpreted.setText("Qwen3 chưa xác định được yêu cầu. Thử nêu rõ khoảng ngày, danh mục hoặc mức tiền.");
+                return;
+            }
+            freeQuery = answer.query();
+            answerSource = answer.source();
             presetControls.setVisible(false);
             presetControls.setManaged(false);
             showResult();
-        } catch (IllegalArgumentException ex) {
-            freeQuery = null;
-            details.getChildren().clear();
+        });
+        task.setOnFailed(e -> {
+            if (pending != task) return;
+            pending = null;
+            ask.setDisable(false);
+            freeQuestion.setDisable(false);
             showFilters();
             summary.setText("Cần làm rõ câu hỏi");
-            interpreted.setText(ex.getMessage());
+            interpreted.setText("Bộ nhận diện dự phòng · " + task.getException().getMessage());
+        });
+        Thread worker = new Thread(task, "expense-question-ollama");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void cancelQuestion() {
+        if (pending != null) {
+            pending.cancel(true);
+            pending = null;
         }
+        ask.setDisable(false);
+        freeQuestion.setDisable(false);
     }
 
     private void showResult() {
+        if (pending != null) return;
         details.getChildren().clear();
         try {
             List<ExpenseViewSupport.Entry> all = ExpenseViewSupport.load();
@@ -241,7 +305,7 @@ public final class ExpenseQuestionsWindow {
         String scope = query.category() == null ? ALL : VietnameseText.category(query.category());
         String range = query.baseline() == null
                 ? " · " + query.from().format(DATE) + " – " + query.to().format(DATE) : "";
-        interpreted.setText("Đã hiểu · " + operation + " · " + scope + range);
+        interpreted.setText(answerSource + " · " + operation + " · " + scope + range);
         if (query.intent() == ExpenseQuestionModel.Intent.COMPARE) {
             showComparison(all, month, query.baseline(), query.category());
             return;
