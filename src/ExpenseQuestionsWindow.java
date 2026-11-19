@@ -41,8 +41,12 @@ public final class ExpenseQuestionsWindow {
     private final ComboBox<String> category = new ComboBox<>();
     private final TextField threshold = new TextField("500000");
     private final FlowPane filters = new FlowPane(10, 8);
+    private final VBox presetControls = new VBox(10);
     private final Label summary = new Label();
     private final StackPane details = new StackPane();
+    private final TextField freeQuestion = new TextField();
+    private final Label interpreted = new Label();
+    private ExpenseQuestionModel.Query freeQuery;
     private final ToggleGroup choices = new ToggleGroup();
 
     public ExpenseQuestionsWindow(Stage owner) {
@@ -77,22 +81,49 @@ public final class ExpenseQuestionsWindow {
             button.setMaxWidth(Double.MAX_VALUE);
             button.setToggleGroup(choices);
             button.setUserData(question);
+            button.setOnAction(e -> {
+                if (freeQuery != null) {
+                    freeQuery = null;
+                    interpreted.setText("");
+                    showFilters();
+                    showResult();
+                }
+            });
             questions.getChildren().add(button);
         }
         questions.getStyleClass().add("filter-panel");
         Button refresh = new Button("Xem kết quả");
         UiTheme.primary(refresh);
-        refresh.setOnAction(e -> showResult());
+        refresh.setOnAction(e -> {
+            freeQuery = null;
+            interpreted.setText("");
+            showResult();
+        });
         Button close = new Button("Đóng");
         close.setOnAction(e -> view.close());
-        VBox result = new VBox(12, filters, refresh, summary, details);
+        presetControls.getChildren().addAll(filters, refresh);
+        VBox result = new VBox(12, presetControls, summary, details);
         VBox.setVgrow(details, Priority.ALWAYS);
         HBox body = new HBox(16, questions, result);
         HBox.setHgrow(result, Priority.ALWAYS);
         VBox header = UiTheme.heading("Hỏi đáp chi tiêu",
                 "Chọn một câu hỏi để xem kết quả từ các khoản chi đã lưu.");
         header.setAlignment(Pos.CENTER);
-        VBox root = new VBox(12, header, body, close);
+        freeQuestion.setId("expense-free-question");
+        freeQuestion.setPromptText("Ví dụ: Tháng này có khoản ăn uống nào trên nửa triệu không?");
+        Button ask = new Button("Hỏi");
+        UiTheme.primary(ask);
+        ask.setOnAction(e -> askFreeQuestion());
+        freeQuestion.setOnAction(e -> askFreeQuestion());
+        HBox input = new HBox(8, freeQuestion, ask);
+        HBox.setHgrow(freeQuestion, Priority.ALWAYS);
+        interpreted.setWrapText(true);
+        interpreted.getStyleClass().add("muted");
+        interpreted.visibleProperty().bind(interpreted.textProperty().isNotEmpty());
+        interpreted.managedProperty().bind(interpreted.visibleProperty());
+        VBox freeForm = new VBox(6, new Label("Hỏi bằng tiếng Việt"), input, interpreted);
+        freeForm.getStyleClass().add("filter-panel");
+        VBox root = new VBox(12, header, freeForm, body, close);
         root.setPadding(new Insets(20));
         VBox.setVgrow(body, Priority.ALWAYS);
 
@@ -101,6 +132,8 @@ public final class ExpenseQuestionsWindow {
                 if (old != null) choices.selectToggle(old);
                 return;
             }
+            freeQuery = null;
+            interpreted.setText("");
             for (Toggle toggle : choices.getToggles()) {
                 ToggleButton button = (ToggleButton) toggle;
                 button.setStyle(button == selected
@@ -119,6 +152,8 @@ public final class ExpenseQuestionsWindow {
 
     private void showFilters() {
         filters.getChildren().clear();
+        presetControls.setVisible(true);
+        presetControls.setManaged(true);
         if (question() == Question.COMPARE) {
             filters.getChildren().addAll(field("Tháng cần xem (chọn ngày bất kỳ)", current),
                     field("Tháng đối chiếu (chọn ngày bất kỳ)", previous));
@@ -135,12 +170,31 @@ public final class ExpenseQuestionsWindow {
         return field;
     }
 
+    private void askFreeQuestion() {
+        try {
+            freeQuery = ExpenseQuestionModel.parse(freeQuestion.getText(), LocalDate.now());
+            presetControls.setVisible(false);
+            presetControls.setManaged(false);
+            showResult();
+        } catch (IllegalArgumentException ex) {
+            freeQuery = null;
+            details.getChildren().clear();
+            showFilters();
+            summary.setText("Cần làm rõ câu hỏi");
+            interpreted.setText(ex.getMessage());
+        }
+    }
+
     private void showResult() {
         details.getChildren().clear();
         try {
             List<ExpenseViewSupport.Entry> all = ExpenseViewSupport.load();
+            if (freeQuery != null) {
+                showFreeResult(all, freeQuery);
+                return;
+            }
             if (question() == Question.COMPARE) {
-                showComparison(all);
+                showComparison(all, YearMonth.from(current.getValue()), YearMonth.from(previous.getValue()), null);
                 return;
             }
             String selected = category.getValue();
@@ -158,24 +212,54 @@ public final class ExpenseQuestionsWindow {
                 case LARGEST -> rows.stream().min(BY_AMOUNT).stream().toList();
                 default -> rows.stream().sorted(Comparator.comparing(ExpenseViewSupport.Entry::date).reversed()).toList();
             };
-            summary.setText(rows.isEmpty() ? "Không có giao dịch phù hợp."
-                    : rows.size() + " giao dịch · " + ExpenseViewSupport.money(ExpenseViewSupport.total(rows)));
-            details.getChildren().setAll(table(rows,
-                    column("Ngày", entry -> entry.date().format(DATE)),
-                    column("Ghi chú", ExpenseViewSupport.Entry::notes),
-                    column("Danh mục", entry -> VietnameseText.category(entry.category())),
-                    column("Số tiền", entry -> ExpenseViewSupport.money(entry.amount()))));
+            showTransactions(rows);
         } catch (RuntimeException ex) {
             summary.setText("Không thể hiển thị kết quả. " + ex.getMessage());
         }
     }
 
-    private void showComparison(List<ExpenseViewSupport.Entry> all) {
-        YearMonth month = YearMonth.from(current.getValue());
-        YearMonth baseline = YearMonth.from(previous.getValue());
+    private void showTransactions(List<ExpenseViewSupport.Entry> rows) {
+        summary.setText(rows.isEmpty() ? "Không có giao dịch phù hợp."
+                : rows.size() + " giao dịch · " + ExpenseViewSupport.money(ExpenseViewSupport.total(rows)));
+        details.getChildren().setAll(table(rows,
+                column("Ngày", entry -> entry.date().format(DATE)),
+                column("Ghi chú", ExpenseViewSupport.Entry::notes),
+                column("Danh mục", entry -> VietnameseText.category(entry.category())),
+                column("Số tiền", entry -> ExpenseViewSupport.money(entry.amount()))));
+    }
+
+    private void showFreeResult(List<ExpenseViewSupport.Entry> all, ExpenseQuestionModel.Query query) {
+        var month = YearMonth.from(query.from());
+        String operation = switch (query.intent()) {
+            case TOTAL -> "Tổng chi";
+            case ABOVE -> "Khoản có số tiền " + (query.inclusive() ? "từ " : "trên ")
+                    + ExpenseViewSupport.money(query.threshold()) + (query.inclusive() ? " trở lên" : "");
+            case LARGEST -> "Khoản chi lớn nhất";
+            case COMPARE -> "So sánh " + month.format(MONTH) + " với " + query.baseline().format(MONTH);
+        };
+        String scope = query.category() == null ? ALL : VietnameseText.category(query.category());
+        String range = query.baseline() == null
+                ? " · " + query.from().format(DATE) + " – " + query.to().format(DATE) : "";
+        interpreted.setText("Đã hiểu · " + operation + " · " + scope + range);
+        if (query.intent() == ExpenseQuestionModel.Intent.COMPARE) {
+            showComparison(all, month, query.baseline(), query.category());
+            return;
+        }
+        var rows = ExpenseViewSupport.filter(all, query.from(), query.to(), query.category(), null);
+        rows = switch (query.intent()) {
+            case ABOVE -> rows.stream().filter(row -> row.amount().compareTo(query.threshold())
+                    >= (query.inclusive() ? 0 : 1)).sorted(BY_AMOUNT).toList();
+            case LARGEST -> rows.stream().min(BY_AMOUNT).stream().toList();
+            default -> rows.stream().sorted(Comparator.comparing(ExpenseViewSupport.Entry::date).reversed()).toList();
+        };
+        showTransactions(rows);
+    }
+
+    private void showComparison(List<ExpenseViewSupport.Entry> all, YearMonth month,
+                                YearMonth baseline, String selectedCategory) {
         if (month.equals(baseline)) throw new IllegalArgumentException("Hãy chọn hai tháng khác nhau.");
-        List<ExpenseViewSupport.Entry> currentRows = ExpenseViewSupport.filter(all, month.atDay(1), month.atEndOfMonth(), null, null);
-        List<ExpenseViewSupport.Entry> previousRows = ExpenseViewSupport.filter(all, baseline.atDay(1), baseline.atEndOfMonth(), null, null);
+        List<ExpenseViewSupport.Entry> currentRows = ExpenseViewSupport.filter(all, month.atDay(1), month.atEndOfMonth(), selectedCategory, null);
+        List<ExpenseViewSupport.Entry> previousRows = ExpenseViewSupport.filter(all, baseline.atDay(1), baseline.atEndOfMonth(), selectedCategory, null);
         List<Increase> rows = increases(currentRows, previousRows);
         summary.setText(rows.isEmpty() ? "Không có danh mục tăng chi trong hai tháng đã chọn."
                 : rows.size() + " danh mục tăng chi · " + month.format(MONTH) + " so với " + baseline.format(MONTH));
