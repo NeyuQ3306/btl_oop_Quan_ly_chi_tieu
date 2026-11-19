@@ -181,8 +181,8 @@ public class TrungWeek1UiTest extends Application {
                     ? java.time.LocalDate.of(2026,10,1) : java.time.LocalDate.of(2026,10,31));
             }
             button(stage, "Lọc / Làm mới").fire();
-            TextArea breakdown = (TextArea)stage.getScene().lookup(".text-area");
-            check(breakdown.getText().contains("Ăn uống: 65.000đ") && breakdown.getText().contains("Học tập: 30.000đ"), "report agrees with receipt allocation");
+            TextArea breakdown = (TextArea)stage.getScene().lookup("#report-category-breakdown");
+            check(breakdown.getText().contains("Ăn uống: 65.000đ") && breakdown.getText().contains("Học tập: 30.000đ"), "report agrees with receipt allocation: " + breakdown.getText());
             capture(stage, "04-report-october.png");
             stage.hide();
             later(this::manualEntry);
@@ -284,7 +284,7 @@ public class TrungWeek1UiTest extends Application {
     private void realReport() {
         later(() -> {
             Stage stage=find("Thống kê chi tiêu");
-            TextArea totals=(TextArea)stage.getScene().lookup(".text-area");
+            TextArea totals=(TextArea)stage.getScene().lookup("#report-category-breakdown");
             check(totals.getText().contains("Ăn uống: 80.000đ") && totals.getText().contains("Gia dụng: 120.000đ"), "real receipt categories refreshed in report");
             check(totals.getText().contains("Đồ ăn, thức uống: 12.500,5đ"), "manual spending included in report");
             capture(stage,"09-report-real.png");

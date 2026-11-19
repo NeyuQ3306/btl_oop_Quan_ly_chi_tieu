@@ -68,6 +68,7 @@ public class FinancialReport {
         total.setAlignment(Pos.CENTER);
         total.setWrapText(true);
         total.getStyleClass().add("summary-card");
+        breakdown.setId("report-category-breakdown");
         breakdown.setEditable(false);
         breakdown.setPrefRowCount(4);
         breakdown.setMinHeight(100);
