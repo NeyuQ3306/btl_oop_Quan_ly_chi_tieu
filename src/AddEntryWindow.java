@@ -13,7 +13,7 @@ public class AddEntryWindow {
     public AddEntryWindow(Stage parentStage) {
         Stage stage = new Stage();
         stage.initOwner(parentStage);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Thêm khoản chi");
         DatePicker date = new DatePicker();
         date.setId("entry-date");
@@ -111,7 +111,8 @@ public class AddEntryWindow {
             } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
         });
         stage.setScene(UiTheme.scene(root, 500, 440));
-        stage.showAndWait();
+        AppNavigation.install(stage, AppNavigation.Page.ADD);
+        stage.show();
     }
 }
 

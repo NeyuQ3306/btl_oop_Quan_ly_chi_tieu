@@ -20,7 +20,7 @@ public class MyCategoriesWindow {
     public MyCategoriesWindow(Stage parentStage) {
         Stage stage = new Stage();
         stage.initOwner(parentStage);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Quản lý danh mục");
         categories.setId("categories-list");
         categories.setCellFactory(list -> VietnameseControls.categoryCell());
@@ -39,8 +39,10 @@ public class MyCategoriesWindow {
         root.setPadding(new Insets(16));
         VBox.setVgrow(categories, Priority.ALWAYS);
         stage.setScene(UiTheme.scene(root, 400, 450));
+        AppNavigation.install(stage, AppNavigation.Page.CATEGORIES);
+        AppNavigation.refreshOnFocus(stage, this::reload);
         reload();
-        stage.showAndWait();
+        stage.show();
     }
 
     private void reload() {

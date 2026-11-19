@@ -49,7 +49,7 @@ public final class ExpenseQuestionsWindow {
     public ExpenseQuestionsWindow(Stage owner) {
         Stage stage = new Stage();
         stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Hỏi đáp chi tiêu");
         for (DatePicker date : List.of(from, to, current, previous)) {
             UiDateFormat.apply(date);
@@ -117,7 +117,9 @@ public final class ExpenseQuestionsWindow {
         stage.setMinWidth(850);
         stage.setMinHeight(530);
         stage.setScene(UiTheme.scene(root, 1000, 620));
-        stage.showAndWait();
+        AppNavigation.install(stage, AppNavigation.Page.QUESTIONS);
+        AppNavigation.refreshOnFocus(stage, this::showResult);
+        stage.show();
     }
 
     private Question question() { return (Question) choices.getSelectedToggle().getUserData(); }

@@ -24,7 +24,7 @@ public class TransactionHistory {
     public TransactionHistory(Stage owner) {
         Stage stage = new Stage();
         stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Lịch sử chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
@@ -64,8 +64,10 @@ public class TransactionHistory {
         stage.setMinWidth(780);
         stage.setMinHeight(580);
         stage.setScene(UiTheme.scene(root, 940, 580));
+        AppNavigation.install(stage, AppNavigation.Page.HISTORY);
+        AppNavigation.refreshOnFocus(stage, this::reload);
         reload();
-        stage.showAndWait();
+        stage.show();
     }
 
     private static <T> TableColumn<ExpenseViewSupport.Entry, T> column(String name,

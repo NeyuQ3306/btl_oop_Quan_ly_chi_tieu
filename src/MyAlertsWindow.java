@@ -21,13 +21,13 @@ public class MyAlertsWindow {
     public MyAlertsWindow(Stage parentStage) {
         Stage stage = new Stage();
         stage.initOwner(parentStage);
-        stage.initModality(Modality.APPLICATION_MODAL);
+        stage.initModality(Modality.NONE);
         stage.setTitle("Tình hình chi tiêu");
         period.getItems().addAll("Toàn bộ lịch sử", "Tháng này", "Tháng trước");
         period.getSelectionModel().selectFirst();
         period.setOnAction(e -> refresh());
         Button settings = new Button("⚙  Điều chỉnh ngưỡng");
-        settings.setOnAction(e -> { new SetSavingsGoal(stage); refresh(); });
+        settings.setOnAction(e -> { AppNavigation.open(stage, AppNavigation.Page.GOAL); });
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox filters = new HBox(12, period, spacer, settings);
@@ -44,7 +44,9 @@ public class MyAlertsWindow {
         scroll.setFitToWidth(true);
         refresh();
         stage.setScene(UiTheme.scene(scroll, 680, 590));
-        stage.showAndWait();
+        AppNavigation.install(stage, AppNavigation.Page.ALERTS);
+        AppNavigation.refreshOnFocus(stage, this::refresh);
+        stage.show();
     }
 
     private void refresh() {
