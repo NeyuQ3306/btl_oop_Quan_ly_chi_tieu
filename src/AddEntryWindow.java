@@ -3,7 +3,6 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -11,10 +10,7 @@ import javafx.stage.Stage;
 
 public class AddEntryWindow {
     public AddEntryWindow(Stage parentStage) {
-        Stage stage = new Stage();
-        stage.initOwner(parentStage);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Thêm khoản chi");
+        FeatureView view = new FeatureView(parentStage, AppNavigation.Page.ADD, "Thêm khoản chi");
         DatePicker date = new DatePicker();
         date.setId("entry-date");
         UiDateFormat.apply(date);
@@ -45,7 +41,7 @@ public class AddEntryWindow {
                 new Label("Số tiền (VND)"), MoneyFields.display(amount), new Label("Ghi chú"), notes);
         VBox root = new VBox(12, form, status, save);
         root.setPadding(new Insets(18));
-        stage.setOnCloseRequest(e -> {
+        view.onClose(e -> {
             if (form.isDisabled()) { e.consume(); status.setText("Đang lưu; hãy đợi kết quả trước khi đóng."); }
         });
         save.setOnAction(e -> {
@@ -103,16 +99,14 @@ public class AddEntryWindow {
                     notice.setContentText(message);
                     VietnameseControls.buttons(notice);
                     notice.show();
-                    stage.hide();
+                    view.close();
                 });
                 Thread worker = new Thread(task, "manual-entry-save");
                 worker.setDaemon(true);
                 worker.start();
             } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
         });
-        stage.setScene(UiTheme.scene(root, 500, 440));
-        AppNavigation.install(stage, AppNavigation.Page.ADD);
-        stage.show();
+        view.show(root, 500, 440);
     }
 }
 

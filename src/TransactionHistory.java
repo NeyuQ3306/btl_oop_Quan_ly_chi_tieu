@@ -12,7 +12,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class TransactionHistory {
@@ -22,10 +21,7 @@ public class TransactionHistory {
     private final Button export = new Button("Xuất kết quả đang hiển thị");
 
     public TransactionHistory(Stage owner) {
-        Stage stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Lịch sử chi tiêu");
+        FeatureView view = new FeatureView(owner, AppNavigation.Page.HISTORY, "Lịch sử chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
         table.getStyleClass().add("history-table");
@@ -42,9 +38,9 @@ public class TransactionHistory {
         table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 280, Pos.CENTER));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
-        export.setOnAction(e -> export(stage));
+        export.setOnAction(e -> export(view.window()));
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
         summary.setMaxWidth(Double.MAX_VALUE);
         summary.setAlignment(Pos.CENTER);
         summary.setWrapText(true);
@@ -61,13 +57,10 @@ public class TransactionHistory {
         actions.setPadding(new Insets(8, 16, 16, 16));
         VBox root = new VBox(scroll, actions);
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        stage.setMinWidth(780);
-        stage.setMinHeight(580);
-        stage.setScene(UiTheme.scene(root, 940, 580));
-        AppNavigation.install(stage, AppNavigation.Page.HISTORY);
-        AppNavigation.refreshOnFocus(stage, this::reload);
+        
+        view.onRefresh(this::reload);
         reload();
-        stage.show();
+        view.show(root, 940, 580);
     }
 
     private static <T> TableColumn<ExpenseViewSupport.Entry, T> column(String name,
@@ -113,5 +106,4 @@ public class TransactionHistory {
         } catch (Exception ex) { summary.setText("Xuất thất bại: " + ex.getMessage()); }
     }
 }
-
 

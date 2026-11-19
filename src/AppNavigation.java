@@ -1,10 +1,13 @@
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -15,9 +18,62 @@ public final class AppNavigation {
     public enum Page {
         HOME("Trang chủ"), RECEIPT("Hóa đơn OCR"), TEXT("Nhập bằng câu"),
         ADD("Thêm khoản chi"), HISTORY("Lịch sử"), REPORT("Thống kê"), QUESTIONS("Hỏi đáp chi tiêu"),
-        CATEGORIES("Danh mục"), GOAL("Ngưỡng cảnh báo"), ALERTS("Cảnh báo");
+        SAMPLE("Hóa đơn mẫu"), CATEGORIES("Danh mục"), GOAL("Ngưỡng cảnh báo"), ALERTS("Cảnh báo");
         final String label;
         Page(String label) { this.label = label; }
+    }
+
+    private static final String DASHBOARD = "expense.navigation.dashboard";
+
+    static Dashboard dashboard(Stage owner) {
+        return owner == null ? null : (Dashboard) owner.getProperties().get(DASHBOARD);
+    }
+
+    static void mount(Stage owner, StackPane content, Parent calendar, Runnable refreshCalendar) {
+        Dashboard dashboard = new Dashboard(content, calendar, refreshCalendar);
+        owner.getProperties().put(DASHBOARD, dashboard);
+        owner.addEventHandler(javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
+            for (FeatureView view : List.copyOf(dashboard.views.values())) {
+                if (!view.canClose()) {
+                    event.consume();
+                    return;
+                }
+            }
+        });
+    }
+
+    static final class Dashboard {
+        private final StackPane content;
+        private final Parent calendar;
+        private final Runnable refreshCalendar;
+        private final Map<Page, FeatureView> views = new EnumMap<>(Page.class);
+        private Page active = Page.HOME;
+
+        Dashboard(StackPane content, Parent calendar, Runnable refreshCalendar) {
+            this.content = content;
+            this.calendar = calendar;
+            this.refreshCalendar = refreshCalendar;
+        }
+
+        private void showHome() {
+            active = Page.HOME;
+            content.getChildren().setAll(calendar);
+            refreshCalendar.run();
+        }
+
+        boolean contains(Page page, FeatureView view) { return views.get(page) == view; }
+
+        void show(Page page, FeatureView view) {
+            views.put(page, view);
+            active = page;
+            content.getChildren().setAll(view.content());
+            view.refresh();
+        }
+
+        void close(Page page, FeatureView view) {
+            if (!views.remove(page, view)) return;
+            if (active == page) showHome();
+        }
     }
 
     public static Stage home(Stage stage) {
@@ -28,6 +84,18 @@ public final class AppNavigation {
 
     public static void open(Stage from, Page page) {
         Stage owner = home(from);
+        Dashboard dashboard = dashboard(owner);
+        if (dashboard != null) {
+            if (page == Page.HOME) {
+                dashboard.showHome();
+                return;
+            }
+            FeatureView existing = dashboard.views.get(page);
+            if (existing != null) {
+                dashboard.show(page, existing);
+                return;
+            }
+        }
         if (page == Page.HOME) { focus(owner); return; }
         for (Window window : List.copyOf(Window.getWindows())) {
             if (window instanceof Stage stage && home(stage) == owner
@@ -45,6 +113,13 @@ public final class AppNavigation {
                 } catch (Exception ex) {
                     AlertError.showError("Không mở được hóa đơn", ex.getMessage());
                 }
+            }
+            case SAMPLE -> {
+                ReceiptEditorState sample = ReceiptStorageAdapter.toEditor(ReceiptSamples.threeItems());
+                var categories = new java.util.ArrayList<>(List.of("Food", "Education", "Other"));
+                sample.items().stream().map(ReceiptEditorState.Line::category).distinct()
+                        .filter(category -> !categories.contains(category)).forEach(categories::add);
+                new ReceiptConfirmationWindow(owner, new ReceiptUiPorts.Bindings(null, null, categories, null), sample);
             }
             case TEXT -> new TextEntryWindow(owner, TextEntryStorageAdapter.application());
             case ADD -> new AddEntryWindow(owner);

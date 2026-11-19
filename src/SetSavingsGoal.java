@@ -1,10 +1,8 @@
 import java.math.BigDecimal;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class SetSavingsGoal {
@@ -37,12 +35,7 @@ public class SetSavingsGoal {
 
     public SetSavingsGoal(Stage parentStage) {
         
-	Stage savingsStage = new Stage();
-		
-	savingsStage.initOwner(parentStage);
-        savingsStage.initModality(Modality.NONE); 
-
-        savingsStage.setTitle("Đặt ngưỡng cảnh báo");
+	FeatureView view = new FeatureView(parentStage, AppNavigation.Page.GOAL, "Đặt ngưỡng cảnh báo");
 
         Label lblGoal = new Label("Số tiền chính xác");
         TextField txtGoal = new TextField();
@@ -143,7 +136,7 @@ public class SetSavingsGoal {
                 } catch (RuntimeException ex) {
                     AlertError.showError("Mục tiêu đã lưu", "Chưa đọc được chi tiêu: " + ex.getMessage());
                 }
-                savingsStage.close();
+                view.close();
             } catch (NumberFormatException ex) {
                 AlertError.showError("Dữ liệu chưa hợp lệ", "Nhập số tiền như 7500000 hoặc 7.500.000đ.");
             } catch (RuntimeException ex) {
@@ -152,7 +145,7 @@ public class SetSavingsGoal {
         });
         
         Button btnCancel = new Button("Hủy");
-        btnCancel.setOnAction(e -> savingsStage.close());
+        btnCancel.setOnAction(e -> view.close());
 
         UiTheme.primary(btnSave);
         HBox buttonBox = new HBox(10, off, btnCancel, btnSave);
@@ -162,10 +155,7 @@ public class SetSavingsGoal {
         layout.setAlignment(Pos.TOP_LEFT);
         layout.setPadding(new Insets(20));
 
-        Scene scene = UiTheme.scene(layout, 480, 565);
-        savingsStage.setScene(scene);
-        AppNavigation.install(savingsStage, AppNavigation.Page.GOAL);
-        savingsStage.show();
+        view.show(layout, 480, 565);
     }
 }
 

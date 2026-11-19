@@ -8,12 +8,11 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /** Trung's editable text-entry UI. Parser and storage are injected, independently testable. */
 public final class TextEntryWindow {
-    private final Stage stage = new Stage();
+    private final FeatureView view;
     private final TextEntryPorts.Bindings ports;
     private final TextArea source = new TextArea();
     private final DatePicker reference = new DatePicker(LocalDate.now());
@@ -118,8 +117,7 @@ public final class TextEntryWindow {
 
     public TextEntryWindow(Stage owner, TextEntryPorts.Bindings ports) {
         this.ports = Objects.requireNonNull(ports);
-        stage.initOwner(owner); stage.initModality(Modality.NONE);
-        stage.setTitle("Nhập chi tiêu bằng câu");
+        view = new FeatureView(owner, AppNavigation.Page.TEXT, "Nhập chi tiêu bằng câu");
         source.setId("text-source"); source.setPrefRowCount(3);
         source.setPromptText("Hôm qua ăn sáng 35k, đổ xăng 50, mua sách 120k");
         reference.setId("text-reference"); UiDateFormat.apply(reference);
@@ -139,8 +137,8 @@ public final class TextEntryWindow {
         source.textProperty().addListener((o,a,b) -> update());
         reference.valueProperty().addListener((o,a,b) -> update());
         Button history = new Button("Lịch sử"), report = new Button("Thống kê");
-        history.setOnAction(e -> AppNavigation.open(stage, AppNavigation.Page.HISTORY));
-        report.setOnAction(e -> AppNavigation.open(stage, AppNavigation.Page.REPORT));
+        history.setOnAction(e -> AppNavigation.open(view.window(), AppNavigation.Page.HISTORY));
+        report.setOnAction(e -> AppNavigation.open(view.window(), AppNavigation.Page.REPORT));
         Label mode = new Label(ports.saver() == null
                 ? "Chế độ xem trước: bạn có thể phân tích và sửa. Chức năng lưu chưa sẵn sàng."
                 : "Kiểm tra từng dòng trước khi xác nhận lưu cả nhóm.");
@@ -149,15 +147,14 @@ public final class TextEntryWindow {
                 mode, source, new HBox(10, new Label("Ngày tham chiếu"), reference, parse), table,
                 total, status, new HBox(10, save, history, report));
         root.setPadding(new Insets(20)); VBox.setVgrow(table, Priority.ALWAYS); UiTheme.primary(save);
-        stage.setScene(UiTheme.scene(root, 1200, 760));
-        AppNavigation.install(stage, AppNavigation.Page.TEXT); stage.setMinWidth(850); stage.setMinHeight(550);
-        stage.setOnCloseRequest(e -> {
+        
+        view.onClose(e -> {
             if (busy) { e.consume(); status.setText("Đợi thao tác đang chạy kết thúc."); }
             else if (!attempt.saved() && (!source.getText().isBlank() || !table.getItems().isEmpty()) &&
                     !ask(attempt.locked() ? "Lần lưu có thể đã ghi dữ liệu. Nên thử lại cùng bản nháp trước khi đóng. Vẫn đóng?"
                             : "Đóng sẽ bỏ bản nháp nhập câu chưa lưu. Vẫn đóng?")) e.consume();
         });
-        update(); stage.show();
+        update(); view.show(root, 1200, 760);
     }
     private Button removeButton(Row row) {
         Button remove = new Button("Xóa dòng");
@@ -254,7 +251,7 @@ public final class TextEntryWindow {
     }
     private boolean ask(String message) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.OK, ButtonType.CANCEL);
-        alert.initOwner(stage); VietnameseControls.buttons(alert); return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+        alert.initOwner(view.window()); VietnameseControls.buttons(alert); return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
     private static void start(Task<?> task) { Thread worker = new Thread(task, "text-entry-worker"); worker.setDaemon(true); worker.start(); }
     private static String reviewLabel(VietnameseExpenseParser.Review review) {

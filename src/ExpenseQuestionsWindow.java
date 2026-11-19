@@ -13,7 +13,6 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.text.TextAlignment;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public final class ExpenseQuestionsWindow {
@@ -47,10 +46,7 @@ public final class ExpenseQuestionsWindow {
     private final ToggleGroup choices = new ToggleGroup();
 
     public ExpenseQuestionsWindow(Stage owner) {
-        Stage stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Hỏi đáp chi tiêu");
+        FeatureView view = new FeatureView(owner, AppNavigation.Page.QUESTIONS, "Hỏi đáp chi tiêu");
         for (DatePicker date : List.of(from, to, current, previous)) {
             UiDateFormat.apply(date);
             date.setEditable(false);
@@ -88,7 +84,7 @@ public final class ExpenseQuestionsWindow {
         UiTheme.primary(refresh);
         refresh.setOnAction(e -> showResult());
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
         VBox result = new VBox(12, filters, refresh, summary, details);
         VBox.setVgrow(details, Priority.ALWAYS);
         HBox body = new HBox(16, questions, result);
@@ -114,12 +110,9 @@ public final class ExpenseQuestionsWindow {
             showResult();
         });
         choices.selectToggle(choices.getToggles().get(0));
-        stage.setMinWidth(850);
-        stage.setMinHeight(530);
-        stage.setScene(UiTheme.scene(root, 1000, 620));
-        AppNavigation.install(stage, AppNavigation.Page.QUESTIONS);
-        AppNavigation.refreshOnFocus(stage, this::showResult);
-        stage.show();
+        
+        view.onRefresh(this::showResult);
+        view.show(root, 1000, 620);
     }
 
     private Question question() { return (Question) choices.getSelectedToggle().getUserData(); }

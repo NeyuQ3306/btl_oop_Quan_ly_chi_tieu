@@ -16,7 +16,6 @@ import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class FinancialReport {
@@ -57,10 +56,7 @@ public class FinancialReport {
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MM/yyyy");
 
     public FinancialReport(Stage owner) {
-        Stage stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Thống kê chi tiêu");
+        FeatureView view = new FeatureView(owner, AppNavigation.Page.REPORT, "Thống kê chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
         chart.setTitle("Chi tiêu theo danh mục — kết quả đang lọc");
@@ -77,7 +73,7 @@ public class FinancialReport {
         breakdown.setMinHeight(100);
         chart.setMinHeight(240);
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
         month.setOnAction(e -> compare());
         baseline.setOnAction(e -> compare());
         comparison.setWrapText(true);
@@ -114,13 +110,10 @@ public class FinancialReport {
         header.setPadding(new Insets(16, 16, 6, 16));
         VBox root = new VBox(header, tabs, actions);
         VBox.setVgrow(tabs, Priority.ALWAYS);
-        stage.setMinWidth(780);
-        stage.setMinHeight(620);
-        stage.setScene(UiTheme.scene(root, 940, 680));
-        AppNavigation.install(stage, AppNavigation.Page.REPORT);
-        AppNavigation.refreshOnFocus(stage, this::reload);
+        
+        view.onRefresh(this::reload);
         reload();
-        stage.show();
+        view.show(root, 940, 680);
     }
 
     private static String percent(BigDecimal value, BigDecimal base) {

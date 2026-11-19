@@ -9,7 +9,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class MyCategoriesWindow {
@@ -18,31 +17,26 @@ public class MyCategoriesWindow {
     private final Label status = new Label();
 
     public MyCategoriesWindow(Stage parentStage) {
-        Stage stage = new Stage();
-        stage.initOwner(parentStage);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Quản lý danh mục");
+        FeatureView view = new FeatureView(parentStage, AppNavigation.Page.CATEGORIES, "Quản lý danh mục");
         categories.setId("categories-list");
         categories.setCellFactory(list -> VietnameseControls.categoryCell());
         categories.setPlaceholder(new Label("Chưa có danh mục. Bấm Thêm để tạo danh mục."));
         status.setId("categories-status");
         status.setWrapText(true);
         Button add = new Button("Thêm");
-        add.setOnAction(e -> { new AddCategoryWindow(stage); reload(); });
+        add.setOnAction(e -> { new AddCategoryWindow(view.window()); reload(); });
         Button remove = new Button("Xóa");
         remove.setId("category-remove");
         remove.disableProperty().bind(categories.getSelectionModel().selectedItemProperty().isNull());
         remove.setOnAction(e -> removeSelected());
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
         VBox root = new VBox(10, categories, status, add, remove, close);
         root.setPadding(new Insets(16));
         VBox.setVgrow(categories, Priority.ALWAYS);
-        stage.setScene(UiTheme.scene(root, 400, 450));
-        AppNavigation.install(stage, AppNavigation.Page.CATEGORIES);
-        AppNavigation.refreshOnFocus(stage, this::reload);
+        view.onRefresh(this::reload);
         reload();
-        stage.show();
+        view.show(root, 400, 450);
     }
 
     private void reload() {

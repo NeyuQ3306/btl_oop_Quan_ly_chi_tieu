@@ -10,7 +10,6 @@ import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.*;
 
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class MyAlertsWindow {
@@ -19,22 +18,19 @@ public class MyAlertsWindow {
     private static final String[] COLORS = {"#efa82e", "#ed5569", "#28af99", "#9673dd", "#4388ca", "#b27846", "#438580", "#b26291"};
 
     public MyAlertsWindow(Stage parentStage) {
-        Stage stage = new Stage();
-        stage.initOwner(parentStage);
-        stage.initModality(Modality.NONE);
-        stage.setTitle("Tình hình chi tiêu");
+        FeatureView view = new FeatureView(parentStage, AppNavigation.Page.ALERTS, "Tình hình chi tiêu");
         period.getItems().addAll("Toàn bộ lịch sử", "Tháng này", "Tháng trước");
         period.getSelectionModel().selectFirst();
         period.setOnAction(e -> refresh());
         Button settings = new Button("⚙  Điều chỉnh ngưỡng");
-        settings.setOnAction(e -> { AppNavigation.open(stage, AppNavigation.Page.GOAL); });
+        settings.setOnAction(e -> { AppNavigation.open(view.window(), AppNavigation.Page.GOAL); });
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox filters = new HBox(12, period, spacer, settings);
         Button reload = new Button("Làm mới");
         reload.setOnAction(e -> refresh());
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
         HBox actions = new HBox(8, reload, close);
         actions.setAlignment(Pos.CENTER_RIGHT);
         VBox layout = new VBox(14, UiTheme.heading("Tình hình chi tiêu", "Ngưỡng cảnh báo áp dụng cho toàn bộ lịch sử."), filters, dashboard, actions);
@@ -43,10 +39,8 @@ public class MyAlertsWindow {
         ScrollPane scroll = new ScrollPane(layout);
         scroll.setFitToWidth(true);
         refresh();
-        stage.setScene(UiTheme.scene(scroll, 680, 590));
-        AppNavigation.install(stage, AppNavigation.Page.ALERTS);
-        AppNavigation.refreshOnFocus(stage, this::refresh);
-        stage.show();
+        view.onRefresh(this::refresh);
+        view.show(scroll, 680, 590);
     }
 
     private void refresh() {
