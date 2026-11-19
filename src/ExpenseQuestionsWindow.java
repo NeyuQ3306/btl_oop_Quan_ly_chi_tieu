@@ -8,9 +8,11 @@ import java.util.Map;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -54,6 +56,8 @@ public final class ExpenseQuestionsWindow {
             date.setEditable(false);
             date.setPrefWidth(145);
         }
+        threshold.setAlignment(Pos.CENTER);
+        filters.setAlignment(Pos.CENTER);
         threshold.setPromptText("Ví dụ 500.000");
         VietnameseControls.categories(category);
         category.setValue(ALL);
@@ -61,15 +65,19 @@ public final class ExpenseQuestionsWindow {
         summary.getStyleClass().add("summary-card");
         summary.setMaxWidth(Double.MAX_VALUE);
         summary.setWrapText(true);
+        summary.setAlignment(Pos.CENTER);
+        summary.setTextAlignment(TextAlignment.CENTER);
 
         VBox questions = new VBox(8);
         questions.setPrefWidth(248);
+        questions.setAlignment(Pos.TOP_CENTER);
         Label heading = new Label("Chọn câu hỏi");
         heading.getStyleClass().add("section-title");
         questions.getChildren().add(heading);
         for (Question question : Question.values()) {
             ToggleButton button = new ToggleButton(question.label);
             button.setWrapText(true);
+            button.setTextAlignment(TextAlignment.CENTER);
             button.setMaxWidth(Double.MAX_VALUE);
             button.setToggleGroup(choices);
             button.setUserData(question);
@@ -85,8 +93,10 @@ public final class ExpenseQuestionsWindow {
         VBox.setVgrow(details, Priority.ALWAYS);
         HBox body = new HBox(16, questions, result);
         HBox.setHgrow(result, Priority.ALWAYS);
-        VBox root = new VBox(12, UiTheme.heading("Hỏi đáp chi tiêu",
-                "Chọn một câu hỏi để xem kết quả từ các khoản chi đã lưu."), body, close);
+        VBox header = UiTheme.heading("Hỏi đáp chi tiêu",
+                "Chọn một câu hỏi để xem kết quả từ các khoản chi đã lưu.");
+        header.setAlignment(Pos.CENTER);
+        VBox root = new VBox(12, header, body, close);
         root.setPadding(new Insets(20));
         VBox.setVgrow(body, Priority.ALWAYS);
 
@@ -125,7 +135,9 @@ public final class ExpenseQuestionsWindow {
     }
 
     private static VBox field(String title, Node control) {
-        return new VBox(4, new Label(title), control);
+        VBox field = new VBox(4, new Label(title), control);
+        field.setAlignment(Pos.CENTER);
+        return field;
     }
 
     private void showResult() {
@@ -212,6 +224,7 @@ public final class ExpenseQuestionsWindow {
 
     private static <T> TableColumn<T, String> column(String title, Function<T, String> text) {
         TableColumn<T, String> column = new TableColumn<>(title);
+        column.setStyle("-fx-alignment: CENTER;");
         column.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(text.apply(cell.getValue())));
         return column;
     }
