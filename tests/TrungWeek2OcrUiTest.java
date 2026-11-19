@@ -158,6 +158,7 @@ public final class TrungWeek2OcrUiTest extends Application {
             int column = items.getColumns().indexOf(cell.getTableColumn());
             if (column < 0) continue;
             javafx.scene.Node graphic = cell.getGraphic();
+            if (graphic instanceof javafx.scene.layout.StackPane) graphic = graphic.lookup(".text-field");
             if (graphic instanceof TextField text) {
                 cells.put(cell.getIndex() * items.getColumns().size() + column, text.getText());
             } else if (graphic instanceof ComboBox<?> combo) {
