@@ -1,0 +1,17 @@
+name: Dai OCR reading order and numeric gate
+on:
+  pull_request:
+    paths: ['tools/**', 'tests/**', '.github/workflows/dai-ocr-python.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check row grouping and numeric acceptance gate without OCR models
+        run: |
+          python3 -m unittest discover -s tests -p 'test_ocr_reading_order.py'
+          python3 -m unittest discover -s tests -p 'test_demo_numerics.py'

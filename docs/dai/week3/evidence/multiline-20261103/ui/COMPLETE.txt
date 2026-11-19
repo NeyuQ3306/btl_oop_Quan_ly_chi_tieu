@@ -1,0 +1,1 @@
+Real OCR UI save passed. Only merchant edited; numeric fields and item count untouched. Linux headless, not Trung laptop acceptance.

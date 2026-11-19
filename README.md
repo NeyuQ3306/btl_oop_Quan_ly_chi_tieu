@@ -5,6 +5,20 @@
 **Nhóm thực hiện:** Minh Quyền · Trọng Trung · Văn Đại  
 **Công nghệ:** Java 21, JavaFX 21, lưu dữ liệu CSV/TXT.
 
+## Chạy bản demo cập nhật trên Windows
+
+Chuẩn bị JDK 21 và JavaFX 21 theo mục cài đặt bên dưới. Từ thư mục dự án, chạy:
+
+```powershell
+git switch main
+git pull --ff-only origin main
+.\run-team.cmd --demo
+```
+
+Chế độ demo nạp 42 giao dịch mẫu từ tháng 9 đến tháng 11/2026 ở lần mở đầu tiên và lưu trong `%LOCALAPPDATA%\ExpenseTrackerOOP\Demo2026`. Chạy `.\run-team.cmd` để dùng dữ liệu thật. Trang chủ hiển thị lịch tháng, các chức năng mở bên phải menu.
+
+Để thử hỏi đáp bằng model, [cài Ollama cho Windows](https://ollama.com/download/windows), mở Ollama và chạy `ollama pull qwen3:4b-instruct`. Sau đó vào **Hỏi đáp chi tiêu**, nhập “Tháng 11/2026 khoản chi nào bé nhất?”. Kết quả ghi **Qwen3 4B · Ollama** khi model được sử dụng. Ứng dụng dùng bộ nhận diện dự phòng khi Ollama không khả dụng.
+
 ## Điều phối tuần 2 — 25/10/2026
 
 Bản tuần 2 đang tích hợp tại PR #8. [Quy trình nghiệm thu hai máy](docs/quyen/week2/TWO_MACHINE_ACCEPTANCE.md): **Quyền — máy 1, Trung — máy 2**, cùng SHA sau khi ghép cập nhật đã review; Đại phụ trách ảnh/đáp án và đánh giá OCR. Đã tích hợp và CI PASS tại **34f0088261446b8eb64501ace62e4bf2741f9584** ([biên bản](docs/quyen/week2/INTEGRATION_20261025.md)); hai máy dùng đúng SHA này, chưa có kết quả nghiệm thu đợt mới.

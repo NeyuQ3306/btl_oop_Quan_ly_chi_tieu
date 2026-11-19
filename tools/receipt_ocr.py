@@ -39,34 +39,55 @@ def create_engine(root, setup=False):
 
 
 def reading_order(result):
+    from statistics import median
     words = []
     for text, polygon in zip(result['rec_texts'], result['rec_polys']):
         x = min(p[0] for p in polygon)
         y = min(p[1] for p in polygon)
         height = max(p[1] for p in polygon) - y
+        right = max(p[0] for p in polygon)
         text = ' '.join(text.split())
-        if text and height > 0:
-            words.append((y + height / 2, x, height, text))
+        if text and height > 0 and right > x:
+            words.append((y + height / 2, x, height, text, right))
     words.sort()
-    rows, row, anchor = [], [], None
+    rows = []
     for word in words:
-        if anchor is not None and abs(word[0] - anchor[0]) > max(3, min(word[2], anchor[2]) * .6):
-            rows.append(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])))
-            row, anchor = [], None
-        if anchor is None:
-            anchor = word
-        row.append(word)
-    if row:
-        rows.append(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])))
-    return '\n'.join(rows)
+        candidates = []
+        for index, row in enumerate(rows):
+            center = median(w[0] for w in row)
+            height = median(w[2] for w in row)
+            overlap = min(center + height / 2, word[0] + word[2] / 2) - max(center - height / 2, word[0] - word[2] / 2)
+            # A short price box can sit inside a taller name box on the same
+            # baseline. Require vertical overlap, and reject boxes occupying
+            # the same column so neighbouring item rows are not merged.
+            collision = any(min(word[4], w[4]) - max(word[1], w[1]) > .25 * min(word[4] - word[1], w[4] - w[1]) for w in row)
+            if overlap >= .6 * min(height, word[2]) and not collision:
+                candidates.append((abs(center - word[0]) / max(height, word[2]), index))
+        if candidates:
+            rows[min(candidates)[1]].append(word)
+        else:
+            rows.append([word])
+    rows.sort(key=lambda row: (median(w[0] for w in row), min(w[1] for w in row)))
+    return '\n'.join(' '.join(w[3] for w in sorted(row, key=lambda w: w[1])) for row in rows)
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--setup', action='store_true')
+    parser.add_argument('--check', action='store_true', help='Load and verify local models without reading a receipt')
     parser.add_argument('--models', type=Path, required=True)
+    parser.add_argument('--numeric-tesseract', help='Enable bounded numeric crop OCR as a second candidate')
     parser.add_argument('image', nargs='?', type=Path)
     args = parser.parse_args()
+    if args.setup and args.check:
+        parser.error('--setup and --check are mutually exclusive')
+    if args.check:
+        with contextlib.redirect_stdout(sys.stderr):
+            create_engine(args.models)
+            from importlib.metadata import version
+            details = 'python=' + sys.version.split()[0] + ' ' + ' '.join(name + '=' + version(name) for name in ('paddleocr', 'paddlepaddle', 'paddlex'))
+        sys.stdout.buffer.write(('RECEIPT_OCR_READY_V1\n' + details + '\n').encode('utf-8'))
+        return
     with contextlib.redirect_stdout(sys.stderr):
         if args.setup:
             import shutil
@@ -88,7 +109,25 @@ def main():
             import json
             result = json.loads(result)
         text = reading_order(result['res'])
-    sys.stdout.buffer.write(('RECEIPT_OCR_V1\n' + text).encode('utf-8'))
+        enhanced = None
+        if args.numeric_tesseract:
+            try:
+                from receipt_numeric import refine_numbers
+                high = engine.predict(str(args.image), text_rec_score_thresh=0.0,
+                                      text_det_limit_side_len=1536, text_det_limit_type='min')[0].json
+                if isinstance(high, str):
+                    import json
+                    high = json.loads(high)
+                with Image.open(args.image) as source:
+                    enhanced = reading_order(refine_numbers(source.convert('RGB'), high['res'], args.numeric_tesseract))
+            except (OSError, ValueError, RuntimeError):
+                enhanced = None
+    if enhanced is None:
+        sys.stdout.buffer.write(('RECEIPT_OCR_V1\n' + text).encode('utf-8'))
+    else:
+        import base64
+        payload = 'RECEIPT_OCR_V2\n' + '\n'.join(base64.b64encode(t.encode('utf-8')).decode('ascii') for t in (text, enhanced)) + '\n'
+        sys.stdout.buffer.write(payload.encode('ascii'))
 
 
 if __name__ == '__main__':

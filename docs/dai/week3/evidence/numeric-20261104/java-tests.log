@@ -1,0 +1,11 @@
+PASS: 42 OCR assertions
+PASS: 36 week2 OCR assertions
+UTF8_CHECK=Cà phê, số lượng, thành tiền
+PASS: 30 user-photo OCR assertions
+PASS: 23 category assertions
+PASS: 23 layout assertions
+PASS: 42 OCR accuracy/layout/preprocessing checks
+PASS: 14 noisy header checks
+PASS: 22 multiline layout assertions
+PASS: 35 local OCR selection/fallback checks
+PASS: 15 multi-candidate assertions

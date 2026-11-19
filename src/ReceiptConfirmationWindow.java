@@ -13,16 +13,19 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.FXCollections;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 /** Receipt editor owned by Trung. Default constructor is explicitly a UI preview. */
 public class ReceiptConfirmationWindow {
-    private final Stage stage = new Stage();
+    private static final double HEADER_FIELD_HEIGHT = 36;
+    private static final double ITEM_FIELD_HEIGHT = 34;
+    private static final double AMOUNT_AND_CATEGORY_WIDTH = 180;
+    private final FeatureView view;
     private final ReceiptUiPorts.Bindings bindings;
     private final TextField merchant = new TextField();
     private final DatePicker date = new DatePicker();
@@ -40,6 +43,7 @@ public class ReceiptConfirmationWindow {
     private List<String> warningMessages = List.of();
     private Task<?> activeTask;
     private boolean saving;
+    private Path sourcePhoto;
     private boolean validationErrorShown;
 
     private static class Row {
@@ -86,9 +90,7 @@ public class ReceiptConfirmationWindow {
         warnings.setId("receipt-warnings");
         cancelOcr.setId("receipt-cancel-ocr");
         editor.setId("receipt-editor");
-        stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Xác nhận hóa đơn");
+        view = new FeatureView(owner, initialDraft == null ? AppNavigation.Page.RECEIPT : AppNavigation.Page.SAMPLE, "Xác nhận hóa đơn");
 
         Label mode = new Label(bindings.saver() == null
                 ? "CHẾ ĐỘ MẪU — chỉ xem/sửa, không lưu dữ liệu."
@@ -116,17 +118,28 @@ public class ReceiptConfirmationWindow {
         UiDateFormat.apply(date);
         GridPane header = new GridPane();
         header.setHgap(12);
-        header.setVgap(8);
-        header.addRow(0, new Label("Cửa hàng"), merchant, new Label("Ngày mua"), date);
-        header.addRow(1, new Label("Tổng trên hóa đơn"), billTotal);
-        GridPane.setHgrow(merchant, Priority.ALWAYS);
-        table.getColumns().add(textColumn("Tên món", r -> r.name, 260));
-        table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 100));
-        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, 180));
+        header.setVgap(5);
+        for (double width : new double[] {50, 25, 25}) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(width);
+            header.getColumnConstraints().add(column);
+        }
+        merchant.setPrefHeight(HEADER_FIELD_HEIGHT);
+        date.setPrefHeight(HEADER_FIELD_HEIGHT);
+        date.setMaxWidth(Double.MAX_VALUE);
+        billTotal.setPrefHeight(HEADER_FIELD_HEIGHT);
+        billTotal.setAlignment(Pos.CENTER);
+        header.addRow(0, new Label("Cửa hàng"), new Label("Ngày mua"), new Label("Tổng trên hóa đơn"));
+        header.addRow(1, merchant, date, MoneyFields.display(billTotal));
+        table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER));
+        table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 85, Pos.CENTER));
+        table.getColumns().add(textColumn("Thành tiền (VND)", r -> r.amount, AMOUNT_AND_CATEGORY_WIDTH, Pos.CENTER));
         table.getColumns().add(categoryColumn());
+        table.getStyleClass().add("receipt-items-table");
         table.setPlaceholder(new Label("Thêm món hoặc nạp dữ liệu mẫu để bắt đầu."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        table.setPrefHeight(220);
+        table.setFixedCellSize(48);
+        table.setPrefHeight(240);
         table.setMinHeight(210);
         Button add = new Button("+ Thêm món");
         add.setOnAction(e -> {
@@ -142,6 +155,8 @@ public class ReceiptConfirmationWindow {
             table.getItems().remove(table.getSelectionModel().getSelectedItem());
             draftEdited();
         });
+        totals.setMaxWidth(Double.MAX_VALUE);
+        totals.setAlignment(Pos.CENTER);
         totals.setWrapText(true);
         warnings.setEditable(false);
         warnings.setWrapText(true);
@@ -175,14 +190,22 @@ public class ReceiptConfirmationWindow {
         statusScroll.setPrefHeight(40);
         statusScroll.setMinHeight(30);
         statusScroll.setMaxHeight(64);
+        Button textEntry = new Button("Ảnh khó đọc? Nhập bằng câu");
+        textEntry.setId("receipt-open-text");
+        textEntry.setOnAction(e -> {
+            if (activeTask != null || saving) {
+                status.setText("Đợi thao tác hóa đơn kết thúc trước khi mở nhập câu.");
+                return;
+            }
+            // Child window keeps this OCR editor and all edits alive underneath.
+            AppNavigation.open(view.window(), AppNavigation.Page.TEXT);
+        });
         VBox root = new VBox(10, UiTheme.heading("Xác nhận hóa đơn", "Kiểm tra thông tin và từng món trước khi lưu."),
-                mode, editorScroll, totals, statusScroll, new HBox(10, save, close, cancelOcr, progress));
+                mode, editorScroll, totals, statusScroll, new HBox(10, save, close, textEntry, cancelOcr, progress));
         root.setPadding(new Insets(18));
         VBox.setVgrow(editorScroll, Priority.ALWAYS);
-        stage.setScene(UiTheme.scene(root, 940, 720));
-        stage.setMinWidth(760);
-        stage.setMinHeight(580);
-        stage.setOnCloseRequest(e -> { e.consume(); requestClose(); });
+        
+        view.onClose(e -> { if (!canClose()) e.consume(); });
         billTotal.textProperty().addListener((o, old, value) -> draftEdited());
         merchant.textProperty().addListener((o, old, value) -> draftEdited());
         date.valueProperty().addListener((o, old, value) -> draftEdited());
@@ -192,17 +215,23 @@ public class ReceiptConfirmationWindow {
         }
         updateTotals();
         if (initialDraft != null) load(initialDraft);
-        if (waitForClose) stage.showAndWait();
-        else stage.show();
+        view.show(root, 940, 720);
     }
 
     private TableColumn<Row, Row> textColumn(String title,
-            Function<Row, StringProperty> property, double width) {
+            Function<Row, StringProperty> property, double width, Pos alignment) {
         TableColumn<Row, Row> column = new TableColumn<>(title);
         column.setPrefWidth(width);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final TextField field = new TextField();
+            final javafx.scene.Node editor = title.equals("Thành tiền (VND)") ? MoneyFields.display(field) : field;
+            {
+                field.setMinHeight(ITEM_FIELD_HEIGHT);
+                field.setPrefHeight(ITEM_FIELD_HEIGHT);
+                field.setMaxHeight(ITEM_FIELD_HEIGHT);
+                field.setAlignment(alignment);
+            }
             StringProperty bound;
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty);
@@ -215,7 +244,7 @@ public class ReceiptConfirmationWindow {
                 field.textProperty().bindBidirectional(bound);
                 field.setAccessibleText(title);
                 field.setOnMousePressed(e -> table.getSelectionModel().select(value));
-                setGraphic(field);
+                setGraphic(editor);
             }
         });
         return column;
@@ -223,11 +252,17 @@ public class ReceiptConfirmationWindow {
 
     private TableColumn<Row, Row> categoryColumn() {
         TableColumn<Row, Row> column = new TableColumn<>("Danh mục");
-        column.setPrefWidth(180);
+        column.setPrefWidth(AMOUNT_AND_CATEGORY_WIDTH);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
         column.setCellFactory(c -> new TableCell<>() {
             final ComboBox<String> combo = new ComboBox<>(FXCollections.observableArrayList(bindings.categories()));
-            { VietnameseControls.categories(combo); }
+            {
+                VietnameseControls.categories(combo);
+                combo.setMinHeight(ITEM_FIELD_HEIGHT);
+                combo.setPrefHeight(ITEM_FIELD_HEIGHT);
+                combo.setMaxHeight(ITEM_FIELD_HEIGHT);
+                combo.setMaxWidth(Double.MAX_VALUE);
+            }
             StringProperty bound;
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty);
@@ -238,7 +273,6 @@ public class ReceiptConfirmationWindow {
                 bound = value.category;
                 combo.setValue(bound.get());
                 combo.valueProperty().bindBidirectional(bound);
-                combo.setMaxWidth(Double.MAX_VALUE);
                 combo.setAccessibleText("Danh mục món");
                 combo.setOnMousePressed(e -> table.getSelectionModel().select(value));
                 setGraphic(combo);
@@ -261,6 +295,7 @@ public class ReceiptConfirmationWindow {
     }
 
     private void load(ReceiptEditorState data) {
+        sourcePhoto = null;
         validationErrorShown = false;
         requestId = data.requestId() == null ? UUID.randomUUID() : data.requestId();
         merchant.setText(data.merchant() == null ? "" : data.merchant());
@@ -299,11 +334,11 @@ public class ReceiptConfirmationWindow {
         try {
             long sum = 0;
             for (Row r : table.getItems()) sum = Math.addExact(sum, ReceiptEditorState.parseVnd(r.amount.get()));
-            String text = "Tổng " + table.getItems().size() + " món: " + sum + " VND";
+            String text = "Tổng " + table.getItems().size() + " món: " + MoneyFields.format(sum);
             if (!billTotal.getText().isBlank()) {
                 long expected = ReceiptEditorState.parseVnd(billTotal.getText());
                 matched = !table.getItems().isEmpty() && sum == expected;
-                text += sum == expected ? " — Khớp tổng hóa đơn" : " — KHÔNG KHỚP tổng hóa đơn: " + expected + " VND";
+                text += sum == expected ? " — Khớp tổng hóa đơn" : " — KHÔNG KHỚP tổng hóa đơn: " + MoneyFields.format(expected);
             }
             totals.setText(text);
         } catch (RuntimeException ex) {
@@ -342,19 +377,31 @@ public class ReceiptConfirmationWindow {
             if (!attempt.hasAttempt()) {
                 String summary = (data.totalVnd() == 0 || data.items().stream().anyMatch(item -> item.lineAmountVnd() == 0)
                         ? "Có món/hóa đơn 0 VND. Hãy xác nhận đây là món tặng/miễn phí, không phải OCR thiếu tiền.\n" : "") + data.merchant() + " | " + data.purchaseDate() + "\n"
-                        + data.items().size() + " món — " + data.allocatedTotal() + " VND\n"
+                        + data.items().size() + " món — " + MoneyFields.format(data.allocatedTotal()) + "\n"
                         + VietnameseText.categoryTotals(data.categoryTotals()) + "\n" + String.join("\n", data.warnings()) + "\n"
                         + (bindings.saver() == null ? "Chỉ xem bản mẫu, không lưu dữ liệu." : "Lưu các món này vào lịch sử chi tiêu?");
                 if (!ask("Xác nhận hóa đơn", summary)) return;
             }
             if (bindings.saver() == null) {
-                status.setText("Đã kiểm tra bản mẫu: " + data.allocatedTotal() + " VND; "
+                status.setText("Đã kiểm tra bản mẫu: " + MoneyFields.format(data.allocatedTotal()) + "; "
                         + VietnameseText.categoryTotals(data.categoryTotals()) + ". CHƯA lưu dữ liệu. Có thể tiếp tục sửa.");
                 return;
             }
             ReceiptEditorState frozen = attempt.begin(data);
-            Task<Void> task = new Task<>() {
-                @Override protected Void call() throws Exception { bindings.saver().save(frozen); return null; }
+            Path receiptPhoto = sourcePhoto;
+            Task<String> task = new Task<>() {
+                @Override protected String call() throws Exception {
+                    bindings.saver().save(frozen);
+                    if (receiptPhoto != null) {
+                        try {
+                            CalendarPhotoStore.application().add(frozen.purchaseDate(), frozen.merchant(),
+                                    receiptPhoto, frozen.requestId().toString());
+                        } catch (java.io.IOException | RuntimeException ex) {
+                            return " Các khoản đã lưu, nhưng ảnh chưa lưu được. Hãy thêm ảnh tại lịch chi tiêu.";
+                        }
+                    }
+                    return "";
+                }
             };
             saving = true;
             busy(task, "Đang lưu hóa đơn…");
@@ -362,7 +409,7 @@ public class ReceiptConfirmationWindow {
                 attempt.succeed();
                 idle();
                 save.setDisable(true);
-                status.setText("Đã lưu hóa đơn thành công. Mở lịch sử/thống kê để xem dữ liệu mới.");
+                status.setText("Đã lưu hóa đơn thành công. Mở lịch sử/thống kê để xem dữ liệu mới." + task.getValue());
                 try { bindings.afterSaved().run(); }
                 catch (RuntimeException ex) { status.setText("Đã lưu; chưa làm mới được màn hình. Hãy mở lại lịch sử/thống kê."); }
             });
@@ -388,7 +435,7 @@ public class ReceiptConfirmationWindow {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Chọn ảnh hóa đơn");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Ảnh hóa đơn", "*.png", "*.jpg", "*.jpeg"));
-        File selected = chooser.showOpenDialog(stage);
+        File selected = chooser.showOpenDialog(view.window());
         if (selected != null) readImage(selected.toPath());
     }
 
@@ -417,7 +464,7 @@ public class ReceiptConfirmationWindow {
         busy(task, "Đang đọc ảnh… Bạn có thể hủy để nhập tay.");
         task.setOnSucceeded(e -> {
             idle();
-            if (!stage.isShowing()) return;
+            if (!view.isOpen()) return;
             ReceiptEditorState result = task.getValue();
             boolean hasData = (result.merchant() != null && !result.merchant().isBlank())
                     || result.purchaseDate() != null || result.totalVnd() != null || !result.items().isEmpty();
@@ -428,6 +475,7 @@ public class ReceiptConfirmationWindow {
                 return;
             }
             load(result);
+            sourcePhoto = image.toAbsolutePath();
             status.setText("Đã đọc ảnh. Kết quả OCR có thể sai; kiểm tra và sửa trước khi lưu.");
         });
         task.setOnFailed(e -> {
@@ -467,7 +515,7 @@ public class ReceiptConfirmationWindow {
 
     private boolean ask(String title, String text) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, text, ButtonType.OK, ButtonType.CANCEL);
-        alert.initOwner(stage);
+        alert.initOwner(view.window());
         alert.setTitle(title);
         alert.setHeaderText(title);
         VietnameseControls.buttons(alert);
@@ -475,21 +523,24 @@ public class ReceiptConfirmationWindow {
     }
 
     private void requestClose() {
-        if (saving) { status.setText("Đang lưu, hãy đợi kết quả trước khi đóng."); return; }
+        if (canClose()) view.close();
+    }
+
+    private boolean canClose() {
+        if (saving) { status.setText("Đang lưu, hãy đợi kết quả trước khi đóng."); return false; }
         if (!attempt.isSaved() && (!table.getItems().isEmpty() || !merchant.getText().isBlank()
                 || !billTotal.getText().isBlank() || date.getValue() != null)) {
             String text = attempt.hasAttempt()
                     ? "Lần lưu chưa rõ kết quả. Kiểm tra lịch sử trước khi tạo lại hóa đơn để tránh trùng. Đóng cửa sổ?"
                     : "Dữ liệu trong cửa sổ chưa được lưu. Đóng cửa sổ?";
-            if (!ask("Đóng hóa đơn", text)) return;
+            if (!ask("Đóng hóa đơn", text)) return false;
         }
         if (activeTask != null) activeTask.cancel(true);
-        stage.close();
+        return true;
     }
 
     private static String message(Throwable ex) {
         return ex == null || ex.getMessage() == null ? "Lỗi không xác định" : ex.getMessage();
     }
 }
-
 

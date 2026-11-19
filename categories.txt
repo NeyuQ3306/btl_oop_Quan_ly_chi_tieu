@@ -5,5 +5,7 @@ Shopping
 Bills
 Healthcare
 Education
+Lodging
 Other
+
 

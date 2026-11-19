@@ -1,0 +1,1 @@
+Evaluated 12 images. Not an accuracy PASS or two-machine acceptance.

@@ -83,6 +83,7 @@ public final class DaiOcrBatchReport {
             scores.append(String.format(Locale.ROOT,"%s,%s,%s,%s,%d,%d,%d,%d,%d,%d%n",id,s.merchant(),s.date(),s.total(),s.expectedItems(),s.actualItems(),s.exactItems(),s.fieldCorrections(),s.addRows(),s.deleteRows()));
             fields.append(details(id,expected.get(i),actual));
             for(String warning:actual.getWarnings()) warnings.append(id).append('\t').append(cell(warning)).append('\n');
+            System.out.println("EVALUATED_IMAGE="+id+"; progress="+(i+1)+"/"+images.size());
             manifest.append(id).append('\t').append(hashes.get(i)).append('\n');
         }
         // COMPLETE is written last; an interrupted/incomplete output must not be used.

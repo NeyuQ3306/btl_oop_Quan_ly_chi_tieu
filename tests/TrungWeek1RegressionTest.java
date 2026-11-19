@@ -21,7 +21,7 @@ public class TrungWeek1RegressionTest extends Application {
     }
     private Stage window(String title) {
         return (Stage) javafx.stage.Window.getWindows().stream()
-                .filter(w -> w instanceof Stage && title.equals(((Stage) w).getTitle()))
+                .filter(w -> w.isShowing() && w instanceof Stage && title.equals(((Stage) w).getTitle()))
                 .findFirst().orElseThrow();
     }
     private void later(Runnable action) {
@@ -48,7 +48,8 @@ public class TrungWeek1RegressionTest extends Application {
         later(this::categories);
     }
     private void categories() {
-        later(() -> {
+        new MyCategoriesWindow(owner);
+        {
             Stage stage = window("Quản lý danh mục");
             ListView<?> list = (ListView<?>) stage.getScene().lookup("#categories-list");
             Button remove = (Button) stage.getScene().lookup("#category-remove");
@@ -62,9 +63,9 @@ public class TrungWeek1RegressionTest extends Application {
                 capture(stage, "10-category-selection.png");
             } catch (Exception ex) { throw new RuntimeException(ex); }
             stage.close();
-        });
+        }
         new MyCategoriesWindow(owner);
-        later(() -> {
+        {
             Stage stage = window("Quản lý danh mục");
             ListView<?> list = (ListView<?>) stage.getScene().lookup("#categories-list");
             check(list.getItems().equals(List.of("Fast Food", "Đồ ăn, thức uống")), "reopened window reads persisted categories");
@@ -80,40 +81,33 @@ public class TrungWeek1RegressionTest extends Application {
                 Files.move(Path.of("categories-backup.txt"), Path.of("categories.txt"));
             } catch (Exception ex) { throw new RuntimeException(ex); }
             stage.close();
-        });
-        new MyCategoriesWindow(owner);
-        alerts(100, "red", 1.0, true, "120");
-        alerts(120, "orange", 1.0, false, "120");
-        alerts(0, null, 0.0, false, "120");
+        }
+        alerts(100, "120đ", "Đã vượt 20đ");
+        alerts(120, "120đ", "Còn lại 0đ");
+        alerts(0, "120đ", "Chưa đặt ngưỡng cảnh báo");
         try { Files.delete(Path.of("spendings.csv")); }
         catch (Exception ex) { throw new RuntimeException(ex); }
         new Writing("spendings.csv").addData("2026-10-01", "0.1", "Food", "decimal 1");
         new Writing("spendings.csv").addData("2026-10-01", "0.2", "Food", "decimal 2");
-        alerts(0.3, "orange", 1.0, false, "0.3");
+        alerts(0.3, "0,3đ", "Còn lại 0đ");
         System.out.println("PASS " + checks + " week-1 regression checks");
         owner.close();
         Platform.exit();
     }
-    private void alerts(double goal, String color, double progress, boolean exceeded, String expectedTotal) {
+    private void alerts(double goal, String expectedTotal, String expectedStatus) {
         new Writing("savingsGoal.txt").saveSavingsGoal(goal);
-        later(() -> {
-            Stage stage = window("Cảnh báo chi tiêu");
-            Label spending = (Label) stage.getScene().lookup("#alerts-spending");
-            Label threshold = (Label) stage.getScene().lookup("#alerts-goal");
-            Label status = (Label) stage.getScene().lookup("#alerts-status");
-            ProgressBar bar = (ProgressBar) stage.getScene().lookup("#alerts-progress");
-            check(spending.getText().contains(expectedTotal + " VND") && spending.getText().contains("toàn bộ lịch sử"),
-                    "all-time total correctly labeled in VND, including earlier month");
-            check(threshold.getText().contains(ExpenseViewSupport.money(BigDecimal.valueOf(goal)))
-                    && !threshold.getText().contains("Monthly") && !threshold.getText().contains("$"), "threshold currency and scope");
-            check(bar.getProgress() == progress, "progress bounded or disabled");
-            check(color == null || bar.getStyle().contains(color), "over-limit bar is red, not orange");
-            check(status.getText().contains("vượt ngưỡng") == exceeded, "warning only above threshold");
-            try { if (exceeded) capture(stage, "11-alert-vnd-over-limit.png"); }
-            catch (Exception ex) { throw new RuntimeException(ex); }
-            stage.close();
-        });
         new MyAlertsWindow(owner);
+        Stage stage = window("Tình hình chi tiêu");
+        Label spending = (Label) stage.getScene().lookup("#alerts-spending");
+        Label threshold = (Label) stage.getScene().lookup("#alerts-goal");
+        Label status = (Label) stage.getScene().lookup("#alerts-status");
+        check(spending.getText().endsWith(expectedTotal), "all-time total includes earlier month");
+        check(threshold.getText().endsWith(ExpenseViewSupport.money(BigDecimal.valueOf(goal))), "threshold in đồng");
+        check(status.getText().equals(expectedStatus), "remaining amount or warning matches the threshold");
+        try {
+            if (expectedStatus.startsWith("Đã vượt")) capture(stage, "11-alert-vnd-over-limit.png");
+        } catch (Exception ex) { throw new RuntimeException(ex); }
+        stage.close();
     }
     public static void main(String[] args) { launch(args); }
 }

@@ -23,5 +23,26 @@ if not exist "%JAVAFX_LIB%\javafx.controls.jar" (
 if not exist build mkdir build
 "%JAVA_HOME%\bin\javac.exe" -encoding UTF-8 --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.fxml -d build src\*.java
 if errorlevel 1 exit /b 1
-"%JAVA_HOME%\bin\java.exe" --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.fxml -cp build MainMenuWindow
+set "TEAM_BUILD=%CD%\build"
+if /i "%~1"=="--demo" (
+  set "TEAM_DEMO_SOURCE=%CD%\demo"
+  call :prepare_demo
+  if errorlevel 1 exit /b 1
+)
+"%JAVA_HOME%\bin\java.exe" --module-path "%JAVAFX_LIB%" --add-modules javafx.controls,javafx.fxml -cp "%TEAM_BUILD%" MainMenuWindow
 exit /b %errorlevel%
+
+:prepare_demo
+set "TEAM_DEMO_DATA=%LOCALAPPDATA%\ExpenseTrackerOOP\Demo2026"
+if not exist "%TEAM_DEMO_DATA%\" mkdir "%TEAM_DEMO_DATA%"
+if not exist "%TEAM_DEMO_DATA%\spendings.csv" (
+  copy /y "%TEAM_DEMO_SOURCE%\expenses-sep-nov-2026.csv" "%TEAM_DEMO_DATA%\spendings.csv" >nul
+  if errorlevel 1 exit /b 1
+)
+if not exist "%TEAM_DEMO_DATA%\categories.txt" (
+  copy /y "categories.txt" "%TEAM_DEMO_DATA%\categories.txt" >nul
+  if errorlevel 1 exit /b 1
+)
+cd /d "%TEAM_DEMO_DATA%" || exit /b 1
+echo Dang dung du lieu demo tai "%TEAM_DEMO_DATA%".
+exit /b 0

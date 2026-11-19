@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: overflow process terminated
+	at LocalReceiptOcrLifecycleTest.check(LocalReceiptOcrLifecycleTest.java:10)
+	at LocalReceiptOcrLifecycleTest.main(LocalReceiptOcrLifecycleTest.java:44)

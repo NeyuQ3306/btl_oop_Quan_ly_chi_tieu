@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b8922243226e/ocr-repair/tests/check-demo-numerics.py", line 48, in <module>
+    count = check(args.folder)
+            ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/b8922243226e/ocr-repair/tests/check-demo-numerics.py", line 21, in check
+    raise ValueError(name + ': missing/extra items')
+ValueError: 00000337.jpg: missing/extra items

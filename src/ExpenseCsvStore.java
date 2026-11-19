@@ -90,12 +90,30 @@ public final class ExpenseCsvStore {
                     draft.getTotalVnd().toString(), item.getQuantity().stripTrailingZeros().toPlainString(),
                     item.getName()));
         }
+        return saveGroup(id, incoming);
+    }
+
+    /** Lưu toàn bộ các dòng đã xác nhận. false nếu yêu cầu đã được lưu. */
+    public boolean saveTextBatch(TextExpenseDraft draft) throws IOException {
+        if (draft == null || draft.lines().isEmpty())
+            throw new IllegalArgumentException("Cần ít nhất một khoản chi");
+        String id = "text:" + draft.requestId();
+        List<List<String>> incoming = new ArrayList<>();
+        for (TextExpenseDraft.Line line : draft.lines()) {
+            line.validateForSave();
+            incoming.add(List.of(line.date().toString(), line.amountVnd().toString(),
+                    line.category().trim(), line.description(), id, "", "", "", ""));
+        }
+        return saveGroup(id, incoming);
+    }
+
+    private boolean saveGroup(String id, List<List<String>> incoming) throws IOException {
         synchronized (LOCK) {
             List<List<String>> rows = readUnlocked();
             List<List<String>> existing = rows.stream().filter(r -> r.get(4).equals(id)).toList();
             if (!existing.isEmpty()) {
                 if (existing.equals(incoming)) return false;
-                throw new IllegalArgumentException("ID hóa đơn đã tồn tại với dữ liệu khác");
+                throw new IllegalArgumentException("ID đã tồn tại với dữ liệu khác");
             }
             rows.addAll(incoming);
             writeUnlocked(rows);

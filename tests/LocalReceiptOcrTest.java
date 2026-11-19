@@ -12,6 +12,10 @@ public final class LocalReceiptOcrTest {
                 List.of(new ReceiptItemDraft(name,BigDecimal.ONE,amount,"Food")),warnings);
     }
     public static void main(String[] args) throws Exception {
+        check(TesseractReceiptExtractor.configurationWarning(true, null).contains("chưa bật"), "missing supplemental configuration is visible");
+        check(TesseractReceiptExtractor.configurationWarning(true, " ").contains("chưa bật"), "blank supplemental configuration is visible");
+        check(TesseractReceiptExtractor.configurationWarning(false, "python").contains("PSM cố định"), "forced PSM does not pretend supplemental OCR ran");
+        check(TesseractReceiptExtractor.configurationWarning(true, "python") == null, "configured automatic mode proceeds to engine");
         for (String warning : List.of(
                 TesseractReceiptExtractor.failureMessage(1, "pixRead: unknown format"),
                 "Ảnh rỗng; hãy chọn ảnh khác.", "Ảnh vượt giới hạn 20 MB.",

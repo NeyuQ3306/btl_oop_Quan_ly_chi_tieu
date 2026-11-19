@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
 import javafx.stage.FileChooser;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class TransactionHistory {
@@ -21,14 +21,12 @@ public class TransactionHistory {
     private final Button export = new Button("Xuất kết quả đang hiển thị");
 
     public TransactionHistory(Stage owner) {
-        Stage stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Lịch sử chi tiêu");
+        FeatureView view = new FeatureView(owner, AppNavigation.Page.HISTORY, "Lịch sử chi tiêu");
         filters = new ExpenseFilterBar(this::reload);
         filters.getStyleClass().add("filter-panel");
-        table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 130));
-        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 160);
+        table.getStyleClass().add("history-table");
+        table.getColumns().add(column("Ngày", ExpenseViewSupport.Entry::date, 140, Pos.CENTER));
+        TableColumn<ExpenseViewSupport.Entry, BigDecimal> amount = column("Số tiền (VND)", ExpenseViewSupport.Entry::amount, 220, Pos.CENTER);
         amount.setCellFactory(c -> new TableCell<>() {
             @Override protected void updateItem(BigDecimal value, boolean empty) {
                 super.updateItem(value, empty);
@@ -36,13 +34,15 @@ public class TransactionHistory {
             }
         });
         table.getColumns().add(amount);
-        table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 150));
-        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 340));
+        table.getColumns().add(column("Danh mục", entry -> VietnameseText.category(entry.category()), 165, Pos.CENTER));
+        table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 280, Pos.CENTER));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
-        export.setOnAction(e -> export(stage));
+        export.setOnAction(e -> export(view.window()));
         Button close = new Button("Đóng");
-        close.setOnAction(e -> stage.close());
+        close.setOnAction(e -> view.close());
+        summary.setMaxWidth(Double.MAX_VALUE);
+        summary.setAlignment(Pos.CENTER);
         summary.setWrapText(true);
         summary.getStyleClass().add("summary-card");
         UiTheme.primary(export);
@@ -57,18 +57,18 @@ public class TransactionHistory {
         actions.setPadding(new Insets(8, 16, 16, 16));
         VBox root = new VBox(scroll, actions);
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        stage.setMinWidth(780);
-        stage.setMinHeight(580);
-        stage.setScene(UiTheme.scene(root, 940, 580));
+        
+        view.onRefresh(this::reload);
         reload();
-        stage.showAndWait();
+        view.show(root, 940, 580);
     }
 
     private static <T> TableColumn<ExpenseViewSupport.Entry, T> column(String name,
-            Function<ExpenseViewSupport.Entry, T> getter, double width) {
+            Function<ExpenseViewSupport.Entry, T> getter, double width, Pos alignment) {
         TableColumn<ExpenseViewSupport.Entry, T> column = new TableColumn<>(name);
         column.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(getter.apply(c.getValue())));
         column.setPrefWidth(width);
+        column.setStyle("-fx-alignment: " + alignment.name().toLowerCase(java.util.Locale.ROOT).replace('_', '-') + ";");
         return column;
     }
 

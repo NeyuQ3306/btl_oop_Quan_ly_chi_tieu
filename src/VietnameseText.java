@@ -8,7 +8,7 @@ public final class VietnameseText {
             "Food", "Ăn uống", "Transportation", "Đi lại",
             "Entertainment", "Giải trí", "Shopping", "Mua sắm",
             "Bills", "Hóa đơn sinh hoạt", "Healthcare", "Sức khỏe",
-            "Education", "Học tập", "Other", "Khác");
+            "Education", "Học tập", "Lodging", "Lưu trú", "Other", "Khác");
 
     private VietnameseText() { }
 
@@ -22,3 +22,4 @@ public final class VietnameseText {
                 .collect(Collectors.joining(", "));
     }
 }
+

@@ -35,7 +35,30 @@ public final class UiTheme {
         .text-area .content { -fx-background-color: white; -fx-background-radius: 6; }
         .text-area { -fx-padding: 3; }
         .combo-box .list-cell { -fx-padding: 7 9; }
-        .date-picker > .arrow-button { -fx-background-color: #eaf0f9; }
+        .date-picker > .text-field { -fx-border-color: transparent; -fx-background-radius: 7 0 0 7; }
+        .date-picker > .arrow-button { -fx-background-color: #edf3ff; -fx-background-radius: 0 6 6 0;
+            -fx-padding: 6 10; -fx-cursor: hand; }
+        .date-picker-popup { -fx-background-color: white; -fx-background-insets: 0;
+            -fx-background-radius: 12; -fx-border-color: #d5e0ee; -fx-border-radius: 12;
+            -fx-padding: 8; -fx-effect: dropshadow(gaussian, #18345333, 12, 0.1, 0, 3); }
+        .date-picker-popup > .month-year-pane { -fx-background-color: #edf3ff;
+            -fx-background-radius: 8; -fx-padding: 6; }
+        .date-picker-popup .spinner .button { -fx-background-color: transparent;
+            -fx-border-color: transparent; -fx-padding: 6 8; }
+        .date-picker-popup .spinner .button:hover { -fx-background-color: #dbe8ff; }
+        .date-picker-popup .spinner .label { -fx-text-fill: #173d76; -fx-font-weight: bold; }
+        .date-picker-popup > .calendar-grid { -fx-background-color: white;
+            -fx-padding: 6 0 0 0; -fx-hgap: 2; -fx-vgap: 2; }
+        .date-picker-popup .day-name-cell { -fx-text-fill: #526780; -fx-font-size: 11px; }
+        .date-picker-popup .day-cell { -fx-background-color: white; -fx-background-insets: 0;
+            -fx-background-radius: 7; -fx-border-color: transparent; -fx-border-radius: 7;
+            -fx-text-fill: #21334c; -fx-cell-size: 32px; }
+        .date-picker-popup .previous-month, .date-picker-popup .next-month { -fx-text-fill: #76859a; }
+        .date-picker-popup .day-cell:hover { -fx-background-color: #e5eeff; }
+        .date-picker-popup .day-cell.today { -fx-border-color: #2563eb; -fx-font-weight: bold; }
+        .date-picker-popup .day-cell:focused { -fx-border-color: #365477; }
+        .date-picker-popup .day-cell.selected, .date-picker-popup .day-cell:selected {
+            -fx-background-color: #1d4ed8; -fx-text-fill: white; }
         .table-view { -fx-background-color: white; -fx-border-color: #d9e2ee;
             -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 1; }
         .table-view .column-header-background, .table-view .column-header, .table-view .filler {
@@ -47,6 +70,16 @@ public final class UiTheme {
         .table-row-cell:selected .text { -fx-fill: #163d70; }
         .table-cell { -fx-alignment: center-left; -fx-padding: 5 8; -fx-border-color: transparent; }
         .table-cell .text-field, .table-cell .combo-box { -fx-padding: 2 4; }
+        .receipt-items-table .combo-box > .arrow-button {
+            -fx-min-width: 26px; -fx-pref-width: 26px; -fx-max-width: 26px;
+        }
+        .receipt-items-table .combo-box > .list-cell {
+            -fx-alignment: center; -fx-padding: 0 6 0 32;
+        }
+        .history-table .column-header, .history-table .table-cell {
+            -fx-border-color: transparent #d4dfed transparent transparent;
+        }
+        .history-table .table-cell { -fx-padding: 5 12; }
         .summary-card { -fx-background-color: #e8f0ff; -fx-background-radius: 8;
             -fx-padding: 12 16; -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #173d76; }
         .filter-panel { -fx-background-color: white; -fx-background-radius: 8; -fx-padding: 12; }
@@ -67,6 +100,25 @@ public final class UiTheme {
         .menu-card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dce5f0;
             -fx-border-radius: 10; -fx-padding: 16; -fx-spacing: 10; }
         .menu-card .button { -fx-alignment: center-left; }
+        .finance-calendar { -fx-background-color: white; -fx-background-radius: 16;
+            -fx-padding: 16; -fx-border-color: #dbe6df; -fx-border-radius: 16; }
+        .calendar-month { -fx-font-size: 22px; -fx-font-weight: bold; }
+        .finance-metric { -fx-background-color: #eef6f1; -fx-padding: 12; -fx-background-radius: 12; }
+        .metric-caption { -fx-text-fill: #426451; -fx-font-size: 11px; }
+        .metric-value { -fx-text-fill: #20543c; -fx-font-size: 23px; -fx-font-weight: bold; }
+        .calendar-weekday { -fx-font-weight: bold; -fx-text-fill: #5e776a; -fx-padding: 4; }
+        .finance-day { -fx-background-color: #f8faf9; -fx-border-color: #e0e8e3;
+            -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 6; -fx-alignment: top-left; }
+        .finance-day:hover { -fx-border-color: #367a58; -fx-background-color: #e8f1ec; }
+        .spend-low { -fx-background-color: #e1f1e6; }
+        .spend-medium { -fx-background-color: #fff0d9; }
+        .spend-high { -fx-background-color: #fbe0df; }
+        .finance-today { -fx-border-color: #246a48; -fx-border-width: 2; }
+        .calendar-date { -fx-font-weight: bold; -fx-font-size: 14px; }
+        .calendar-money { -fx-font-size: 11px; -fx-font-weight: bold; }
+        .photo-badge { -fx-font-size: 10px; -fx-text-fill: #355b44; }
+        .finance-day .muted { -fx-font-size: 11px; }
+        .calendar-entry { -fx-padding: 12; -fx-border-color: transparent transparent #e1e8e3 transparent; }
         """;
     private static final String STYLESHEET = "data:text/css;base64," + Base64.getEncoder()
             .encodeToString(CSS.getBytes(StandardCharsets.UTF_8));
@@ -89,3 +141,4 @@ public final class UiTheme {
     }
     public static void primary(Button button) { button.getStyleClass().add("primary"); }
 }
+
