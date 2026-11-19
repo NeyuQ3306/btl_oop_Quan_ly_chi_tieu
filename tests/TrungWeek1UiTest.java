@@ -99,7 +99,7 @@ public class TrungWeek1UiTest extends Application {
         button(stage, "Nạp 3 món mẫu").fire();
         later(() -> {
             capture(stage, "01-receipt-sample.png");
-            check(((Label)stage.getScene().lookup("#receipt-totals")).getText().contains("95000"), "sample total rendered");
+            check(((Label)stage.getScene().lookup("#receipt-totals")).getText().contains("95.000đ"), "sample total rendered");
             TextField total = (TextField)stage.getScene().lookup("#receipt-total");
             total.setText("95001");
             ((Button)stage.getScene().lookup("#receipt-save")).fire();
@@ -182,7 +182,7 @@ public class TrungWeek1UiTest extends Application {
             }
             button(stage, "Lọc / Làm mới").fire();
             TextArea breakdown = (TextArea)stage.getScene().lookup(".text-area");
-            check(breakdown.getText().contains("Ăn uống: 65000 VND") && breakdown.getText().contains("Học tập: 30000 VND"), "report agrees with receipt allocation");
+            check(breakdown.getText().contains("Ăn uống: 65.000đ") && breakdown.getText().contains("Học tập: 30.000đ"), "report agrees with receipt allocation");
             capture(stage, "04-report-october.png");
             stage.hide();
             later(this::manualEntry);
@@ -229,7 +229,7 @@ public class TrungWeek1UiTest extends Application {
             Stage stage=find("Xác nhận hóa đơn");
             TextField merchant=(TextField)stage.getScene().lookup("#receipt-merchant");
             check(merchant.getText().equals("Cửa hàng mẫu"), "shared ReceiptDraft loaded into UI");
-            check(((Label)stage.getScene().lookup("#receipt-totals")).getText().contains("200000"), "shared total shown");
+            check(((Label)stage.getScene().lookup("#receipt-totals")).getText().contains("200.000đ"), "shared total shown");
             TextField name=(TextField)stage.getScene().getRoot().lookupAll(".text-field").stream()
                     .filter(n -> n instanceof TextField && ((TextField)n).getText().equals("Bánh, sữa")).findFirst().orElseThrow();
             name.setText("Bánh, sữa \"mới\"");
@@ -285,8 +285,8 @@ public class TrungWeek1UiTest extends Application {
         later(() -> {
             Stage stage=find("Thống kê chi tiêu");
             TextArea totals=(TextArea)stage.getScene().lookup(".text-area");
-            check(totals.getText().contains("Ăn uống: 80000 VND") && totals.getText().contains("Gia dụng: 120000 VND"), "real receipt categories refreshed in report");
-            check(totals.getText().contains("Đồ ăn, thức uống: 12500.5 VND"), "manual spending included in report");
+            check(totals.getText().contains("Ăn uống: 80.000đ") && totals.getText().contains("Gia dụng: 120.000đ"), "real receipt categories refreshed in report");
+            check(totals.getText().contains("Đồ ăn, thức uống: 12.500,5đ"), "manual spending included in report");
             capture(stage,"09-report-real.png");
             stage.hide();
             later(this::freeReceipt);
