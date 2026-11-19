@@ -9,12 +9,13 @@ import java.util.regex.Pattern;
 
 /** Classifies Vietnamese questions by similarity to labeled examples, then extracts supported filters. */
 final class ExpenseQuestionModel {
-    enum Intent { TOTAL, COMPARE, ABOVE, LARGEST }
+    enum Intent { TOTAL, COMPARE, ABOVE, LARGEST, SMALLEST }
 
     record Query(Intent intent, LocalDate from, LocalDate to, YearMonth baseline,
                  String category, BigDecimal threshold, boolean inclusive) { }
 
     private record Example(Intent intent, Set<String> features) { }
+    private static final Pattern MINIMUM = Pattern.compile("\\b(be|nho|thap|re|it) nhat\\b");
     private static final Pattern MONEY = Pattern.compile(
             "\\b(tren|vuot(?: muc)?|hon|lon hon|tu)\\s+(nua trieu|\\d+(?:[.]\\d{3})+|\\d+(?:,\\d+)?(?:\\s*(?:trieu|nghin|ngan|k|dong|vnd|d))?)(?![\\w]|[.,]\\d)");
     private static final Pattern MONTH = Pattern.compile("\\bthang\\s+(nay|truoc|\\d{1,2}(?:/\\d{4})?)(?![\\w/])");
@@ -49,7 +50,8 @@ final class ExpenseQuestionModel {
         if (inclusive && !text.substring(money.end()).stripLeading().startsWith("tro len"))
             throw new IllegalArgumentException("Hãy ghi rõ mức tiền, ví dụ “từ 500k trở lên”.");
         if (hasMoney && money.find()) throw new IllegalArgumentException("Hãy dùng một mức tiền trong mỗi câu hỏi.");
-        Intent intent = threshold == null ? classify(text) : Intent.ABOVE;
+        Intent intent = threshold != null ? Intent.ABOVE
+                : MINIMUM.matcher(text).find() ? Intent.SMALLEST : classify(text);
         if (intent == Intent.ABOVE && threshold == null)
             throw new IllegalArgumentException("Bạn muốn lọc từ mức tiền nào? Ví dụ “trên 500k”.");
 

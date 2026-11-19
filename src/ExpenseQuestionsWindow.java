@@ -235,6 +235,7 @@ public final class ExpenseQuestionsWindow {
             case ABOVE -> "Khoản có số tiền " + (query.inclusive() ? "từ " : "trên ")
                     + ExpenseViewSupport.money(query.threshold()) + (query.inclusive() ? " trở lên" : "");
             case LARGEST -> "Khoản chi lớn nhất";
+            case SMALLEST -> "Khoản chi nhỏ nhất";
             case COMPARE -> "So sánh " + month.format(MONTH) + " với " + query.baseline().format(MONTH);
         };
         String scope = query.category() == null ? ALL : VietnameseText.category(query.category());
@@ -247,6 +248,7 @@ public final class ExpenseQuestionsWindow {
         }
         var rows = ExpenseViewSupport.filter(all, query.from(), query.to(), query.category(), null);
         rows = switch (query.intent()) {
+            case SMALLEST -> rows.stream().max(BY_AMOUNT).stream().toList();
             case ABOVE -> rows.stream().filter(row -> row.amount().compareTo(query.threshold())
                     >= (query.inclusive() ? 0 : 1)).sorted(BY_AMOUNT).toList();
             case LARGEST -> rows.stream().min(BY_AMOUNT).stream().toList();
