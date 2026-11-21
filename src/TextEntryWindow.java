@@ -8,6 +8,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
 /** Trung's editable text-entry UI. Parser and storage are injected, independently testable. */
@@ -131,7 +132,9 @@ public final class TextEntryWindow {
         column("Nội dung", 160, r -> r.description);
         column("Tiền VND / đơn vị", 280, r -> r.moneyBox);
         column("Danh mục", 145, r -> r.category);
-        column("Kiểm tra / thao tác", 235, r -> new VBox(4, r.warning, new HBox(4, r.confirm, removeButton(r))));
+        TableColumn<Row, Row> actions = column("Kiểm tra / thao tác", 235, this::reviewActions);
+        actions.setMinWidth(235);
+        actions.setStyle("-fx-alignment: CENTER;");
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
@@ -173,6 +176,18 @@ public final class TextEntryWindow {
         status.setText("Nhập câu mới rồi bấm Phân tích câu. Các khoản trước đã được lưu trong Lịch sử.");
         source.requestFocus();
     }
+    private VBox reviewActions(Row row) {
+        Button remove = removeButton(row);
+        remove.setMinWidth(Region.USE_PREF_SIZE);
+        row.confirm.setMinWidth(Region.USE_PREF_SIZE);
+        HBox buttons = new HBox(6, row.confirm, remove);
+        buttons.setAlignment(Pos.CENTER);
+        row.warning.setTextAlignment(TextAlignment.CENTER);
+        VBox actions = new VBox(4, row.warning, buttons);
+        actions.setAlignment(Pos.CENTER);
+        return actions;
+    }
+
     private Button removeButton(Row row) {
         Button remove = new Button("Xóa dòng");
         remove.setAccessibleText("Xóa dòng: " + row.original);
@@ -184,7 +199,7 @@ public final class TextEntryWindow {
         });
         return remove;
     }
-    private void column(String title, double width, Function<Row, Node> node) {
+    private TableColumn<Row, Row> column(String title, double width, Function<Row, Node> node) {
         TableColumn<Row, Row> col = new TableColumn<>(title);
         col.setPrefWidth(width); col.setSortable(false);
         col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
@@ -192,7 +207,9 @@ public final class TextEntryWindow {
             @Override protected void updateItem(Row value, boolean empty) {
                 super.updateItem(value, empty); setGraphic(empty || value == null ? null : node.apply(value));
             }
-        }); table.getColumns().add(col);
+        });
+        table.getColumns().add(col);
+        return col;
     }
     private TextEntryDraft snapshot() {
         return new TextEntryDraft(id, parsedSource, parsedReference, table.getItems().stream().map(Row::line).toList());
