@@ -48,6 +48,12 @@ public final class AppNavigation {
         private final Runnable refreshCalendar;
         private final Map<Page, FeatureView> views = new EnumMap<>(Page.class);
         private Page active = Page.HOME;
+        private java.util.function.Consumer<Page> activeChanged = page -> { };
+
+        void bindActive(java.util.function.Consumer<Page> listener) {
+            activeChanged = listener;
+            activeChanged.accept(active);
+        }
 
         Dashboard(StackPane content, Parent calendar, Runnable refreshCalendar) {
             this.content = content;
@@ -57,6 +63,7 @@ public final class AppNavigation {
 
         private void showHome() {
             active = Page.HOME;
+            activeChanged.accept(active);
             content.getChildren().setAll(calendar);
             refreshCalendar.run();
         }
@@ -66,6 +73,7 @@ public final class AppNavigation {
         void show(Page page, FeatureView view) {
             views.put(page, view);
             active = page;
+            activeChanged.accept(active);
             content.getChildren().setAll(view.content());
             view.refresh();
         }
@@ -74,6 +82,11 @@ public final class AppNavigation {
             if (!views.remove(page, view)) return;
             if (active == page) showHome();
         }
+    }
+
+    public static void onActivePage(Stage owner, java.util.function.Consumer<Page> listener) {
+        Dashboard current = dashboard(owner);
+        if (current != null) current.bindActive(listener);
     }
 
     public static Stage home(Stage stage) {
