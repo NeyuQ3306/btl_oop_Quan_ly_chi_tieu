@@ -100,6 +100,29 @@ public final class UiTheme {
         .menu-card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dce5f0;
             -fx-border-radius: 10; -fx-padding: 16; -fx-spacing: 10; }
         .menu-card .button { -fx-alignment: center-left; }
+        /* Blue is reserved for the three added features; teal indicates the current page. */
+        .button.active-page { -fx-background-color: #c9f4f0; -fx-border-color: #009e9c;
+            -fx-border-width: 0 0 0 4; -fx-text-fill: #076b72; -fx-font-weight: bold; }
+        .button.active-page:hover { -fx-background-color: #b8eee9; }
+        .button.primary.active-page { -fx-background-color: #1d4ed8; -fx-text-fill: white;
+            -fx-border-color: #14b8a6; -fx-border-width: 0 0 0 4; }
+        .category-panel { -fx-background-color: white; -fx-background-radius: 16;
+            -fx-border-radius: 16; -fx-border-color: #dce5f0; -fx-padding: 22;
+            -fx-effect: dropshadow(gaussian, #1c35501c, 14, .1, 0, 4); }
+        .category-list { -fx-background-color: white; -fx-background-radius: 10;
+            -fx-border-color: #d6e1ef; -fx-border-radius: 10; -fx-padding: 1; }
+        .category-list .list-cell { -fx-background-color: white; -fx-text-fill: #183354;
+            -fx-padding: 9 16; -fx-border-color: transparent transparent #e9eef6 transparent;
+            -fx-cell-size: 42px; }
+        .category-list .list-cell:hover:filled { -fx-background-color: #f0f6ff; }
+        .category-list .list-cell:selected { -fx-background-color: #dceafe;
+            -fx-border-color: transparent transparent #b5d2fc #2563eb;
+            -fx-border-width: 0 0 1 4; -fx-font-weight: bold; }
+        .category-icon { -fx-background-color: #e8f1ff; -fx-background-radius: 8;
+            -fx-padding: 6; -fx-text-fill: #1457c9; -fx-min-width: 32; -fx-alignment: center; }
+        .category-actions { -fx-padding: 12 0 0 0; -fx-border-color: #e7edf5 transparent transparent transparent; }
+        .category-actions .button { -fx-min-width: 90; }
+        .category-note { -fx-text-fill: #506680; }
         .finance-calendar { -fx-background-color: white; -fx-background-radius: 16;
             -fx-padding: 16; -fx-border-color: #dbe6df; -fx-border-radius: 16; }
         .calendar-month { -fx-font-size: 22px; -fx-font-weight: bold; }

@@ -124,6 +124,24 @@ public class MainMenuWindow extends Application {
 
         primaryStage.setScene(scene);
         AppNavigation.mount(primaryStage, workspace, calendarScroll, calendar::refresh);
+        var navigationButtons = new java.util.EnumMap<AppNavigation.Page, Button>(AppNavigation.Page.class);
+        navigationButtons.put(AppNavigation.Page.HOME, homeButton);
+        navigationButtons.put(AppNavigation.Page.RECEIPT, receiptButton);
+        navigationButtons.put(AppNavigation.Page.TEXT, textEntryButton);
+        navigationButtons.put(AppNavigation.Page.ADD, addEntryButton);
+        navigationButtons.put(AppNavigation.Page.SAMPLE, receiptSampleButton);
+        navigationButtons.put(AppNavigation.Page.HISTORY, transactionHistoryButton);
+        navigationButtons.put(AppNavigation.Page.REPORT, financialReportButton);
+        navigationButtons.put(AppNavigation.Page.QUESTIONS, questionsButton);
+        navigationButtons.put(AppNavigation.Page.CATEGORIES, myCategoriesButton);
+        navigationButtons.put(AppNavigation.Page.GOAL, setGoalButton);
+        navigationButtons.put(AppNavigation.Page.ALERTS, myAlertsButton);
+        AppNavigation.onActivePage(primaryStage, page -> {
+            navigationButtons.forEach((target, button) -> {
+                button.getStyleClass().remove("active-page");
+                if (target == page) button.getStyleClass().add("active-page");
+            });
+        });
         AppNavigation.refreshOnFocus(primaryStage, calendar::refresh); 
 
         primaryStage.show(); 
