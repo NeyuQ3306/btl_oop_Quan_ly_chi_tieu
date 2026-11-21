@@ -20,6 +20,7 @@ public final class TextEntryWindow {
     private final TableView<Row> table = new TableView<>();
     private final Label status = new Label(), total = new Label();
     private final Button parse = new Button("Phân tích câu"), save = new Button("Lưu tất cả");
+    private final Button discard = new Button("Xóa bản nháp");
     private final Button newEntry = new Button("Nhập câu mới");
     private TextEntrySaveAttempt attempt = new TextEntrySaveAttempt();
     private String id = UUID.randomUUID().toString();
@@ -155,6 +156,8 @@ public final class TextEntryWindow {
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
+        discard.setId("text-discard");
+        discard.setOnAction(e -> discardDraft());
         newEntry.setId("text-new-entry");
         newEntry.setOnAction(e -> newEntry());
         UiTheme.primary(newEntry);
@@ -168,7 +171,7 @@ public final class TextEntryWindow {
                 : "Kiểm tra từng dòng trước khi xác nhận lưu cả nhóm.");
         mode.setWrapText(true); mode.getStyleClass().add("notice");
         VBox root = new VBox(10, UiTheme.heading("Nhập bằng câu", "Mỗi khoản có ngày riêng. Câu gốc luôn được giữ để đối chiếu."),
-                mode, source, new HBox(10, new Label("Ngày tham chiếu"), reference, parse), table,
+                mode, source, new HBox(10, new Label("Ngày tham chiếu"), reference, parse, discard), table,
                 total, status, new HBox(10, save, newEntry, history, report));
         root.setPadding(new Insets(20)); VBox.setVgrow(table, Priority.ALWAYS); UiTheme.primary(save);
         
@@ -183,6 +186,14 @@ public final class TextEntryWindow {
     private void newEntry() {
         // Never discard an uncertain save: retry it with its original ID first.
         if (busy || !attempt.saved()) return;
+        resetDraft("Nhập câu mới rồi bấm Phân tích câu. Các khoản trước đã được lưu trong Lịch sử.");
+    }
+    private void discardDraft() {
+        if (busy || attempt.locked() || attempt.saved()) return;
+        if (!table.getItems().isEmpty() && !ask("Xóa câu đang nhập và tất cả dòng chưa lưu?")) return;
+        resetDraft("Đã xóa bản nháp. Bạn có thể nhập câu mới.");
+    }
+    private void resetDraft(String message) {
         attempt = new TextEntrySaveAttempt();
         id = UUID.randomUUID().toString();
         parsedSource = "";
@@ -190,7 +201,7 @@ public final class TextEntryWindow {
         table.getItems().clear();
         source.clear();
         update();
-        status.setText("Nhập câu mới rồi bấm Phân tích câu. Các khoản trước đã được lưu trong Lịch sử.");
+        status.setText(message);
         source.requestFocus();
     }
     private VBox reviewActions(Row row) {
@@ -245,6 +256,9 @@ public final class TextEntryWindow {
         save.setDisable(busy || attempt.saved() || ports.saver() == null || stale() || !draft.errors().isEmpty());
         parse.setDisable(busy || attempt.locked()); source.setDisable(busy || attempt.locked());
         reference.setDisable(busy || attempt.locked()); table.setDisable(busy || attempt.locked());
+        discard.setVisible(!attempt.saved());
+        discard.setManaged(discard.isVisible());
+        discard.setDisable(busy || attempt.locked() || (source.getText().isEmpty() && table.getItems().isEmpty()));
         newEntry.setVisible(attempt.saved());
         newEntry.setManaged(attempt.saved());
         newEntry.setDisable(busy || !attempt.saved());

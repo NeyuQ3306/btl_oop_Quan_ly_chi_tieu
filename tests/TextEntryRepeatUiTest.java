@@ -84,6 +84,26 @@ public final class TextEntryRepeatUiTest {
                 check(!node("text-new-entry",Button.class).isVisible(), "cannot discard an unsaved batch via new-entry");
                 return null;
             });
+            parse();
+            fx(() -> {
+                TextArea source = node("text-source", TextArea.class);
+                source.clear();
+                Button discard = node("text-discard", Button.class);
+                check(!discard.isDisabled(), "can discard parsed rows even after clearing the source");
+                Platform.runLater(() -> {
+                    for (Window window : List.copyOf(Window.getWindows()))
+                        if (window.getScene() != null && window.getScene().getRoot() instanceof DialogPane pane)
+                            ((Button)pane.lookupButton(ButtonType.OK)).fire();
+                });
+                discard.fire();
+                check(source.getText().isEmpty(), "source is empty after discard");
+                check(node("text-items", TableView.class).getItems().isEmpty(), "all draft rows discarded");
+                check(node("text-save", Button.class).isDisabled(), "discarded draft cannot be saved");
+                check(discard.isDisabled(), "empty draft cannot be discarded again");
+                check(node("text-reference", DatePicker.class).getValue().equals(LocalDate.of(2026,11,21)), "discard retains reference date");
+                return null;
+            });
+            check(ids.isEmpty(), "discard never calls the saver");
             parse(); save(true);
             check(new ExpenseCsvStore(Path.of("spendings.csv")).readRows().size()==1, "first batch saved once");
             next(); parse(); save(true);
@@ -93,6 +113,7 @@ public final class TextEntryRepeatUiTest {
             fx(() -> {
                 check(node("text-source",TextArea.class).isDisabled(), "uncertain save keeps original draft frozen");
                 check(!node("text-new-entry",Button.class).isVisible(), "uncertain result cannot start new batch");
+                check(node("text-discard", Button.class).isDisabled(), "uncertain draft cannot be discarded");
                 node("text-new-entry",Button.class).fire();
                 check(!node("text-source",TextArea.class).getText().isEmpty(), "guard preserves uncertain draft");
                 return null;
