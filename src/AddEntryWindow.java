@@ -1,9 +1,12 @@
-import javafx.geometry.Pos;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -20,14 +23,16 @@ public class AddEntryWindow {
         TextField amount = new TextField();
         amount.setAlignment(Pos.CENTER);
         amount.setId("entry-amount");
-        amount.setPromptText("Ví dụ 25000; hỗ trợ số thập phân của dữ liệu cũ");
+        amount.setPromptText("Ví dụ 25000");
         TextArea notes = new TextArea();
         notes.setId("entry-notes");
-        notes.setPromptText("Ghi chú được giữ nguyên: tiếng Việt, phẩy, nháy, xuống dòng");
-        notes.setPrefRowCount(4);
+        notes.setWrapText(true);
+        notes.setPrefRowCount(2);
         Label status = new Label();
         status.setId("entry-status");
         status.setWrapText(true);
+        status.visibleProperty().bind(status.textProperty().isNotEmpty());
+        status.managedProperty().bind(status.visibleProperty());
         Button save = new Button("Lưu khoản chi");
         save.setId("entry-save");
         try {
@@ -37,9 +42,32 @@ public class AddEntryWindow {
             status.setText("Không đọc được danh mục: " + ex.getMessage());
             save.setDisable(true);
         }
-        VBox form = new VBox(8, new Label("Ngày"), date, new Label("Danh mục"), category,
-                new Label("Số tiền (VND)"), MoneyFields.display(amount), new Label("Ghi chú"), notes);
-        VBox root = new VBox(12, form, status, save);
+        double fieldWidth = 188;
+        double gap = 12;
+        date.setMaxWidth(Double.MAX_VALUE);
+        category.setMaxWidth(Double.MAX_VALUE);
+        VBox dateField = field("Ngày", date, date);
+        VBox categoryField = field("Danh mục", category, category);
+        VBox amountField = field("Số tiền (VND)", MoneyFields.display(amount), amount);
+        for (VBox field : java.util.List.of(dateField, categoryField, amountField)) {
+            field.setPrefWidth(fieldWidth);
+        }
+        FlowPane fields = new FlowPane(gap, 8, dateField, categoryField, amountField);
+        double rowWidth = 3 * fieldWidth + 2 * gap;
+        fields.setPrefWrapLength(rowWidth);
+
+        Label title = new Label("Thêm khoản chi");
+        title.getStyleClass().add("page-title");
+        VBox form = new VBox(12, fields, field("Ghi chú", notes, notes));
+        HBox actions = new HBox(save);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+        UiTheme.primary(save);
+
+        VBox panel = new VBox(12, title, form, status, actions);
+        panel.getStyleClass().add("menu-card");
+        panel.setMaxWidth(rowWidth + 36);
+        VBox root = new VBox(panel);
+        root.setAlignment(Pos.TOP_CENTER);
         root.setPadding(new Insets(18));
         view.onClose(e -> {
             if (form.isDisabled()) { e.consume(); status.setText("Đang lưu; hãy đợi kết quả trước khi đóng."); }
@@ -106,7 +134,13 @@ public class AddEntryWindow {
                 worker.start();
             } catch (IllegalArgumentException ex) { status.setText(ex.getMessage()); }
         });
-        view.show(root, 500, 440);
+        view.show(root, 680, 390);
+    }
+
+    private static VBox field(String title, Node content, Control input) {
+        Label label = new Label(title);
+        label.setLabelFor(input);
+        return new VBox(5, label, content);
     }
 }
 
