@@ -110,6 +110,8 @@ public final class TextEntryWindow {
                 update();
             });
             warning.setWrapText(true);
+            warning.visibleProperty().bind(warning.textProperty().isNotEmpty());
+            warning.managedProperty().bind(warning.visibleProperty());
         }
         TextEntryDraft.Line line(Set<VietnameseExpenseParser.Review> flags) {
             return new TextEntryDraft.Line(original, date.getValue(), description.getText(), amount.getText(), category.getValue(), flags);
@@ -127,7 +129,12 @@ public final class TextEntryWindow {
         total.setMaxWidth(Double.MAX_VALUE);
         total.setAlignment(Pos.CENTER);
         total.setId("text-total"); status.setId("text-status"); status.setWrapText(true);
-        column("Đoạn câu gốc", 190, r -> { Label l = new Label(r.original); l.setWrapText(true); return l; });
+        TableColumn<Row, Row> original = column("Đoạn câu gốc", 235, row -> {
+            Label label = new Label(row.original);
+            label.setMinWidth(0);
+            label.setTooltip(new Tooltip(row.original));
+            return label;
+        });
         column("Ngày", 145, r -> r.date);
         column("Nội dung", 160, r -> r.description);
         column("Tiền VND / đơn vị", 280, r -> r.moneyBox);
@@ -135,6 +142,16 @@ public final class TextEntryWindow {
         TableColumn<Row, Row> actions = column("Kiểm tra / thao tác", 235, this::reviewActions);
         actions.setMinWidth(235);
         actions.setStyle("-fx-alignment: CENTER;");
+        // Let the source column absorb spare room while keeping horizontal scrolling on narrow screens.
+        original.setResizable(false);
+        var otherColumns = table.getColumns().stream().filter(column -> column != original).toList();
+        var widthDependencies = new ArrayList<javafx.beans.Observable>();
+        widthDependencies.add(table.widthProperty());
+        otherColumns.forEach(column -> widthDependencies.add(column.widthProperty()));
+        original.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(235, table.getWidth() - 22
+                        - otherColumns.stream().mapToDouble(TableColumn::getWidth).sum()),
+                widthDependencies.toArray(javafx.beans.Observable[]::new)));
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
