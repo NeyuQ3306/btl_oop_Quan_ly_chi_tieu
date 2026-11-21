@@ -150,7 +150,7 @@ public final class AppNavigation {
         for (Page page : Page.values()) {
             Button button = new Button(page.label);
             button.setId("nav-" + page.name().toLowerCase(java.util.Locale.ROOT));
-            if (page == Page.RECEIPT || page == Page.TEXT) UiTheme.primary(button);
+            if (page == Page.RECEIPT || page == Page.TEXT || page == Page.QUESTIONS) UiTheme.primary(button);
             if (page == current) {
                 button.setDisable(true);
                 button.setStyle("-fx-opacity: 1; -fx-border-width: 2;");

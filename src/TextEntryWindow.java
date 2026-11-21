@@ -19,8 +19,9 @@ public final class TextEntryWindow {
     private final TableView<Row> table = new TableView<>();
     private final Label status = new Label(), total = new Label();
     private final Button parse = new Button("Phân tích câu"), save = new Button("Lưu tất cả");
-    private final TextEntrySaveAttempt attempt = new TextEntrySaveAttempt();
-    private final String id = UUID.randomUUID().toString();
+    private final Button newEntry = new Button("Nhập câu mới");
+    private TextEntrySaveAttempt attempt = new TextEntrySaveAttempt();
+    private String id = UUID.randomUUID().toString();
     private String parsedSource = "";
     private LocalDate parsedReference;
     private boolean busy;
@@ -134,6 +135,9 @@ public final class TextEntryWindow {
         table.setFixedCellSize(90);
         table.setPlaceholder(new Label("Nhập câu rồi bấm Phân tích câu."));
         parse.setOnAction(e -> parse()); save.setOnAction(e -> save());
+        newEntry.setId("text-new-entry");
+        newEntry.setOnAction(e -> newEntry());
+        UiTheme.primary(newEntry);
         source.textProperty().addListener((o,a,b) -> update());
         reference.valueProperty().addListener((o,a,b) -> update());
         Button history = new Button("Lịch sử"), report = new Button("Thống kê");
@@ -145,7 +149,7 @@ public final class TextEntryWindow {
         mode.setWrapText(true); mode.getStyleClass().add("notice");
         VBox root = new VBox(10, UiTheme.heading("Nhập bằng câu", "Mỗi khoản có ngày riêng. Câu gốc luôn được giữ để đối chiếu."),
                 mode, source, new HBox(10, new Label("Ngày tham chiếu"), reference, parse), table,
-                total, status, new HBox(10, save, history, report));
+                total, status, new HBox(10, save, newEntry, history, report));
         root.setPadding(new Insets(20)); VBox.setVgrow(table, Priority.ALWAYS); UiTheme.primary(save);
         
         view.onClose(e -> {
@@ -155,6 +159,19 @@ public final class TextEntryWindow {
                             : "Đóng sẽ bỏ bản nháp nhập câu chưa lưu. Vẫn đóng?")) e.consume();
         });
         update(); view.show(root, 1200, 760);
+    }
+    private void newEntry() {
+        // Never discard an uncertain save: retry it with its original ID first.
+        if (busy || !attempt.saved()) return;
+        attempt = new TextEntrySaveAttempt();
+        id = UUID.randomUUID().toString();
+        parsedSource = "";
+        parsedReference = null;
+        table.getItems().clear();
+        source.clear();
+        update();
+        status.setText("Nhập câu mới rồi bấm Phân tích câu. Các khoản trước đã được lưu trong Lịch sử.");
+        source.requestFocus();
     }
     private Button removeButton(Row row) {
         Button remove = new Button("Xóa dòng");
@@ -194,6 +211,9 @@ public final class TextEntryWindow {
         save.setDisable(busy || attempt.saved() || ports.saver() == null || stale() || !draft.errors().isEmpty());
         parse.setDisable(busy || attempt.locked()); source.setDisable(busy || attempt.locked());
         reference.setDisable(busy || attempt.locked()); table.setDisable(busy || attempt.locked());
+        newEntry.setVisible(attempt.saved());
+        newEntry.setManaged(attempt.saved());
+        newEntry.setDisable(busy || !attempt.saved());
         save.setText(attempt.saved() ? "Đã lưu" : attempt.locked() ? "Thử lưu lại cùng bản nháp" : "Lưu tất cả");
     }
     private void parse() {
@@ -227,7 +247,7 @@ public final class TextEntryWindow {
         };
         busy = true; update(); status.setText("Đang lưu cả nhóm…");
         task.setOnSucceeded(e -> {
-            attempt.success(); busy = false; update(); status.setText("Đã lưu cả nhóm. Có thể mở Lịch sử / Thống kê để đối chiếu.");
+            attempt.success(); busy = false; update(); status.setText("Đã lưu cả nhóm. Bấm Nhập câu mới để nhập tiếp, hoặc mở Lịch sử / Thống kê để đối chiếu.");
             try {
                 java.util.prefs.Preferences memory = null;
                 for (Row row : table.getItems()) {
