@@ -2,6 +2,10 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.format.DateTimeFormatter;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -18,6 +22,9 @@ public class TransactionHistory {
     private final TableView<ExpenseViewSupport.Entry> table = new TableView<>();
     private final Label summary = new Label();
     private final ExpenseFilterBar filters;
+    private final ExpenseCsvStore store = new ExpenseCsvStore(Path.of("spendings.csv"));
+    private final Map<ExpenseViewSupport.Entry, Integer> rowIndices = new IdentityHashMap<>();
+    private List<List<String>> snapshot = List.of();
     private final Button export = new Button("Xuất kết quả đang hiển thị");
 
     public TransactionHistory(Stage owner) {
@@ -38,6 +45,9 @@ public class TransactionHistory {
         table.getColumns().add(column("Ghi chú", ExpenseViewSupport.Entry::notes, 280, Pos.CENTER));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         table.setPlaceholder(new Label("Không có giao dịch phù hợp."));
+        Button delete = new Button("Xóa khoản đã chọn");
+        delete.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        delete.setOnAction(e -> deleteSelected(view.window()));
         export.setOnAction(e -> export(view.window()));
         Button close = new Button("Đóng");
         close.setOnAction(e -> view.close());
@@ -53,7 +63,7 @@ public class TransactionHistory {
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
-        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(10, export, close);
+        javafx.scene.layout.HBox actions = new javafx.scene.layout.HBox(10, export, delete, close);
         actions.setPadding(new Insets(8, 16, 16, 16));
         VBox root = new VBox(scroll, actions);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -74,16 +84,43 @@ public class TransactionHistory {
 
     private void reload() {
         try {
-            List<ExpenseViewSupport.Entry> rows = filters.select(ExpenseViewSupport.load());
+            snapshot = store.readRows();
+            List<ExpenseViewSupport.Entry> all = ExpenseViewSupport.project(snapshot.stream()
+                    .map(row -> row.subList(0, 4).toArray(String[]::new)).toList());
+            rowIndices.clear();
+            for (int i = 0; i < all.size(); i++) rowIndices.put(all.get(i), i);
+            List<ExpenseViewSupport.Entry> rows = filters.select(all);
             table.getItems().setAll(rows);
             table.sort();
             summary.setText(rows.size() + " giao dịch — Tổng kết quả lọc: "
                     + ExpenseViewSupport.money(ExpenseViewSupport.total(rows)));
             export.setDisable(rows.isEmpty());
-        } catch (RuntimeException ex) {
+        } catch (java.io.IOException | RuntimeException ex) {
             table.getItems().clear();
             export.setDisable(true);
             summary.setText("Không hiển thị được lịch sử: " + ex.getMessage());
+        }
+    }
+
+    private void deleteSelected(Stage stage) {
+        var selected = table.getSelectionModel().getSelectedItem();
+        Integer index = rowIndices.get(selected);
+        if (index == null) return;
+        var displayedRows = snapshot;
+        Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmation.initOwner(stage);
+        confirmation.setTitle("Xóa khoản chi");
+        confirmation.setHeaderText("Xóa khoản chi đã chọn?");
+        confirmation.setContentText(selected.date().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                + " · " + ExpenseViewSupport.money(selected.amount()) + "\n" + selected.notes());
+        VietnameseControls.buttons(confirmation);
+        if (confirmation.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        try {
+            boolean deleted = store.deleteAt(displayedRows, index);
+            reload();
+            if (!deleted) summary.setText("Dữ liệu đã thay đổi. Hãy chọn lại khoản cần xóa.");
+        } catch (java.io.IOException ex) {
+            summary.setText("Không xóa được khoản chi: " + ex.getMessage());
         }
     }
 

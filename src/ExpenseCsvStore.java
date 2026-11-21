@@ -9,6 +9,7 @@ import java.util.List;
 
 /** Một CSV là nguồn dữ liệu duy nhất cho khoản nhập tay và từng món hóa đơn. */
 public final class ExpenseCsvStore {
+    private static final String DELETED = "deleted:";
     private static final Object LOCK = new Object();
     private static final List<String> OLD_HEADER = List.of("Date", "Amount", "Category", "Notes");
     private static final List<String> HEADER = List.of("Date", "Amount", "Category", "Notes",
@@ -18,7 +19,11 @@ public final class ExpenseCsvStore {
     public ExpenseCsvStore(Path file) { this.file = file.toAbsolutePath().normalize(); }
 
     public List<List<String>> readRows() throws IOException {
-        synchronized (LOCK) { return readUnlocked(); }
+        synchronized (LOCK) { return activeRows(readUnlocked()); }
+    }
+
+    private static List<List<String>> activeRows(List<List<String>> rows) {
+        return new ArrayList<>(rows.stream().filter(row -> !row.get(4).startsWith(DELETED)).toList());
     }
 
     private List<List<String>> readUnlocked() throws IOException {
@@ -60,6 +65,25 @@ public final class ExpenseCsvStore {
         csv.add(HEADER);
         csv.addAll(rows);
         AtomicFiles.writeUtf8(file, CsvCodec.encode(csv));
+    }
+
+    /** Deletes exactly the selected record if the displayed snapshot is still current. */
+    public boolean deleteAt(List<List<String>> snapshot, int index) throws IOException {
+        if (index < 0 || index >= snapshot.size()) throw new IllegalArgumentException("Chưa chọn khoản chi hợp lệ");
+        synchronized (LOCK) {
+            List<List<String>> rows = readUnlocked();
+            List<List<String>> active = activeRows(rows);
+            if (active.size() < snapshot.size() || !active.subList(0, snapshot.size()).equals(snapshot)) return false;
+            List<String> selected = active.get(index);
+            if (selected.get(4).isEmpty()) {
+                rows.removeIf(row -> row == selected);
+            } else {
+                // Keep the original row for save retries while hiding it from all user-facing reads.
+                selected.set(4, DELETED + selected.get(4));
+            }
+            writeUnlocked(rows);
+            return true;
+        }
     }
 
     public void addManual(String date, String amount, String category, String notes) throws IOException {
@@ -110,7 +134,13 @@ public final class ExpenseCsvStore {
     private boolean saveGroup(String id, List<List<String>> incoming) throws IOException {
         synchronized (LOCK) {
             List<List<String>> rows = readUnlocked();
-            List<List<String>> existing = rows.stream().filter(r -> r.get(4).equals(id)).toList();
+            List<List<String>> existing = rows.stream()
+                    .filter(row -> row.get(4).equals(id) || row.get(4).equals(DELETED + id))
+                    .map(row -> {
+                        List<String> original = new ArrayList<>(row);
+                        original.set(4, id);
+                        return original;
+                    }).toList();
             if (!existing.isEmpty()) {
                 if (existing.equals(incoming)) return false;
                 throw new IllegalArgumentException("ID đã tồn tại với dữ liệu khác");
