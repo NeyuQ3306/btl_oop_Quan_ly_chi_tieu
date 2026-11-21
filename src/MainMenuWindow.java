@@ -123,7 +123,21 @@ public class MainMenuWindow extends Application {
         primaryStage.setMinHeight(650);
 
         primaryStage.setScene(scene);
-        AppNavigation.mount(primaryStage, workspace, calendarScroll, calendar::refresh);
+        var menu = java.util.Map.ofEntries(
+                java.util.Map.entry(AppNavigation.Page.HOME, homeButton),
+                java.util.Map.entry(AppNavigation.Page.RECEIPT, receiptButton),
+                java.util.Map.entry(AppNavigation.Page.TEXT, textEntryButton),
+                java.util.Map.entry(AppNavigation.Page.SAMPLE, receiptSampleButton),
+                java.util.Map.entry(AppNavigation.Page.ADD, addEntryButton),
+                java.util.Map.entry(AppNavigation.Page.HISTORY, transactionHistoryButton),
+                java.util.Map.entry(AppNavigation.Page.REPORT, financialReportButton),
+                java.util.Map.entry(AppNavigation.Page.QUESTIONS, questionsButton),
+                java.util.Map.entry(AppNavigation.Page.CATEGORIES, myCategoriesButton),
+                java.util.Map.entry(AppNavigation.Page.GOAL, setGoalButton),
+                java.util.Map.entry(AppNavigation.Page.ALERTS, myAlertsButton));
+        var current = javafx.css.PseudoClass.getPseudoClass("current-page");
+        AppNavigation.mount(primaryStage, workspace, calendarScroll, calendar::refresh,
+                selected -> menu.forEach((page, button) -> button.pseudoClassStateChanged(current, page == selected)));
         AppNavigation.refreshOnFocus(primaryStage, calendar::refresh); 
 
         primaryStage.show(); 

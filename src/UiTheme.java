@@ -99,6 +99,12 @@ public final class UiTheme {
         .default-color3.chart-pie { -fx-pie-color: #8b5cf6; }
         .menu-card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dce5f0;
             -fx-border-radius: 10; -fx-padding: 16; -fx-spacing: 10; }
+        .button:current-page { -fx-border-color: #c66a12; -fx-border-width: 2;
+            -fx-effect: dropshadow(gaussian, #f0ae5a55, 6, 0, 0, 0); }
+        .button:current-page:focused { -fx-border-color: #c66a12; }
+        .category-panel { -fx-background-color: white; -fx-background-radius: 12; -fx-padding: 16;
+            -fx-border-radius: 12; -fx-border-color: #dce5f0; }
+        .category-panel .list-cell { -fx-padding: 10 12; }
         .menu-card .button { -fx-alignment: center-left; }
         .finance-calendar { -fx-background-color: white; -fx-background-radius: 16;
             -fx-padding: 16; -fx-border-color: #dbe6df; -fx-border-radius: 16; }

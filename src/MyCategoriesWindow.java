@@ -5,7 +5,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.geometry.Insets;
-import javafx.scene.Scene;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.control.*;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -29,9 +31,22 @@ public class MyCategoriesWindow {
         remove.setId("category-remove");
         remove.disableProperty().bind(categories.getSelectionModel().selectedItemProperty().isNull());
         remove.setOnAction(e -> removeSelected());
+        Button edit = new Button("Sửa");
+        edit.disableProperty().bind(categories.getSelectionModel().selectedItemProperty().isNull());
+        edit.setOnAction(e -> renameSelected(view.window()));
+        UiTheme.primary(add);
+        remove.getStyleClass().add("danger");
         Button close = new Button("Đóng");
         close.setOnAction(e -> view.close());
-        VBox root = new VBox(10, categories, status, add, remove, close);
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox actions = new HBox(8, remove, gap, add, edit, close);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+        VBox panel = new VBox(12, categories, actions, status);
+        panel.getStyleClass().add("category-panel");
+        VBox root = new VBox(14, UiTheme.heading("Quản lý danh mục",
+                "Thêm, đổi tên hoặc xóa danh mục chi tiêu."), panel);
+        VBox.setVgrow(panel, Priority.ALWAYS);
         root.setPadding(new Insets(16));
         VBox.setVgrow(categories, Priority.ALWAYS);
         view.onRefresh(this::reload);
@@ -48,6 +63,43 @@ public class MyCategoriesWindow {
             categories.getItems().clear();
             status.setText("Không đọc được danh mục: " + ex.getMessage());
         }
+    }
+
+    private void renameSelected(Stage owner) {
+        String selected = categories.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+        TextInputDialog dialog = new TextInputDialog(VietnameseText.category(selected));
+        dialog.initOwner(owner);
+        dialog.setTitle("Sửa danh mục");
+        dialog.setHeaderText("Nhập tên mới cho danh mục");
+        VietnameseControls.buttons(dialog);
+        dialog.showAndWait().map(String::trim).ifPresent(name -> {
+            if (name.equals(VietnameseText.category(selected)) || name.equals(selected)) return;
+            if (name.isBlank() || name.contains("\n") || name.contains("\r")) {
+                status.setText("Tên danh mục phải có nội dung trên một dòng.");
+                return;
+            }
+            try {
+                List<String> lines = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+                if (lines.stream().map(String::trim).anyMatch(key ->
+                        key.equalsIgnoreCase(name) || VietnameseText.category(key).equalsIgnoreCase(name))) {
+                    status.setText("Tên danh mục đã tồn tại.");
+                    return;
+                }
+                if (lines.stream().noneMatch(line -> line.trim().equals(selected))) {
+                    reload();
+                    status.setText("Danh mục đã thay đổi. Hãy chọn lại.");
+                    return;
+                }
+                lines.replaceAll(line -> line.trim().equals(selected) ? name : line);
+                AtomicFiles.writeUtf8(file, String.join("\n", lines) + "\n");
+                reload();
+                categories.getSelectionModel().select(name);
+                status.setText("Đã đổi tên danh mục. Giao dịch cũ vẫn giữ tên đã lưu.");
+            } catch (IOException ex) {
+                status.setText("Không sửa được danh mục: " + ex.getMessage());
+            }
+        });
     }
 
     private void removeSelected() {

@@ -29,9 +29,11 @@ public final class AppNavigation {
         return owner == null ? null : (Dashboard) owner.getProperties().get(DASHBOARD);
     }
 
-    static void mount(Stage owner, StackPane content, Parent calendar, Runnable refreshCalendar) {
-        Dashboard dashboard = new Dashboard(content, calendar, refreshCalendar);
+    static void mount(Stage owner, StackPane content, Parent calendar, Runnable refreshCalendar,
+                      java.util.function.Consumer<Page> onPageChanged) {
+        Dashboard dashboard = new Dashboard(content, calendar, refreshCalendar, onPageChanged);
         owner.getProperties().put(DASHBOARD, dashboard);
+        onPageChanged.accept(Page.HOME);
         owner.addEventHandler(javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST, event -> {
             for (FeatureView view : List.copyOf(dashboard.views.values())) {
                 if (!view.canClose()) {
@@ -47,17 +49,21 @@ public final class AppNavigation {
         private final Parent calendar;
         private final Runnable refreshCalendar;
         private final Map<Page, FeatureView> views = new EnumMap<>(Page.class);
+        private final java.util.function.Consumer<Page> onPageChanged;
         private Page active = Page.HOME;
 
-        Dashboard(StackPane content, Parent calendar, Runnable refreshCalendar) {
+        Dashboard(StackPane content, Parent calendar, Runnable refreshCalendar,
+                  java.util.function.Consumer<Page> onPageChanged) {
             this.content = content;
             this.calendar = calendar;
             this.refreshCalendar = refreshCalendar;
+            this.onPageChanged = onPageChanged;
         }
 
         private void showHome() {
             active = Page.HOME;
             content.getChildren().setAll(calendar);
+            onPageChanged.accept(active);
             refreshCalendar.run();
         }
 
@@ -67,6 +73,7 @@ public final class AppNavigation {
             views.put(page, view);
             active = page;
             content.getChildren().setAll(view.content());
+            onPageChanged.accept(active);
             view.refresh();
         }
 
