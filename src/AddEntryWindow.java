@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -67,7 +68,8 @@ public class AddEntryWindow {
         panel.getStyleClass().add("menu-card");
         panel.setMaxWidth(rowWidth + 36);
         VBox root = new VBox(panel);
-        root.setAlignment(Pos.TOP_CENTER);
+        root.setAlignment(Pos.CENTER);
+        root.setMinHeight(Region.USE_PREF_SIZE);
         root.setPadding(new Insets(18));
         view.onClose(e -> {
             if (form.isDisabled()) { e.consume(); status.setText("Đang lưu; hãy đợi kết quả trước khi đóng."); }

@@ -47,6 +47,7 @@ final class FeatureView {
             if (page == AppNavigation.Page.ADD || page == AppNavigation.Page.GOAL) {
                 var scroll = new javafx.scene.control.ScrollPane(root);
                 scroll.setFitToWidth(true);
+                scroll.setFitToHeight(page == AppNavigation.Page.ADD);
                 content = scroll;
             }
             dashboard.show(page, this);
