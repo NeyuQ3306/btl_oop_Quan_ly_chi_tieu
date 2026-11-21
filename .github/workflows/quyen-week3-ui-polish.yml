@@ -56,6 +56,17 @@ jobs:
       - name: Shared regression and actual OCR to UI to CSV with fresh JVM
         shell: cmd
         run: call tests\run-quyen-week2.cmd
+      - name: Verify repeat entry and retries in the dashboard
+        shell: pwsh
+        run: |
+          $classes = (Get-ChildItem build -Directory -Filter 'quyen-week2-*' | Select-Object -First 1).FullName + '/classes'
+          $fixture = Join-Path $env:RUNNER_TEMP 'text-entry-repeat'
+          New-Item -ItemType Directory -Path $fixture | Out-Null
+          Push-Location $fixture
+          try {
+            java --module-path "$env:JAVAFX_LIB" --add-modules javafx.controls -cp $classes TextEntryRepeatUiTest
+            if ($LASTEXITCODE -ne 0) { throw 'Repeat entry checks failed' }
+          } finally { Pop-Location }
       - name: Capture real JavaFX UI and small-window checks
         shell: pwsh
         run: |
