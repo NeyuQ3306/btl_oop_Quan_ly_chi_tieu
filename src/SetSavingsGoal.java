@@ -37,7 +37,6 @@ public class SetSavingsGoal {
         
 	FeatureView view = new FeatureView(parentStage, AppNavigation.Page.GOAL, "Đặt ngưỡng cảnh báo");
 
-        Label lblGoal = new Label("Số tiền chính xác");
         TextField txtGoal = new TextField();
         txtGoal.setAlignment(Pos.CENTER);
 		Writing write = new Writing("savingsGoal.txt");
@@ -105,8 +104,10 @@ public class SetSavingsGoal {
         rebuild.run();
         Button off = new Button("Tắt cảnh báo");
         off.setOnAction(e -> { quick.clear(); txtGoal.setText("0đ"); });
-        VBox choices = new VBox(7, new Label("Mức tối đa của danh sách"),
-                new HBox(8, ceiling, unit), new Label("Cuộn để chọn ngưỡng"), values);
+        VBox maximum = new VBox(7, UiTheme.centeredFieldLabel("Mức tối đa của danh sách", ceiling),
+                new HBox(8, ceiling, unit));
+        maximum.setMaxWidth(Region.USE_PREF_SIZE);
+        VBox choices = new VBox(7, maximum, new Label("Cuộn để chọn ngưỡng"), values);
 
         Button btnSave = new Button("Lưu ngưỡng");
         btnSave.setOnAction(e -> {
@@ -151,7 +152,9 @@ public class SetSavingsGoal {
         HBox buttonBox = new HBox(10, off, btnCancel, btnSave);
         buttonBox.setAlignment(Pos.CENTER_RIGHT);
         
-        VBox layout = new VBox(12, UiTheme.heading("Đặt ngưỡng cảnh báo", "Chọn nhanh một mức hoặc nhập số tiền bạn muốn."), choices, new Label("Nhập nhanh bằng chữ"), quick, lblGoal, txtGoal, buttonBox);
+        VBox layout = new VBox(12, UiTheme.heading("Đặt ngưỡng cảnh báo", "Chọn nhanh một mức hoặc nhập số tiền bạn muốn."),
+                choices, UiTheme.centeredFieldLabel("Nhập nhanh bằng chữ", quick), quick,
+                UiTheme.centeredFieldLabel("Số tiền chính xác", txtGoal), txtGoal, buttonBox);
         layout.setAlignment(Pos.TOP_LEFT);
         layout.setPadding(new Insets(20));
 

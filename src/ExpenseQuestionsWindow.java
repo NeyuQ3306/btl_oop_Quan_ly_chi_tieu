@@ -122,13 +122,15 @@ public final class ExpenseQuestionsWindow {
         UiTheme.primary(ask);
         ask.setOnAction(e -> askFreeQuestion());
         freeQuestion.setOnAction(e -> askFreeQuestion());
-        HBox input = new HBox(8, freeQuestion, ask);
-        HBox.setHgrow(freeQuestion, Priority.ALWAYS);
+        VBox questionField = new VBox(6, UiTheme.centeredFieldLabel("Hỏi bằng tiếng Việt", freeQuestion), freeQuestion);
+        HBox input = new HBox(8, questionField, ask);
+        input.setAlignment(Pos.BOTTOM_LEFT);
+        HBox.setHgrow(questionField, Priority.ALWAYS);
         interpreted.setWrapText(true);
         interpreted.getStyleClass().add("muted");
         interpreted.visibleProperty().bind(interpreted.textProperty().isNotEmpty());
         interpreted.managedProperty().bind(interpreted.visibleProperty());
-        VBox freeForm = new VBox(6, new Label("Hỏi bằng tiếng Việt"), input, interpreted);
+        VBox freeForm = new VBox(6, input, interpreted);
         freeForm.getStyleClass().add("filter-panel");
         VBox root = new VBox(12, header, freeForm, body, close);
         root.setPadding(new Insets(20));

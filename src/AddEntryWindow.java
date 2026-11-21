@@ -140,9 +140,7 @@ public class AddEntryWindow {
     }
 
     private static VBox field(String title, Node content, Control input) {
-        Label label = new Label(title);
-        label.setLabelFor(input);
-        return new VBox(5, label, content);
+        return new VBox(5, UiTheme.centeredFieldLabel(title, input), content);
     }
 }
 

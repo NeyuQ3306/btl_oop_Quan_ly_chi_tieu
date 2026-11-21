@@ -129,7 +129,9 @@ public class ReceiptConfirmationWindow {
         date.setMaxWidth(Double.MAX_VALUE);
         billTotal.setPrefHeight(HEADER_FIELD_HEIGHT);
         billTotal.setAlignment(Pos.CENTER);
-        header.addRow(0, new Label("Cửa hàng"), new Label("Ngày mua"), new Label("Tổng trên hóa đơn"));
+        header.addRow(0, UiTheme.centeredFieldLabel("Cửa hàng", merchant),
+                UiTheme.centeredFieldLabel("Ngày mua", date),
+                UiTheme.centeredFieldLabel("Tổng trên hóa đơn", billTotal));
         header.addRow(1, merchant, date, MoneyFields.display(billTotal));
         table.getColumns().add(textColumn("Tên món", r -> r.name, 300, Pos.CENTER));
         table.getColumns().add(textColumn("Số lượng", r -> r.quantity, 85, Pos.CENTER));

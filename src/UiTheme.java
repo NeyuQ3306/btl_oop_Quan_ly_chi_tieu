@@ -1,5 +1,7 @@
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -165,6 +167,14 @@ public final class UiTheme {
         header.getStyleClass().add("page-header");
         return header;
     }
+    static Label centeredFieldLabel(String title, Node input) {
+        Label label = new Label(title);
+        label.setLabelFor(input);
+        label.setMaxWidth(Double.MAX_VALUE);
+        label.setAlignment(Pos.CENTER);
+        return label;
+    }
+
     public static void primary(Button button) { button.getStyleClass().add("primary"); }
 }
 
