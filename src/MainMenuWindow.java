@@ -110,8 +110,10 @@ public class MainMenuWindow extends Application {
         calendar.setMaxWidth(Double.MAX_VALUE);
         UiTheme.primary(receiptButton);
         UiTheme.primary(textEntryButton);
+        UiTheme.primary(questionsButton);
         receiptButton.setMinHeight(48);
         textEntryButton.setMinHeight(48);
+        questionsButton.setMinHeight(48);
         VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu",
                 "Lịch chi tiêu và những khoảnh khắc mỗi ngày."), dashboard);
         layout.setPadding(new javafx.geometry.Insets(24));
