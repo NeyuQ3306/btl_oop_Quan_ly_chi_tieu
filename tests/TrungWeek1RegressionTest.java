@@ -52,7 +52,7 @@ public class TrungWeek1RegressionTest extends Application {
         {
             Stage stage = window("Quản lý danh mục");
             ListView<?> list = (ListView<?>) stage.getScene().lookup("#categories-list");
-            Button remove = (Button) stage.getScene().lookup("#category-remove");
+            MenuItem remove = list.getContextMenu().getItems().getFirst();
             check(remove.isDisabled(), "cannot delete without selecting a whole category");
             list.getSelectionModel().select(0);
             remove.fire();
@@ -73,7 +73,7 @@ public class TrungWeek1RegressionTest extends Application {
                 Files.move(Path.of("categories.txt"), Path.of("categories-backup.txt"));
                 Files.createDirectory(Path.of("categories.txt"));
                 list.getSelectionModel().select(0);
-                ((Button) stage.getScene().lookup("#category-remove")).fire();
+                list.getContextMenu().getItems().getFirst().fire();
                 check(((Label) stage.getScene().lookup("#categories-status")).getText().startsWith("Không xóa được"),
                         "delete I/O failure is visible");
                 check(list.getItems().size() == 2, "failed delete does not remove displayed data");

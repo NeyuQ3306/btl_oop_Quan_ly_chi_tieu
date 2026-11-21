@@ -6,7 +6,8 @@ import javafx.scene.Scene;
 
 import javafx.scene.control.*; 
 
-import javafx.scene.layout.VBox; 
+import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox; 
 
  
 
@@ -92,7 +93,13 @@ public class MainMenuWindow extends Application {
                 myCategoriesButton, setGoalButton, myAlertsButton);
         FinancialCalendarPane calendar = new FinancialCalendarPane(primaryStage);
         homeButton.setMaxWidth(Double.MAX_VALUE);
-        VBox sidebar = new VBox(14, homeButton, capture, explore);
+        Label wallet = new Label("▣");
+        wallet.getStyleClass().add("sidebar-emblem");
+        HBox brand = new HBox(10, wallet, UiTheme.heading("Quản lý chi tiêu",
+                "Lịch chi tiêu và những khoảnh khắc mỗi ngày."));
+        brand.setAlignment(Pos.TOP_LEFT);
+        VBox sidebar = new VBox(14, brand, homeButton, capture, explore);
+        sidebar.getStyleClass().add("dashboard-sidebar");
         sidebar.setPrefWidth(245);
         sidebar.setMinWidth(220);
         ScrollPane menuScroll = new ScrollPane(sidebar);
@@ -114,9 +121,8 @@ public class MainMenuWindow extends Application {
         receiptButton.setMinHeight(48);
         textEntryButton.setMinHeight(48);
         questionsButton.setMinHeight(48);
-        VBox layout = new VBox(18, UiTheme.heading("Quản lý chi tiêu",
-                "Lịch chi tiêu và những khoảnh khắc mỗi ngày."), dashboard);
-        layout.setPadding(new javafx.geometry.Insets(24));
+        VBox layout = new VBox(dashboard);
+        layout.setPadding(new javafx.geometry.Insets(10));
         VBox.setVgrow(dashboard, javafx.scene.layout.Priority.ALWAYS);
         Scene scene = UiTheme.scene(layout, 1280, 900);
         primaryStage.setMinWidth(1060);
