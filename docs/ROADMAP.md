@@ -124,7 +124,7 @@ Báo cáo, sơ đồ lớp, ảnh giao diện và demo khớp code thực tế.
 
 Mỗi người chạy được toàn bộ demo, giải thích nguồn kế thừa và phần mình làm.
 
-Có bản lưu source theo commit, dữ liệu mẫu sạch và video demo dự phòng.
+Có bản lưu source theo commit, dữ liệu mẫu sạch và kịch bản demo trực tiếp. Quyền quyết định ngày 31/10/2026: không yêu cầu quay/nộp video; thiếu video không chặn chốt tuần 3.
 
 6. Nhịp phối hợp
 

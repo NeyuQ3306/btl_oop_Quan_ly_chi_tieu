@@ -17,7 +17,7 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 - Chủ trì file slide; dùng mạch kể theo tuần ở trên, mỗi tuần có mục tiêu chốt và kết quả đối chiếu.
 - Đề cương: bài toán/phạm vi và nhóm → nền kế thừa/phần tự phát triển → tuần 1 → tuần 2 → tuần 3 → demo → kết quả, hạn chế và hướng phát triển.
 - Tập trung nội dung trình bày ngắn: sơ đồ luồng, ảnh giao diện, bảng kết quả chính; không chép nguyên các đoạn dài từ báo cáo.
-- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án nhập tay và video dự phòng.
+- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án nhập tay nếu OCR gặp lỗi. Theo quyết định Quyền ngày 31/10/2026, nhóm demo trực tiếp, không yêu cầu quay/nộp video và không dùng video làm điều kiện chốt tuần 3.
 - Chuẩn bị dàn ý ngay; sau chốt giao diện mới thay ảnh và xuất PPTX/PDF cuối. Ghi SHA bản demo.
 - Bàn giao tại `docs/trung/week3/`: nguồn slide có thể sửa, bản PDF, kịch bản demo và README trạng thái/đường dẫn/phiên bản.
 - Hoàn thành khi nội dung khớp báo cáo và source, các tuần có mục tiêu chốt rõ, ảnh đúng bản cuối, nhóm chạy thử demo và Quyền review.
@@ -56,3 +56,11 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 Trạng thái lúc giao ngày 28/10: đã phân công. Cập nhật ngày 29/10: UI của Quyền đã chốt qua PR #15; Đại đã có bản báo cáo trong PR #16, còn cần cập nhật theo bản app cuối và review; slide/demo của Trung cần bàn giao và đối chiếu theo tiêu chí trên. Xem [mốc tích hợp app và việc còn lại](quyen/week3/APP_FREEZE_20261029.md). Chưa ấn định hạn ngày cụ thể; mỗi người cập nhật đã xong/tiếp theo/vướng mắc và dự kiến bàn giao trong PR. Không tự thêm chức năng lớn để làm đẹp báo cáo.
 
 Nguồn đối chiếu: [ROADMAP](ROADMAP.md), [biên bản tuần 2](quyen/week2/TWO_MACHINE_REVIEW_20261028.md), [PR #8 đã merge](https://github.com/NeyuQ3306/expense-tracker-oop/pull/8), [UI tuần 3 — PR #15](https://github.com/NeyuQ3306/expense-tracker-oop/pull/15).
+
+## Quyết định tổ chức báo cáo ngày 01/11/2026
+
+Theo yêu cầu Minh Quyền: chuyển phần chạy thử cuối dự kiến trên máy Quyền sang máy Trung, kết hợp luyện báo cáo. Không yêu cầu một lượt riêng trên máy Quyền để chốt tuần 3. Giữ nguyên minh chứng hai laptop tuần 2 và không đổi nhãn phiên bản của các lần trước.
+
+Quyền và Đại trình bày, giải thích chức năng và vấn đáp; hai người tự chia các khối nội dung sau khi học. Trung ngồi máy chuyển slide và demo trực tiếp. Mạch báo cáo theo tuần 1 → tuần 2 → tuần 3, mỗi tuần nêu mục tiêu, công việc, kết quả, minh chứng và mốc chốt. Nhóm dự kiến ba đợt luyện: hiểu/chia phần; chạy thử trên máy Trung; tổng duyệt/vấn đáp. Không yêu cầu video.
+
+Tận dụng minh chứng máy Trung ngày 31/10; bổ sung phần còn thiếu hoặc sai khác, không lặp toàn bộ nghiệm thu tuần 2. Việc chuyển máy không tự xác nhận diễn tập hoặc các ca chưa thử đã đạt. Quyết định này thay thế các yêu cầu còn ghi demo máy 1 hoặc chạy thử cuối trên hai laptop trong hồ sơ tuần 3.
