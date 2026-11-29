@@ -2,6 +2,19 @@
 
 Quyết định của Minh Quyền ngày 28/10/2026. Phân công này thay thế trách nhiệm ghép báo cáo/slide trong kế hoạch gốc: **Trọng Trung phụ trách slide và kịch bản demo; Văn Đại chủ trì biên soạn, tổng hợp báo cáo đầy đủ; Minh Quyền cung cấp và review phần dữ liệu/OOP, tích hợp, nghiệm thu và chốt bản nộp.**
 
+## Cập nhật phân công ngày 02/11/2026 — Trung trình chiếu và demo trực tiếp
+
+Theo quyết định mới của Minh Quyền, **Trọng Trung nhận phần chạy thử demo cuối còn chờ Quyền**, đồng thời là người **chiếu slide và trực tiếp thao tác demo khi báo cáo**. Trung luyện trọn luồng chuyển slide → mở app → chọn ảnh/OCR → đối chiếu và sửa → lưu → lịch sử/thống kê → đóng/mở lại trên máy dùng để trình bày.
+
+- Không còn yêu cầu Quyền chạy thêm một lượt demo máy 1 riêng để chốt tuần 3. Minh chứng nghiệm thu hai laptop tuần 2 giữ nguyên người chạy, SHA và kết quả lịch sử; quyết định này không tạo thêm kết quả kiểm thử.
+- Trung dùng app chốt `1d35c3fb6c8e01fc773db794862cba99b5daacf8`, ghi baseline và kết quả thực tế. Ba ảnh chính sau sửa/lưu tăng 5 dòng/64.400đ Food; chỉ khi lưu thêm dự phòng mới tăng tổng cộng 6 dòng/90.400đ Food.
+- Lượt máy 2 ngày 31/10 đã có minh chứng; Trung dùng lại kết quả hợp lệ, bổ sung các mục còn thiếu và luyện trình chiếu PowerPoint/chuyển sang app trên máy báo cáo. Không cần lưu lại hóa đơn đã lưu chỉ để chụp ảnh hoặc luyện tập; dùng thư mục dữ liệu thử riêng khi cần.
+- Trung đối chiếu kết quả OCR thực tế, đồng bộ slide/kịch bản/ảnh và ghi nhận buổi diễn tập trong hồ sơ PR #18. OCR còn sai phải sửa theo ảnh; kết quả CI không thay kết quả laptop.
+- Quyền tiếp tục cung cấp/review phần dữ liệu/OOP, review slide/báo cáo và chốt bộ nộp; Đại tiếp tục phụ trách báo cáo và đối chiếu OCR.
+- Theo quyết định ngày 31/10, nhóm chỉ demo trực tiếp, không yêu cầu video/MP4 dự phòng. Thiếu video không chặn review hoặc chốt.
+
+Cập nhật này thay thế các phân công chạy thử demo cuối còn yêu cầu Quyền/máy 1 và tiêu chí video cũ trong tài liệu bàn giao. Chưa xác nhận Trung đã diễn tập hay bộ nộp đã được duyệt.
+
 ## Cách tổ chức nội dung chung
 
 Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tuần trình bày theo cùng thứ tự: **mục tiêu đầu tuần → công việc/phân công → kết quả thực tế → kiểm thử và minh chứng → mục tiêu chốt tuần đạt/chưa đạt → việc chuyển tuần sau**. Phân biệt kế hoạch với kết quả đã làm; không suy ra hoàn thành từ số commit hoặc từ việc đã viết tài liệu.
@@ -17,7 +30,7 @@ Kể quá trình phát triển theo tuần 1 → tuần 2 → tuần 3. Mỗi tu
 - Chủ trì file slide; dùng mạch kể theo tuần ở trên, mỗi tuần có mục tiêu chốt và kết quả đối chiếu.
 - Đề cương: bài toán/phạm vi và nhóm → nền kế thừa/phần tự phát triển → tuần 1 → tuần 2 → tuần 3 → demo → kết quả, hạn chế và hướng phát triển.
 - Tập trung nội dung trình bày ngắn: sơ đồ luồng, ảnh giao diện, bảng kết quả chính; không chép nguyên các đoạn dài từ báo cáo.
-- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án nhập tay và video dự phòng.
+- Viết kịch bản demo: chuẩn bị môi trường/dữ liệu ban đầu, ảnh được chọn, trường cần sửa, kết quả tiền/danh mục dự kiến, lưu và mở lại; có phương án đối chiếu ảnh và nhập tay khi OCR lỗi/chậm.
 - Chuẩn bị dàn ý ngay; sau chốt giao diện mới thay ảnh và xuất PPTX/PDF cuối. Ghi SHA bản demo.
 - Bàn giao tại `docs/trung/week3/`: nguồn slide có thể sửa, bản PDF, kịch bản demo và README trạng thái/đường dẫn/phiên bản.
 - Hoàn thành khi nội dung khớp báo cáo và source, các tuần có mục tiêu chốt rõ, ảnh đúng bản cuối, nhóm chạy thử demo và Quyền review.

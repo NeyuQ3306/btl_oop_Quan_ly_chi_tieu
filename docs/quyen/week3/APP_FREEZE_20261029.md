@@ -30,14 +30,20 @@ Nguồn: [artifact 12904284052](https://github.com/NeyuQ3306/expense-tracker-oop
 Demo còn sửa cửa hàng ở hai ảnh MINISTOP và tên DASANI; SL6/thành tiền26400 đã đúng. Đây là kết quả trước sửa, không phải số click hay kết quả lưu sau sửa. 00001878 vẫn sai tổng và dư dòng. Bộ 12 là tập phát triển, không chứng minh độ đúng trên ảnh mới.
 CSV/TSV/COMPLETE và environment được giữ tại [evidence/app-freeze-20261029](evidence/app-freeze-20261029/README.md). Cấu hình CI: Windows Server 2025, Temurin21.0.12.1, JavaFX21.0.2, Tesseract5.5.3, Python3.11 với bộ OCR cục bộ được setup của repo ghim phiên bản. Lượt đo có thư mục tests/__pycache__ không được track, không có sửa source.
 
+## Điều chỉnh người chạy demo cuối — 02/11/2026
+
+Theo quyết định mới của Quyền, Trung nhận phần chạy thử demo cuối còn chờ Quyền để luyện trình bày: **Trung chiếu slide và trực tiếp thao tác demo khi báo cáo**. Không còn yêu cầu thêm lượt demo máy 1 riêng của Quyền để chốt tuần 3. Quyền giữ review và duyệt bộ nộp; Đại đối chiếu báo cáo/OCR. Xem [phân công cập nhật](../../WEEK3_REPORT_SLIDES_ASSIGNMENT.md).
+
+Giữ nguyên minh chứng hai máy tuần 2; không đổi người chạy hoặc gán kết quả cũ cho lượt mới. Trung đã có lượt máy 2 ngày 31/10 trong PR #18; còn rà mục thiếu, luyện PowerPoint/chuyển sang app và ghi nhận diễn tập. Không yêu cầu video theo quyết định ngày 31/10.
+
 ## Việc còn lại của nhóm
 | Người | Việc tiếp theo | Điều kiện bàn giao |
 | --- | --- | --- |
-| Quyền | Chạy thử demo ngắn trên SHA chung cùng Trung; cung cấp phần dữ liệu/OOP; review slide/báo cáo và đóng gói | Ghi kết quả thực chạy, source/ảnh/tài liệu khớp; không ký thay máy Trung |
-| Trung | Chạy thử luồng demo và chụp ảnh UI cuối; hoàn thiện slide, kịch bản, video dự phòng | PPTX + PDF + kịch bản/README tại docs/trung/week3; ghi SHA; kể tuần 1 → 2 → 3 và mục tiêu chốt từng tuần |
+| Quyền | Cung cấp/review phần dữ liệu/OOP; review slide/báo cáo, điều phối đóng gói và duyệt bộ nộp | Source/ảnh/tài liệu khớp; review minh chứng Trung, không ghi kết quả chạy thay người thực hiện |
+| Trung | Nhận phần demo cuối còn chờ Quyền; luyện chiếu slide và thao tác app trên máy báo cáo; hoàn thiện slide, kịch bản, ảnh và minh chứng | PPTX + PDF + kịch bản/README tại docs/trung/week3; ghi SHA; kể tuần 1 → 2 → 3 và mục tiêu chốt từng tuần |
 | Đại | Cập nhật báo cáo PR #16 theo SHA/ảnh/số liệu mới; đối chiếu OCR và nguồn | DOCX + PDF + nội dung nguồn/danh mục minh chứng; đủ báo cáo toàn nhóm, không chỉ OCR; giữ README bàn giao OCR khi cập nhật nhánh |
 
-### Chạy thử cuối trên hai laptop
+### Chạy thử cuối và diễn tập do Trung thực hiện
 Dùng dữ liệu thử và ghi baseline; không xóa CSV cá nhân. Không yêu cầu lặp lại toàn bộ hồ sơ tuần 2 chỉ để chụp ảnh.
 1. Trên SHA chung, chọn Hako 00003116, MINISTOP 00002140, Co.op 00005659; ảnh dự phòng 00002906. Lưu ảnh OCR trước sửa và form sau sửa. Chú trọng CP heo/Food, DASANI SL6/thành tiền26400 và ngày/cửa hàng.
 2. Sau sửa theo đáp án, 3 ảnh chính cộng thêm 5 dòng/64400đ Food; nếu lưu cả dự phòng thì 6 dòng/90400đ Food. Đây là mức tăng từ baseline, không phải số dư bắt buộc của CSV có sẵn.
